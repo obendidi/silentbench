@@ -88,6 +88,8 @@ Claude Code 2.1.340:
 
 ```bash
 claude \
+  --setting-sources project,local \
+  --model MODEL \
   --permission-mode acceptEdits \
   --permission-prompts none \
   --allowedTools Bash,Read,Edit,Write,Glob,Grep \
@@ -103,6 +105,7 @@ Codex CLI 0.175.0 (not run in the initial smoke; the quota was exhausted):
 
 ```bash
 codex exec \
+  --model MODEL \
   --sandbox workspace-write \
   --cd WORKSPACE \
   --color never \

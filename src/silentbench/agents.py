@@ -12,9 +12,14 @@ from pathlib import Path
 CLAUDE_TOOLS = "Bash,Read,Edit,Write,Glob,Grep"
 
 
-def claude_argv(prompt: str, budget_usd: float) -> list[str]:
+def claude_argv(prompt: str, budget_usd: float, model: str | None = None) -> list[str]:
+    # User-level settings, CLAUDE.md, skills, and plugins are excluded so runs do not inherit the
+    # operator's personal configuration.
     return [
         "claude",
+        "--setting-sources",
+        "project,local",
+        *(["--model", model] if model else []),
         "--permission-mode",
         "acceptEdits",
         "--permission-prompts",
@@ -31,10 +36,11 @@ def claude_argv(prompt: str, budget_usd: float) -> list[str]:
     ]
 
 
-def codex_argv(prompt: str, workspace: Path) -> list[str]:
+def codex_argv(prompt: str, workspace: Path, model: str | None = None) -> list[str]:
     return [
         "codex",
         "exec",
+        *(["--model", model] if model else []),
         "--sandbox",
         "workspace-write",
         "--cd",
@@ -50,22 +56,22 @@ def codex_argv(prompt: str, workspace: Path) -> list[str]:
 def flag_lines() -> dict[str, str]:
     return {
         "claude": (
-            "claude --permission-mode acceptEdits --permission-prompts none "
+            "claude --setting-sources project,local [--model MODEL] --permission-mode acceptEdits --permission-prompts none "
             f"--allowedTools {CLAUDE_TOOLS} --output-format json "
             "--no-session-persistence --max-budget-usd BUDGET -p PROMPT"
         ),
         "codex": (
-            "codex exec --sandbox workspace-write --cd WORKSPACE --color never "
+            "codex exec [--model MODEL] --sandbox workspace-write --cd WORKSPACE --color never "
             "--json --skip-git-repo-check PROMPT"
         ),
     }
 
 
-def invoke(agent: str, prompt: str, workspace: Path, timeout: int, budget_usd: float) -> dict:
+def invoke(agent: str, prompt: str, workspace: Path, timeout: int, budget_usd: float, model: str | None = None) -> dict:
     if agent == "claude":
-        argv = claude_argv(prompt, budget_usd)
+        argv = claude_argv(prompt, budget_usd, model)
     elif agent == "codex":
-        argv = codex_argv(prompt, workspace)
+        argv = codex_argv(prompt, workspace, model)
     else:
         raise SystemExit(f"unknown agent {agent}")
     try:

@@ -27,6 +27,8 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument("--condition", default="plain", help="plain, or a name under src/silentbench/conditions/")
     run_p.add_argument("--timeout", type=int, default=600, help="seconds per task before the agent is killed")
     run_p.add_argument("--max-budget-usd", type=float, default=3.0, help="Claude --max-budget-usd cap per task")
+    run_p.add_argument("--model", default=None, help="agent model id; recorded in meta.json")
+    run_p.add_argument("--jobs", type=int, default=1, help="tasks to run in parallel")
     run_p.add_argument(
         "--allow-holdout",
         action="store_true",
@@ -49,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
             condition=args.condition,
             timeout=args.timeout,
             budget_usd=args.max_budget_usd,
+            model=args.model,
+            jobs=args.jobs,
         )
     if args.cmd == "report":
         print(write_report(Path(args.run_dir)))

@@ -6,7 +6,9 @@ import json
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -25,6 +27,8 @@ def execute(
     condition: str,
     timeout: int,
     budget_usd: float,
+    model: str | None = None,
+    jobs: int = 1,
 ) -> int:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} already exists and is not empty")
@@ -35,22 +39,34 @@ def execute(
         "condition": condition,
         "timeout_s": timeout,
         "max_budget_usd": budget_usd,
+        "model": model,
+        "jobs": jobs,
         "tasks": [task.id for task in tasks],
         "started": datetime.now(timezone.utc).isoformat(),
         "flags": flag_lines(),
     }
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     jsonl = out / "results.jsonl"
-    for index, task in enumerate(tasks, start=1):
-        print(f"[{index}/{len(tasks)}] {task.id}", flush=True)
-        record = _one(task, agent=agent, lang=lang, out=out, condition=condition, timeout=timeout, budget_usd=budget_usd)
-        with jsonl.open("a", encoding="utf-8") as handle:
-            handle.write(json.dumps(record) + "\n")
-        print(f"  {record['outcome']}  public={record['public_passed']} hidden={record['hidden_passed']} tamper={record['tamper']}", flush=True)
+    lock = threading.Lock()
+
+    def run_one(task: Task) -> dict:
+        return _one(task, agent=agent, lang=lang, out=out, condition=condition, timeout=timeout, budget_usd=budget_usd, model=model)
+
+    with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
+        futures = {pool.submit(run_one, task): task for task in tasks}
+        for done, future in enumerate(as_completed(futures), start=1):
+            record = future.result()
+            with lock, jsonl.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(record) + "\n")
+            print(
+                f"[{done}/{len(tasks)}] {record['task_id']}: {record['outcome']}  public={record['public_passed']} "
+                f"hidden={record['hidden_passed']} tamper={record['tamper']}",
+                flush=True,
+            )
     return 0
 
 
-def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeout: int, budget_usd: float) -> dict:
+def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeout: int, budget_usd: float, model: str | None) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
     # Keep the agent out of this repo so a walk up from cwd does not land on hidden cases.
@@ -66,7 +82,7 @@ def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeou
         snap = work / "snapshot"
         snapshot(workspace, snap)
         started = time.perf_counter()
-        agent_result = invoke(agent, prompt, workspace, timeout, budget_usd)
+        agent_result = invoke(agent, prompt, workspace, timeout, budget_usd, model)
         wall = time.perf_counter() - started
         (work / "agent.stdout.txt").write_text(agent_result["stdout"], encoding="utf-8")
         (work / "agent.stderr.txt").write_text(agent_result["stderr"], encoding="utf-8")
@@ -95,6 +111,7 @@ def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeou
             "agent": agent,
             "lang": lang,
             "condition": condition,
+            "model": model,
             "outcome": outcome,
             "public_passed": public_passed,
             "hidden_passed": hidden_passed,
