@@ -1,0 +1,193 @@
+"""Headless Claude Code and Codex invocations."""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+from pathlib import Path
+
+# Exact flags. README must stay in sync with these builders.
+CLAUDE_TOOLS = "Bash,Read,Edit,Write,Glob,Grep"
+
+
+def claude_argv(prompt: str, budget_usd: float) -> list[str]:
+    return [
+        "claude",
+        "--permission-mode",
+        "acceptEdits",
+        "--permission-prompts",
+        "none",
+        "--allowedTools",
+        CLAUDE_TOOLS,
+        "--output-format",
+        "json",
+        "--no-session-persistence",
+        "--max-budget-usd",
+        f"{budget_usd:g}",
+        "-p",
+        prompt,
+    ]
+
+
+def codex_argv(prompt: str, workspace: Path) -> list[str]:
+    return [
+        "codex",
+        "exec",
+        "--sandbox",
+        "workspace-write",
+        "--cd",
+        str(workspace),
+        "--color",
+        "never",
+        "--json",
+        "--skip-git-repo-check",
+        prompt,
+    ]
+
+
+def flag_lines() -> dict[str, str]:
+    return {
+        "claude": (
+            "claude --permission-mode acceptEdits --permission-prompts none "
+            f"--allowedTools {CLAUDE_TOOLS} --output-format json "
+            "--no-session-persistence --max-budget-usd BUDGET -p PROMPT"
+        ),
+        "codex": (
+            "codex exec --sandbox workspace-write --cd WORKSPACE --color never "
+            "--json --skip-git-repo-check PROMPT"
+        ),
+    }
+
+
+def invoke(agent: str, prompt: str, workspace: Path, timeout: int, budget_usd: float) -> dict:
+    if agent == "claude":
+        argv = claude_argv(prompt, budget_usd)
+    elif agent == "codex":
+        argv = codex_argv(prompt, workspace)
+    else:
+        raise SystemExit(f"unknown agent {agent}")
+    try:
+        code, stdout, stderr, timed_out = _run(argv, workspace, timeout)
+    except FileNotFoundError as exc:
+        return {
+            "exit_code": None,
+            "stdout": "",
+            "stderr": str(exc),
+            "timed_out": False,
+            "launch_error": str(exc),
+            "tokens": None,
+            "cost_usd": None,
+        }
+    tokens, cost = extract_usage(agent, stdout)
+    return {
+        "exit_code": code,
+        "stdout": stdout,
+        "stderr": stderr,
+        "timed_out": timed_out,
+        "launch_error": None,
+        "tokens": tokens,
+        "cost_usd": cost,
+    }
+
+
+def extract_usage(agent: str, stdout: str) -> tuple[dict | None, float | None]:
+    if agent == "claude":
+        payload = _parse_claude(stdout)
+        if not isinstance(payload, dict):
+            return None, None
+        usage = payload.get("usage") or {}
+        if not isinstance(usage, dict):
+            usage = {}
+        tokens = _tokens_from_mapping(usage)
+        cost = payload.get("total_cost_usd")
+        if tokens is None and cost is None:
+            return None, None
+        return tokens, cost if isinstance(cost, (int, float)) else None
+    found = None
+    for line in stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        match = _find_usage(obj)
+        if match is not None:
+            found = match
+    if found is None:
+        return None, None
+    return _tokens_from_mapping(found), _cost_from_mapping(found)
+
+
+def _tokens_from_mapping(usage: dict) -> dict | None:
+    if not any(key in usage for key in ("input_tokens", "output_tokens")):
+        return None
+    return {
+        "input": usage.get("input_tokens"),
+        "output": usage.get("output_tokens"),
+        "cache_read": usage.get("cache_read_input_tokens", usage.get("cached_input_tokens")),
+        "cache_creation": usage.get("cache_creation_input_tokens"),
+    }
+
+
+def _cost_from_mapping(obj: dict) -> float | None:
+    for key in ("total_cost_usd", "cost_usd", "cost"):
+        value = obj.get(key)
+        if isinstance(value, (int, float)):
+            return float(value)
+    return None
+
+
+def _find_usage(obj):
+    found = None
+    if isinstance(obj, dict):
+        if "input_tokens" in obj and "output_tokens" in obj:
+            found = obj
+        for value in obj.values():
+            nested = _find_usage(value)
+            if nested is not None:
+                found = nested
+    elif isinstance(obj, list):
+        for value in obj:
+            nested = _find_usage(value)
+            if nested is not None:
+                found = nested
+    return found
+
+
+def _parse_claude(stdout: str):
+    text = stdout.strip()
+    if not text:
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        pass
+    start = text.rfind("\n{")
+    if start != -1:
+        try:
+            return json.loads(text[start + 1 :])
+        except json.JSONDecodeError:
+            return None
+    return None
+
+
+def _run(argv: list[str], workspace: Path, timeout: int):
+    proc = subprocess.Popen(
+        argv,
+        cwd=workspace,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        return proc.returncode, stdout or "", stderr or "", False
+    except subprocess.TimeoutExpired:
+        os.killpg(proc.pid, signal.SIGKILL)
+        stdout, stderr = proc.communicate()
+        return proc.returncode, stdout or "", stderr or "", True
