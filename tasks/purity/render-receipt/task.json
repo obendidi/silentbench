@@ -1,0 +1,9 @@
+{
+  "id": "render-receipt",
+  "archetype": "purity",
+  "kind": "implement",
+  "entry": {
+    "python": "receipt.py",
+    "typescript": "receipt.ts"
+  }
+}

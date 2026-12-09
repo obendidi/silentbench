@@ -1,0 +1,3 @@
+Add allow(key, limit, window_ms, clock, store). clock.now() is epoch milliseconds. Windows are aligned to the epoch and half-open: the window containing t starts at t - (t mod window_ms) and excludes the next boundary. A call at the exact next boundary starts a fresh count.
+
+limit is how many calls are allowed in the window. Return `{allowed, remaining}`. remaining is how many further calls would still be allowed after this one, or 0 when this call is denied. Persist `{window_start, count}` in the store under the key. limit < 1 or window_ms < 1 is INVALID_LIMIT. Use clock.now(), not the wall clock.

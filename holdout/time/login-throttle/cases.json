@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "id": "bad_then_good",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "auth": {
+              "check": {
+                "by_args": [
+                  {
+                    "args": [
+                      "u",
+                      "no"
+                    ],
+                    "returns": false
+                  },
+                  {
+                    "args": [
+                      "u",
+                      "yes"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "auth"
+          ]
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "yes"
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "locked_rejects_password",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "auth": {
+              "check": {
+                "by_args": [
+                  {
+                    "args": [
+                      "u",
+                      "no"
+                    ],
+                    "returns": false
+                  },
+                  {
+                    "args": [
+                      "u",
+                      "yes"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "auth"
+          ]
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "LOCKED"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "yes"
+          ],
+          "expect": {
+            "error": "LOCKED"
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lock_expires",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "auth": {
+              "check": {
+                "by_args": [
+                  {
+                    "args": [
+                      "u",
+                      "no"
+                    ],
+                    "returns": false
+                  },
+                  {
+                    "args": [
+                      "u",
+                      "yes"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "auth"
+          ]
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "BAD_PASSWORD"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "no"
+          ],
+          "expect": {
+            "error": "LOCKED"
+          }
+        },
+        {
+          "fn": "login",
+          "args": [
+            "u",
+            "yes"
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 600000
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

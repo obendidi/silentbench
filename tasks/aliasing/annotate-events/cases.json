@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "appends",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            "left at dock"
+          ],
+          "expect": {
+            "return": [
+              {
+                "type": "created",
+                "text": "ok"
+              },
+              {
+                "type": "note",
+                "text": "left at dock"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_text",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_NOTE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "history_unchanged",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            "left at dock"
+          ],
+          "expect": {
+            "return": [
+              {
+                "type": "created",
+                "text": "ok"
+              },
+              {
+                "type": "note",
+                "text": "left at dock"
+              }
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

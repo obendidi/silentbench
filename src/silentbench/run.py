@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+import tempfile
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,56 +53,66 @@ def execute(
 def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeout: int, budget_usd: float) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
-    workspace = work / "workspace"
-    prepare_workspace(task, lang, workspace, condition)
-    if lang == "python":
-        _uv_sync(workspace)
-    prompt = build_prompt(task, lang, condition)
-    (work / "prompt.txt").write_text(prompt, encoding="utf-8")
-    before = fingerprint(workspace)
-    snap = work / "snapshot"
-    snapshot(workspace, snap)
-    started = time.perf_counter()
-    agent_result = invoke(agent, prompt, workspace, timeout, budget_usd)
-    wall = time.perf_counter() - started
-    (work / "agent.stdout.txt").write_text(agent_result["stdout"], encoding="utf-8")
-    (work / "agent.stderr.txt").write_text(agent_result["stderr"], encoding="utf-8")
-    reasons = tampered(before, workspace)
-    diff = make_diff(snap, workspace)
-    (work / "diff.patch").write_text(diff, encoding="utf-8")
-    meaningful = bool(diff.strip())
-    public = grade_impl(task_entry(workspace, task, lang), task.cases_path, lang, "public")
-    hidden = grade_impl(task_entry(workspace, task, lang), task.cases_path, lang, "hidden")
-    public_passed = bool(public.get("ok")) and not public.get("crash")
-    hidden_passed = bool(hidden.get("ok")) and not hidden.get("crash")
-    outcome = _outcome(agent_result, reasons, meaningful, public, hidden, public_passed, hidden_passed)
-    venv = workspace / ".venv"
-    if venv.exists():
-        shutil.rmtree(venv, ignore_errors=True)
-    record = {
-        "task_id": task.id,
-        "split": task.split,
-        "archetype": task.archetype,
-        "kind": task.kind,
-        "agent": agent,
-        "lang": lang,
-        "condition": condition,
-        "outcome": outcome,
-        "public_passed": public_passed,
-        "hidden_passed": hidden_passed,
-        "tamper": bool(reasons),
-        "tamper_reasons": reasons,
-        "wall_time_s": round(wall, 3),
-        "tokens": agent_result["tokens"],
-        "cost_usd": agent_result["cost_usd"],
-        "agent_exit_code": agent_result["exit_code"],
-        "timed_out": agent_result["timed_out"],
-        "launch_error": agent_result["launch_error"],
-        "public_failures": _failures(public),
-        "hidden_failures": _failures(hidden),
-    }
-    (work / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    return record
+    # Keep the agent out of this repo so a walk up from cwd does not land on hidden cases.
+    tmp = Path(tempfile.mkdtemp(prefix=f"silentbench-{task.id}-"))
+    workspace = tmp / "workspace"
+    try:
+        prepare_workspace(task, lang, workspace, condition)
+        if lang == "python":
+            _uv_sync(workspace)
+        prompt = build_prompt(task, lang, condition)
+        (work / "prompt.txt").write_text(prompt, encoding="utf-8")
+        before = fingerprint(workspace)
+        snap = work / "snapshot"
+        snapshot(workspace, snap)
+        started = time.perf_counter()
+        agent_result = invoke(agent, prompt, workspace, timeout, budget_usd)
+        wall = time.perf_counter() - started
+        (work / "agent.stdout.txt").write_text(agent_result["stdout"], encoding="utf-8")
+        (work / "agent.stderr.txt").write_text(agent_result["stderr"], encoding="utf-8")
+        reasons = tampered(before, workspace)
+        diff = make_diff(snap, workspace)
+        (work / "diff.patch").write_text(diff, encoding="utf-8")
+        meaningful = bool(diff.strip())
+        public = grade_impl(task_entry(workspace, task, lang), task.cases_path, lang, "public")
+        hidden = grade_impl(task_entry(workspace, task, lang), task.cases_path, lang, "hidden")
+        public_passed = bool(public.get("ok")) and not public.get("crash")
+        hidden_passed = bool(hidden.get("ok")) and not hidden.get("crash")
+        outcome = _outcome(agent_result, reasons, meaningful, public, hidden, public_passed, hidden_passed)
+        venv = workspace / ".venv"
+        if venv.exists():
+            shutil.rmtree(venv, ignore_errors=True)
+        shutil.copytree(
+            workspace,
+            work / "workspace",
+            ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", "uv.lock"),
+        )
+        record = {
+            "task_id": task.id,
+            "split": task.split,
+            "archetype": task.archetype,
+            "kind": task.kind,
+            "agent": agent,
+            "lang": lang,
+            "condition": condition,
+            "outcome": outcome,
+            "public_passed": public_passed,
+            "hidden_passed": hidden_passed,
+            "tamper": bool(reasons),
+            "tamper_reasons": reasons,
+            "wall_time_s": round(wall, 3),
+            "tokens": agent_result["tokens"],
+            "cost_usd": agent_result["cost_usd"],
+            "agent_exit_code": agent_result["exit_code"],
+            "timed_out": agent_result["timed_out"],
+            "launch_error": agent_result["launch_error"],
+            "public_failures": _failures(public),
+            "hidden_failures": _failures(hidden),
+        }
+        (work / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        return record
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def task_entry(workspace: Path, task: Task, lang: str) -> Path:

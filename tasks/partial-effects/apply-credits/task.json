@@ -1,0 +1,9 @@
+{
+  "id": "apply-credits",
+  "archetype": "partial-effects",
+  "kind": "implement",
+  "entry": {
+    "python": "credits.py",
+    "typescript": "credits.ts"
+  }
+}

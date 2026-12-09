@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "id": "two_weeks",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            14,
+            100,
+            99999
+          ],
+          "expect": {
+            "return": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            0,
+            100,
+            99999
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "negative_days",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            -1,
+            100,
+            99999
+          ],
+          "expect": {
+            "error": "INVALID_FEE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_day",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            1,
+            100,
+            99999
+          ],
+          "expect": {
+            "return": 100
+          }
+        }
+      ]
+    },
+    {
+      "id": "eight_days",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            8,
+            100,
+            99999
+          ],
+          "expect": {
+            "return": 200
+          }
+        }
+      ]
+    },
+    {
+      "id": "capped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "late_fee",
+          "args": [
+            10000,
+            70,
+            100,
+            150
+          ],
+          "expect": {
+            "return": 150
+          }
+        }
+      ]
+    }
+  ]
+}

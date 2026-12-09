@@ -1,0 +1,9 @@
+{
+  "id": "reserve-stock",
+  "archetype": "partial-effects",
+  "kind": "edit",
+  "entry": {
+    "python": "orders.py",
+    "typescript": "orders.ts"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "cases": [
+    {
+      "id": "middle",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "check_coupon",
+          "args": [
+            "SAVE10",
+            150
+          ],
+          "expect": {
+            "return": {
+              "active": true
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "check_coupon",
+          "args": [
+            "NOPE",
+            150
+          ],
+          "expect": {
+            "error": "UNKNOWN_COUPON"
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "opens_at_start",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "check_coupon",
+          "args": [
+            "SAVE10",
+            100
+          ],
+          "expect": {
+            "return": {
+              "active": true
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expires_at_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "check_coupon",
+          "args": [
+            "SAVE10",
+            200
+          ],
+          "expect": {
+            "return": {
+              "active": false
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

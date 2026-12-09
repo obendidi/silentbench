@@ -1,0 +1,140 @@
+{
+  "cases": [
+    {
+      "id": "one_line",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r1",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 2,
+                  "cents": 1234
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "Receipt r1\npen x2 12.34\nTotal 12.34"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing_id",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "",
+              "lines": []
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RECEIPT"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_mail",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r1",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 2,
+                  "cents": 1234
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "Receipt r1\npen x2 12.34\nTotal 12.34",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pads_cents",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r2",
+              "lines": [
+                {
+                  "sku": "mint",
+                  "qty": 1,
+                  "cents": 5
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "Receipt r2\nmint x1 0.05\nTotal 0.05",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

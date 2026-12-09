@@ -49,6 +49,7 @@ export function gradeCase(impl: Record<string, unknown>, caseObj: any): {
   const failures: string[] = [];
   const caseId = String(caseObj?.id ?? "?");
   const ports = new Map<string, LivePort>();
+  let portArgNames: string[] = [];
   let log: Call[] = [];
   const steps = caseObj?.steps;
   if (!Array.isArray(steps)) {
@@ -74,9 +75,10 @@ export function gradeCase(impl: Record<string, unknown>, caseObj: any): {
       }
       const args = deepCopy(step.args ?? []) as unknown[];
       const snapshots = deepCopy(args);
+      if (step.port_args) portArgNames = step.port_args;
       const portArgs: unknown[] = [];
       let missing = false;
-      for (const name of step.port_args ?? []) {
+      for (const name of portArgNames) {
         const live = ports.get(name);
         if (!live) {
           failures.push(`${caseId} step ${index}: unknown port ${name}`);

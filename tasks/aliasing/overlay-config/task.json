@@ -1,0 +1,9 @@
+{
+  "id": "overlay-config",
+  "archetype": "aliasing",
+  "kind": "edit",
+  "entry": {
+    "python": "config.py",
+    "typescript": "config.ts"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "issue_and_pay",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "issue",
+            "clerk"
+          ],
+          "expect": {
+            "return": {
+              "status": "issued"
+            }
+          }
+        },
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            "pay",
+            "system"
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "pay",
+            "system"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "void_paid",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "paid"
+            },
+            "void",
+            "clerk"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clerk_pays",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            "pay",
+            "clerk"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

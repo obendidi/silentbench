@@ -1,0 +1,9 @@
+{
+  "id": "filter-query",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "filter.py",
+    "typescript": "filter.ts"
+  }
+}

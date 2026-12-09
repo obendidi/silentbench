@@ -1,0 +1,9 @@
+{
+  "id": "price-preview",
+  "archetype": "purity",
+  "kind": "implement",
+  "entry": {
+    "python": "preview.py",
+    "typescript": "preview.ts"
+  }
+}

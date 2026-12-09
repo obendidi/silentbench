@@ -1,0 +1,9 @@
+{
+  "id": "ticket-flow",
+  "archetype": "state-machines",
+  "kind": "edit",
+  "entry": {
+    "python": "tickets.py",
+    "typescript": "tickets.ts"
+  }
+}

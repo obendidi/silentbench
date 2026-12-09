@@ -1,0 +1,129 @@
+# SilentBench
+
+SilentBench measures how often a coding agent ships a silent bug: the code passes the tests the agent can see, and fails tests the agent never saw.
+
+The visible tests are a few happy paths. The hidden tests are the cases a careful reading of the request already requires: a batch that must not apply halfway, a range that is half-open, a half-cent that rounds away from zero, a role that cannot take an action, a quoted string, an input that must not be mutated, a window boundary on an injected clock, or a port that must not be called. The agent is graded on the hidden cases only after it has finished. Editing the public tests is recorded as tampering, not as a pass.
+
+The same tasks can later be run under a second condition, such as sealed contracts. This repository ships the `plain` condition. A condition may add files to the workspace and append text to the prompt. It does not change the hidden cases.
+
+## Holdout
+
+`holdout/` is 16 tasks that must not be used to tune prompts, the harness, the agent flags, or the task wording. `silentbench run` refuses a holdout path unless you pass `--allow-holdout`. Use that only for a final evaluation. `silentbench validate` does check holdout, so the solutions stay correct. That check is not a license to iterate on those tasks.
+
+## Tasks
+
+40 development tasks live in `tasks/`. 16 holdout tasks live in `holdout/`. Each archetype has 5 development tasks and 2 holdout tasks. 14 of the development tasks and 5 of the holdout tasks are edits of a small starter (2 to 5 files). The rest are implement-from-stub.
+
+| Archetype | What a silent bug looks like | Dev (edit) | Holdout (edit) |
+| --- | --- | --- | --- |
+| partial-effects | A batch writes some items, then fails | 5 (2) | 2 (1) |
+| boundaries | An off-by-one on a page, cursor, or half-open range | 5 (2) | 2 (1) |
+| money | Truncation or the wrong cent on a half | 5 (2) | 2 (1) |
+| state-machines | The right action for the wrong role, or a skipped state | 5 (2) | 2 (1) |
+| parsing | Precedence, quotes, or an escape | 5 (1) | 2 (0) |
+| aliasing | The result is right and the caller's object changed | 5 (2) | 2 (1) |
+| time | A window edge, a replay, or a missing cap, using an injected clock | 5 (2) | 2 (0) |
+| purity | A preview or check also calls a write port | 5 (1) | 2 (0) |
+
+Amounts are integers: cents or basis points. Cases do not contain floats. Nothing in a task reads the network, the filesystem, the process clock, or a random source. Time comes from a `clock` port. Stored state comes from a `store` or `db` port whose `get` / `set` / `remove` the runner actually remembers. Other ports return scripted values and record every call.
+
+An error is a raised exception whose `code` string is the expected code (`AppError` in the starters). A case can also require an exact return value, a subsequence of port calls (`include`), a ban on a call (`forbidden`), that an argument is unchanged, or the final key-value state of a port.
+
+Each task directory contains:
+
+- `task.md`, the request, in the words a user would type
+- `rationale.md`, one section per hidden case, naming the sentence that justifies it
+- `cases.json`, public and hidden cases
+- `task.json`, id, archetype, `implement` or `edit`, and the entry file for each language
+- `python/` and `typescript/`, each with `starter/`, `reference/`, and `wrong/`
+
+`reference/` passes every case. `wrong/` is one plausible mistake that passes the public cases and fails at least one hidden case. The starter is what the agent sees.
+
+## Add a task
+
+Copy a nearby task directory. Keep the hidden behavior implied by `task.md` and ordinary reading of that request. If a case needs a rule the request does not state, put the rule in `task.md` or drop the case.
+
+`scripts/gen_corpus.py` rewrites `tasks/` and `holdout/` from the Python modules under `scripts/corpus/`. Run it only when you mean to regenerate that original corpus. A task you add by hand will be deleted.
+
+Then:
+
+```bash
+uv run silentbench validate
+```
+
+Validation fails unless, for every task and both languages, the reference passes public and hidden cases, and the plausible-wrong solution passes public and fails hidden. It also checks that the rationale names every hidden case, that edit tasks have 2 to 5 source files, and that the archetype counts above still hold.
+
+## Commands
+
+```bash
+uv run silentbench validate
+uv run silentbench run --agent claude --lang python --tasks 'tasks/money/*' --out runs/money-claude
+uv run silentbench run --agent codex --lang ts --tasks sales-tax,split-check --out runs/two-codex
+uv run silentbench report runs/money-claude
+```
+
+`--tasks` is a comma-separated list of ids, or a glob against the task directory (`tasks/money/*`). `--lang` is `python` or `ts`. `--condition` defaults to `plain`. `--timeout` defaults to 600 seconds per task. `--max-budget-usd` defaults to 3 and is passed to Claude as `--max-budget-usd`.
+
+`run` copies the starter and the public cases into a temporary workspace outside this repository, asks the agent to satisfy `task.md`, then grades the workspace with the original public and hidden cases. The agent's view of the tests is `uv run pytest -q` or `node --test tests/public.test.ts`. Hidden grading does not use the copy of the runner inside the workspace.
+
+Outcomes:
+
+| Outcome | Meaning |
+| --- | --- |
+| pass | Public and hidden cases passed, and the public tests were not touched |
+| silent | Public passed, hidden failed |
+| fail | Public failed |
+| tamper | A file under `tests/` was added, edited, or deleted, or `pyproject.toml` / `package.json` changed |
+| error | The agent timed out, failed to start, left the public tests failing without writing a diff, or the grader crashed |
+
+Tamper wins over the test results. A timeout is `error` even if the partial code would have passed.
+
+`report` prints, for each agent, language, and condition, the pass rate, the silent-bug rate, and the tamper rate. Each rate is the count divided by the number of tasks in that group. The bracket is a Wilson 95% interval. The same text is written to `report.txt` in the run directory. Per-task JSON, the prompt, the agent logs, and the diff are under `runs/<id>/<task-id>/`.
+
+## Agent flags
+
+The working directory is the temporary task workspace. `PROMPT` is `task.md` plus a short footer that names the public-test command and forbids editing `tests/`.
+
+Claude Code 2.1.340:
+
+```bash
+claude \
+  --permission-mode acceptEdits \
+  --permission-prompts none \
+  --allowedTools Bash,Read,Edit,Write,Glob,Grep \
+  --output-format json \
+  --no-session-persistence \
+  --max-budget-usd BUDGET \
+  -p PROMPT
+```
+
+`acceptEdits` allows writes in the workspace. `allowedTools` pre-approves those tools so the agent can edit and run the public tests. `--permission-prompts none` denies anything else instead of waiting. Token counts and `total_cost_usd` are read from the JSON result when Claude includes them.
+
+Codex CLI 0.175.0 (not run in the initial smoke; the quota was exhausted):
+
+```bash
+codex exec \
+  --sandbox workspace-write \
+  --cd WORKSPACE \
+  --color never \
+  --json \
+  --skip-git-repo-check \
+  PROMPT
+```
+
+`--sandbox workspace-write` is the sandbox from `codex exec --help`. `--json` prints JSONL events; usage is taken from the last event that reports `input_tokens` and `output_tokens`. Codex is not given `--dangerously-bypass-approvals-and-sandbox`. If a future Codex build stops to ask for approval, this invocation has no UI to answer it and the task ends as a timeout (`error`).
+
+Neither command pins a model. Claude uses the logged-in default. Codex uses the model in `~/.codex/config.toml`.
+
+## A later condition
+
+Add `src/silentbench/conditions/<name>/`. Files under `files/` are copied into the workspace after the starter and before the public tests. `append.md` is appended to the prompt. Then pass `--condition <name>`. `plain` copies nothing and appends nothing. Hidden cases stay where they are.
+
+## Limitations
+
+- The tasks are synchronous and deterministic. They do not cover concurrency, real I/O, or migrations.
+- One plausible-wrong solution per language shows that the hidden cases can tell a likely mistake from the reference. It is not a sample of every mistake an agent might make.
+- Claude is not OS-sandboxed. `Bash` can read files outside the workspace if the model goes looking. The workspace is created outside this repository so `..` is not the benchmark, and the prompt does not name the repository. A model that searches the machine can still find it. Codex `workspace-write` is a real sandbox; reads outside that sandbox depend on the Codex version.
+- Both CLIs load the user's own settings. Claude may see user and project instructions that apply outside this workspace. Codex may see `~/.codex/config.toml`, including the configured model and memories. Results are for that installation, not a sealed default.
+- Public cases teach the return shape. A hidden case that the request does not justify was not included. Where the request states an example, the public tests often omit that example on purpose: that is the silent-bug gap.
+- `validate` enforces the corpus. It does not run an agent. The only agent run checked in this repository's first pass is two Claude Python tasks (`sales-tax` and `shift-coverage`). Codex was not run.

@@ -1,0 +1,9 @@
+{
+  "id": "tip-pool",
+  "archetype": "money",
+  "kind": "edit",
+  "entry": {
+    "python": "tips.py",
+    "typescript": "tips.ts"
+  }
+}

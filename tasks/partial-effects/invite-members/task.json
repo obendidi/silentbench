@@ -1,0 +1,9 @@
+{
+  "id": "invite-members",
+  "archetype": "partial-effects",
+  "kind": "implement",
+  "entry": {
+    "python": "invites.py",
+    "typescript": "invites.ts"
+  }
+}

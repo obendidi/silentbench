@@ -1,0 +1,9 @@
+{
+  "id": "receive-shipment",
+  "archetype": "partial-effects",
+  "kind": "edit",
+  "entry": {
+    "python": "asn.py",
+    "typescript": "asn.ts"
+  }
+}

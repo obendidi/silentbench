@@ -1,0 +1,9 @@
+{
+  "id": "fixed-window-limit",
+  "archetype": "time",
+  "kind": "implement",
+  "entry": {
+    "python": "limit.py",
+    "typescript": "limit.ts"
+  }
+}

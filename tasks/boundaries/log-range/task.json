@@ -1,0 +1,9 @@
+{
+  "id": "log-range",
+  "archetype": "boundaries",
+  "kind": "implement",
+  "entry": {
+    "python": "logs.py",
+    "typescript": "logs.ts"
+  }
+}

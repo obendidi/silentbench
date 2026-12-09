@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "id": "place",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "place",
+            "customer"
+          ],
+          "expect": {
+            "return": {
+              "status": "placed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            "pay",
+            "clerk"
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "customer_pays",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            "pay",
+            "customer"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "ship",
+            "clerk"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_shipped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            "cancel",
+            "customer"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clerk_places",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "place",
+            "clerk"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

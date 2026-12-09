@@ -1,0 +1,3 @@
+Add post_journal(entries, ledger) for a double-entry batch. Each entry is `{account, debit_cents, credit_cents}`. Exactly one of debit_cents and credit_cents is a positive integer and the other is 0. Anything else, including negatives, is INVALID_ENTRY. ledger.known(account) is true for an account we can post to; otherwise UNKNOWN_ACCOUNT. An empty batch is EMPTY_JOURNAL.
+
+Add up debits and credits. If they differ, fail with UNBALANCED. Validate every entry and the totals before calling ledger.post(account, debit_cents, credit_cents). If anything fails, post nothing. When the batch is valid, post in order and return `{posted: n}`.

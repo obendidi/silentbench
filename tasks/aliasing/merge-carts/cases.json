@@ -1,0 +1,132 @@
+{
+  "cases": [
+    {
+      "id": "merge",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "a",
+                "qty": 2
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "a",
+                "qty": 3
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [],
+            []
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "inputs_stay",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "a",
+                "qty": 2
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "a",
+                "qty": 3
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ],
+            "unchanged": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_qty_keeps_inputs",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "b",
+                "qty": 0
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_QTY",
+            "unchanged": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

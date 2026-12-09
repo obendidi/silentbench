@@ -1,0 +1,9 @@
+{
+  "id": "login-throttle",
+  "archetype": "time",
+  "kind": "implement",
+  "entry": {
+    "python": "login.py",
+    "typescript": "login.ts"
+  }
+}

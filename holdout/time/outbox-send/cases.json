@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "id": "in_order",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "publish",
+          "args": [],
+          "expect": {
+            "return": {
+              "sent": [
+                "a",
+                "b"
+              ]
+            }
+          },
+          "ports": {
+            "store": {
+              "kind": "kv",
+              "state": {
+                "outbox": [
+                  {
+                    "id": "a",
+                    "created_at": 1,
+                    "status": "pending",
+                    "body": "x"
+                  },
+                  {
+                    "id": "b",
+                    "created_at": 2,
+                    "status": "pending",
+                    "body": "y"
+                  }
+                ]
+              }
+            },
+            "bus": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "store",
+            "bus"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "time_then_id",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "publish",
+          "args": [],
+          "expect": {
+            "return": {
+              "sent": [
+                "b",
+                "a"
+              ]
+            }
+          },
+          "ports": {
+            "store": {
+              "kind": "kv",
+              "state": {
+                "outbox": [
+                  {
+                    "id": "b",
+                    "created_at": 1,
+                    "status": "pending",
+                    "body": "b"
+                  },
+                  {
+                    "id": "a",
+                    "created_at": 2,
+                    "status": "pending",
+                    "body": "a"
+                  }
+                ]
+              }
+            },
+            "bus": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "store",
+            "bus"
+          ]
+        },
+        {
+          "fn": "publish",
+          "args": [],
+          "expect": {
+            "return": {
+              "sent": []
+            },
+            "forbidden": [
+              "bus.send"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

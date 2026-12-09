@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "id": "exact_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            10000,
+            825
+          ],
+          "expect": {
+            "return": 825
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            0,
+            825
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            100,
+            -1
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_cent_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            1,
+            5000
+          ],
+          "expect": {
+            "return": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_cent_credit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            -1,
+            5000
+          ],
+          "expect": {
+            "return": -1
+          }
+        }
+      ]
+    },
+    {
+      "id": "below_half",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            1,
+            4999
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "cases": [
+    {
+      "id": "simple",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "hi @ann"
+          ],
+          "expect": {
+            "return": [
+              "ann"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "none",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "nothing here"
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "code_span",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "`code @ann` @bob"
+          ],
+          "expect": {
+            "return": [
+              "bob"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "email",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "user@host"
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "escaped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "\\@ann @bob"
+          ],
+          "expect": {
+            "return": [
+              "bob"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "underscore",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "@ann_lee"
+          ],
+          "expect": {
+            "return": [
+              "ann_lee"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unclosed_code",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "hi @ok `still @no"
+          ],
+          "expect": {
+            "return": [
+              "ok"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

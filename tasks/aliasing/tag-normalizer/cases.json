@@ -1,0 +1,96 @@
+{
+  "cases": [
+    {
+      "id": "sorted_unique",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              "b",
+              "a",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "b"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "case_sensitive",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              "A",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              "A",
+              "a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "does_not_sort_input",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              "b",
+              "a",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "b"
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trims",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              " b ",
+              "b",
+              ""
+            ]
+          ],
+          "expect": {
+            "return": [
+              "b"
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

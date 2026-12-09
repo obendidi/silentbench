@@ -1,0 +1,9 @@
+{
+  "id": "split-check",
+  "archetype": "money",
+  "kind": "implement",
+  "entry": {
+    "python": "split.py",
+    "typescript": "split.ts"
+  }
+}

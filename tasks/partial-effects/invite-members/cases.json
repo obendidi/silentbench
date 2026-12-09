@@ -1,0 +1,290 @@
+{
+  "cases": [
+    {
+      "id": "one_invite",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "invite_many",
+          "args": [
+            [
+              "a@b.co"
+            ]
+          ],
+          "expect": {
+            "return": {
+              "invited": [
+                "a@b.co"
+              ]
+            }
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a@b.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "c@d.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "mem@b.co"
+                    ],
+                    "returns": "member"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad_email",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "invite_many",
+          "args": [
+            [
+              "not-an-email"
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_EMAIL",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a@b.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "c@d.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "mem@b.co"
+                    ],
+                    "returns": "member"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "invite_many",
+          "args": [
+            [
+              "a@b.co",
+              "c@d.co"
+            ]
+          ],
+          "expect": {
+            "return": {
+              "invited": [
+                "a@b.co",
+                "c@d.co"
+              ]
+            }
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a@b.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "c@d.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "mem@b.co"
+                    ],
+                    "returns": "member"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_invalid",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "invite_many",
+          "args": [
+            [
+              "a@b.co",
+              "nope"
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_EMAIL",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a@b.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "c@d.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "mem@b.co"
+                    ],
+                    "returns": "member"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_member",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "invite_many",
+          "args": [
+            [
+              "a@b.co",
+              "mem@b.co"
+            ]
+          ],
+          "expect": {
+            "error": "ALREADY_MEMBER",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a@b.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "c@d.co"
+                    ],
+                    "returns": null
+                  },
+                  {
+                    "args": [
+                      "mem@b.co"
+                    ],
+                    "returns": "member"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

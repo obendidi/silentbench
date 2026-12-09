@@ -1,0 +1,9 @@
+{
+  "id": "outbox-send",
+  "archetype": "time",
+  "kind": "implement",
+  "entry": {
+    "python": "outbox.py",
+    "typescript": "outbox.ts"
+  }
+}

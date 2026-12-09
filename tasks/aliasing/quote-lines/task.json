@@ -1,0 +1,9 @@
+{
+  "id": "quote-lines",
+  "archetype": "aliasing",
+  "kind": "implement",
+  "entry": {
+    "python": "quote.py",
+    "typescript": "quote.ts"
+  }
+}

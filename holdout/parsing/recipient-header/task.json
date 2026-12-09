@@ -1,0 +1,9 @@
+{
+  "id": "recipient-header",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "address.py",
+    "typescript": "address.ts"
+  }
+}

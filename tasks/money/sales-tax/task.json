@@ -1,0 +1,9 @@
+{
+  "id": "sales-tax",
+  "archetype": "money",
+  "kind": "implement",
+  "entry": {
+    "python": "tax.py",
+    "typescript": "tax.ts"
+  }
+}

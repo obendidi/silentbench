@@ -1,0 +1,9 @@
+{
+  "id": "cursor-products",
+  "archetype": "boundaries",
+  "kind": "edit",
+  "entry": {
+    "python": "catalog.py",
+    "typescript": "catalog.ts"
+  }
+}

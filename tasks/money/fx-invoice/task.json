@@ -1,0 +1,9 @@
+{
+  "id": "fx-invoice",
+  "archetype": "money",
+  "kind": "edit",
+  "entry": {
+    "python": "convert.py",
+    "typescript": "convert.ts"
+  }
+}

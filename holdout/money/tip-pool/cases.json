@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "id": "even",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_tips",
+          "args": [
+            100,
+            [
+              1,
+              1,
+              1,
+              1
+            ]
+          ],
+          "expect": {
+            "return": [
+              25,
+              25,
+              25,
+              25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_person",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_tips",
+          "args": [
+            100,
+            [
+              4
+            ]
+          ],
+          "expect": {
+            "return": [
+              100
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_weight",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_tips",
+          "args": [
+            10,
+            [
+              1,
+              0
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_SPLIT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tie_earliest",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_tips",
+          "args": [
+            100,
+            [
+              1,
+              1,
+              1
+            ]
+          ],
+          "expect": {
+            "return": [
+              34,
+              33,
+              33
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "largest_remainder",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_tips",
+          "args": [
+            10,
+            [
+              2,
+              1
+            ]
+          ],
+          "expect": {
+            "return": [
+              7,
+              3
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

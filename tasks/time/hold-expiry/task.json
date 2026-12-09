@@ -1,0 +1,9 @@
+{
+  "id": "hold-expiry",
+  "archetype": "time",
+  "kind": "implement",
+  "entry": {
+    "python": "holds.py",
+    "typescript": "holds.ts"
+  }
+}

@@ -1,0 +1,301 @@
+{
+  "cases": [
+    {
+      "id": "confirm_in_time",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "create_hold",
+          "args": [
+            "h1",
+            "pen",
+            1
+          ],
+          "expect": {
+            "return": {
+              "hold_id": "h1",
+              "expires_at": 900000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        },
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1"
+          ],
+          "expect": {
+            "return": {
+              "confirmed": true,
+              "hold_id": "h1"
+            },
+            "include": [
+              {
+                "port": "stock",
+                "method": "commit",
+                "args": [
+                  "pen",
+                  1
+                ]
+              }
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_sku",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "create_hold",
+          "args": [
+            "h1",
+            "nope",
+            1
+          ],
+          "expect": {
+            "error": "UNKNOWN_SKU",
+            "forbidden": [
+              "db.set"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exact_expiry",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "create_hold",
+          "args": [
+            "h1",
+            "pen",
+            1
+          ],
+          "expect": {
+            "return": {
+              "hold_id": "h1",
+              "expires_at": 900000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        },
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1"
+          ],
+          "expect": {
+            "error": "EXPIRED",
+            "forbidden": [
+              "stock.commit"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 900000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "second_confirm",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "create_hold",
+          "args": [
+            "h1",
+            "pen",
+            1
+          ],
+          "expect": {
+            "return": {
+              "hold_id": "h1",
+              "expires_at": 900000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        },
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1"
+          ],
+          "expect": {
+            "return": {
+              "confirmed": true,
+              "hold_id": "h1"
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            }
+          }
+        },
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1"
+          ],
+          "expect": {
+            "return": {
+              "confirmed": true,
+              "hold_id": "h1"
+            },
+            "forbidden": [
+              "stock.commit"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 2000
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "tax-brackets",
+  "archetype": "boundaries",
+  "kind": "implement",
+  "entry": {
+    "python": "brackets.py",
+    "typescript": "brackets.ts"
+  }
+}

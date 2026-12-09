@@ -1,0 +1,9 @@
+{
+  "id": "logfmt-line",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "logfmt.py",
+    "typescript": "logfmt.ts"
+  }
+}

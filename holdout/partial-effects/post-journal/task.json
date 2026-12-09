@@ -1,0 +1,9 @@
+{
+  "id": "post-journal",
+  "archetype": "partial-effects",
+  "kind": "implement",
+  "entry": {
+    "python": "journal.py",
+    "typescript": "journal.ts"
+  }
+}

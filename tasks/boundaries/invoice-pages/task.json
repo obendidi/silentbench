@@ -1,0 +1,9 @@
+{
+  "id": "invoice-pages",
+  "archetype": "boundaries",
+  "kind": "implement",
+  "entry": {
+    "python": "pages.py",
+    "typescript": "pages.ts"
+  }
+}

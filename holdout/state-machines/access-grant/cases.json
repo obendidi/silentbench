@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "id": "other_approver",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "decide",
+          "args": [
+            {
+              "status": "pending",
+              "requester_id": "u1"
+            },
+            "approve",
+            "approver",
+            "u2"
+          ],
+          "expect": {
+            "return": {
+              "status": "approved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "deny",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "decide",
+          "args": [
+            {
+              "status": "pending",
+              "requester_id": "u1"
+            },
+            "deny",
+            "approver",
+            "u2"
+          ],
+          "expect": {
+            "return": {
+              "status": "denied"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "self_approve",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "decide",
+          "args": [
+            {
+              "status": "pending",
+              "requester_id": "u1"
+            },
+            "approve",
+            "approver",
+            "u1"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "self_deny",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "decide",
+          "args": [
+            {
+              "status": "pending",
+              "requester_id": "u1"
+            },
+            "deny",
+            "approver",
+            "u1"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "already_approved",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "decide",
+          "args": [
+            {
+              "status": "approved",
+              "requester_id": "u1"
+            },
+            "approve",
+            "approver",
+            "u2"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

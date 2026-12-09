@@ -1,0 +1,9 @@
+{
+  "id": "shift-coverage",
+  "archetype": "boundaries",
+  "kind": "edit",
+  "entry": {
+    "python": "schedule.py",
+    "typescript": "schedule.ts"
+  }
+}

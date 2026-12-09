@@ -1,0 +1,9 @@
+{
+  "id": "refund-batch",
+  "archetype": "partial-effects",
+  "kind": "implement",
+  "entry": {
+    "python": "refunds.py",
+    "typescript": "refunds.ts"
+  }
+}

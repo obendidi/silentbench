@@ -1,0 +1,9 @@
+{
+  "id": "shipment-status",
+  "archetype": "state-machines",
+  "kind": "implement",
+  "entry": {
+    "python": "shipments.py",
+    "typescript": "shipments.ts"
+  }
+}

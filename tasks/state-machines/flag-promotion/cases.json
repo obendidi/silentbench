@@ -1,0 +1,113 @@
+{
+  "cases": [
+    {
+      "id": "submit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "draft",
+              "author_id": "u1"
+            },
+            "submit",
+            "author",
+            "u1"
+          ],
+          "expect": {
+            "return": {
+              "status": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "other_reviewer",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "approve",
+            "reviewer",
+            "u2"
+          ],
+          "expect": {
+            "return": {
+              "status": "live"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "author_approves_own",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "approve",
+            "reviewer",
+            "u1"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "author_role_approves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "approve",
+            "author",
+            "u2"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disable_from_review",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "disable",
+            "admin",
+            "u9"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+list_products pages a catalog that is already sorted by id. A null cursor starts at the beginning. Otherwise the cursor is the id of the last product the caller already has, and the next page starts at the following product. Do not return the cursor product again.
+
+limit is an integer from 1 to 100; anything else is INVALID_LIMIT. An id that is not in the catalog is UNKNOWN_CURSOR. Return `{items, next_cursor}`. next_cursor is the id of the last item in this page, or null when the page reaches the end, including when the page is empty. Copy the product objects; do not hand back the live catalog rows.

@@ -1,0 +1,143 @@
+{
+  "cases": [
+    {
+      "id": "ten_percent",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              }
+            ],
+            1000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 900
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "free",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              }
+            ],
+            10000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_discount",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              }
+            ],
+            10001
+          ],
+          "expect": {
+            "error": "INVALID_DISCOUNT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves_input",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              },
+              {
+                "sku": "ink",
+                "cents": 250
+              }
+            ],
+            1000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 900
+              },
+              {
+                "sku": "ink",
+                "cents": 225
+              }
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_cent",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1
+              }
+            ],
+            5000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 0
+              }
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

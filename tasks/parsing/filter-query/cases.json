@@ -1,0 +1,209 @@
+{
+  "cases": [
+    {
+      "id": "one_cmp",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid"
+          ],
+          "expect": {
+            "return": {
+              "type": "cmp",
+              "field": "status",
+              "op": "=",
+              "value": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_and",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid AND total>100"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "cmp",
+                  "field": "status",
+                  "op": "=",
+                  "value": "paid"
+                },
+                {
+                  "type": "cmp",
+                  "field": "total",
+                  "op": ">",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "   "
+          ],
+          "expect": {
+            "error": "EMPTY_QUERY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dangling",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:"
+          ],
+          "expect": {
+            "error": "BAD_QUERY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "and_tighter",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid OR tier:gold AND total>=50"
+          ],
+          "expect": {
+            "return": {
+              "type": "or",
+              "terms": [
+                {
+                  "type": "cmp",
+                  "field": "status",
+                  "op": "=",
+                  "value": "paid"
+                },
+                {
+                  "type": "and",
+                  "factors": [
+                    {
+                      "type": "cmp",
+                      "field": "tier",
+                      "op": "=",
+                      "value": "gold"
+                    },
+                    {
+                      "type": "cmp",
+                      "field": "total",
+                      "op": ">=",
+                      "value": 50
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "parens_flip",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "(status:paid OR tier:gold) AND total>10"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "or",
+                  "terms": [
+                    {
+                      "type": "cmp",
+                      "field": "status",
+                      "op": "=",
+                      "value": "paid"
+                    },
+                    {
+                      "type": "cmp",
+                      "field": "tier",
+                      "op": "=",
+                      "value": "gold"
+                    }
+                  ]
+                },
+                {
+                  "type": "cmp",
+                  "field": "total",
+                  "op": ">",
+                  "value": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "quoted_and",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "name:\"a AND b\""
+          ],
+          "expect": {
+            "return": {
+              "type": "cmp",
+              "field": "name",
+              "op": "=",
+              "value": "a AND b"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "escaped_quote",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "name:\"say \\\"hi\\\"\""
+          ],
+          "expect": {
+            "return": {
+              "type": "cmp",
+              "field": "name",
+              "op": "=",
+              "value": "say \"hi\""
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

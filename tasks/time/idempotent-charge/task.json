@@ -1,0 +1,9 @@
+{
+  "id": "idempotent-charge",
+  "archetype": "time",
+  "kind": "implement",
+  "entry": {
+    "python": "charge.py",
+    "typescript": "charge.ts"
+  }
+}

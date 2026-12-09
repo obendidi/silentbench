@@ -1,0 +1,9 @@
+{
+  "id": "ship-quote",
+  "archetype": "purity",
+  "kind": "implement",
+  "entry": {
+    "python": "shipping.py",
+    "typescript": "shipping.ts"
+  }
+}

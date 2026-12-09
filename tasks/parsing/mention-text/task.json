@@ -1,0 +1,9 @@
+{
+  "id": "mention-text",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "mentions.py",
+    "typescript": "mentions.ts"
+  }
+}

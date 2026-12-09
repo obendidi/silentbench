@@ -1,0 +1,9 @@
+{
+  "id": "refund-approval",
+  "archetype": "state-machines",
+  "kind": "edit",
+  "entry": {
+    "python": "refunds.py",
+    "typescript": "refunds.ts"
+  }
+}

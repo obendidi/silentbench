@@ -1,0 +1,9 @@
+{
+  "id": "retry-backoff",
+  "archetype": "time",
+  "kind": "edit",
+  "entry": {
+    "python": "retry.py",
+    "typescript": "retry.ts"
+  }
+}

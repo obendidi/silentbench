@@ -1,0 +1,9 @@
+{
+  "id": "validate-cart",
+  "archetype": "purity",
+  "kind": "implement",
+  "entry": {
+    "python": "cart.py",
+    "typescript": "cart.ts"
+  }
+}

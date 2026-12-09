@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "id": "identity",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 50
+              }
+            ],
+            10000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 50
+                }
+              ],
+              "cents": 50
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 50
+              }
+            ],
+            20000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 100
+                }
+              ],
+              "cents": 100
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [],
+            0
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 1
+              }
+            ],
+            15000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 2
+                }
+              ],
+              "cents": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_credit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": -1
+              }
+            ],
+            15000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": -2
+                }
+              ],
+              "cents": -2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

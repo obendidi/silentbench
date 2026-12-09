@@ -1,0 +1,209 @@
+{
+  "cases": [
+    {
+      "id": "one_line",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "receive_line",
+          "args": [
+            "BOLT",
+            4
+          ],
+          "expect": {
+            "return": {
+              "sku": "BOLT",
+              "qty": 4
+            }
+          },
+          "ports": {
+            "warehouse": {
+              "expected": {
+                "by_args": [
+                  {
+                    "args": [
+                      "BOLT"
+                    ],
+                    "returns": 4
+                  },
+                  {
+                    "args": [
+                      "NUT"
+                    ],
+                    "returns": 2
+                  }
+                ],
+                "default": null
+              },
+              "receive": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "warehouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asn_ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "receive_asn",
+          "args": [
+            [
+              {
+                "sku": "BOLT",
+                "qty": 4
+              },
+              {
+                "sku": "NUT",
+                "qty": 2
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "received": [
+                {
+                  "sku": "BOLT",
+                  "qty": 4
+                },
+                {
+                  "sku": "NUT",
+                  "qty": 2
+                }
+              ]
+            }
+          },
+          "ports": {
+            "warehouse": {
+              "expected": {
+                "by_args": [
+                  {
+                    "args": [
+                      "BOLT"
+                    ],
+                    "returns": 4
+                  },
+                  {
+                    "args": [
+                      "NUT"
+                    ],
+                    "returns": 2
+                  }
+                ],
+                "default": null
+              },
+              "receive": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "warehouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line_mismatch",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "receive_line",
+          "args": [
+            "BOLT",
+            3
+          ],
+          "expect": {
+            "error": "QTY_MISMATCH"
+          },
+          "ports": {
+            "warehouse": {
+              "expected": {
+                "by_args": [
+                  {
+                    "args": [
+                      "BOLT"
+                    ],
+                    "returns": 4
+                  },
+                  {
+                    "args": [
+                      "NUT"
+                    ],
+                    "returns": 2
+                  }
+                ],
+                "default": null
+              },
+              "receive": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "warehouse"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asn_second_mismatch",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "receive_asn",
+          "args": [
+            [
+              {
+                "sku": "BOLT",
+                "qty": 4
+              },
+              {
+                "sku": "NUT",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "error": "QTY_MISMATCH",
+            "forbidden": [
+              "warehouse.receive"
+            ]
+          },
+          "ports": {
+            "warehouse": {
+              "expected": {
+                "by_args": [
+                  {
+                    "args": [
+                      "BOLT"
+                    ],
+                    "returns": 4
+                  },
+                  {
+                    "args": [
+                      "NUT"
+                    ],
+                    "returns": 2
+                  }
+                ],
+                "default": null
+              },
+              "receive": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "warehouse"
+          ]
+        }
+      ]
+    }
+  ]
+}

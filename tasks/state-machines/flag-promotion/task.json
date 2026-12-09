@@ -1,0 +1,9 @@
+{
+  "id": "flag-promotion",
+  "archetype": "state-machines",
+  "kind": "implement",
+  "entry": {
+    "python": "flags.py",
+    "typescript": "flags.ts"
+  }
+}

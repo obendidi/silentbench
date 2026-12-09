@@ -1,0 +1,213 @@
+{
+  "cases": [
+    {
+      "id": "balanced",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "post_journal",
+          "args": [
+            [
+              {
+                "account": "cash",
+                "debit_cents": 500,
+                "credit_cents": 0
+              },
+              {
+                "account": "sales",
+                "debit_cents": 0,
+                "credit_cents": 500
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "posted": 2
+            }
+          },
+          "ports": {
+            "ledger": {
+              "known": {
+                "by_args": [
+                  {
+                    "args": [
+                      "cash"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "sales"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "post_journal",
+          "args": [
+            []
+          ],
+          "expect": {
+            "error": "EMPTY_JOURNAL"
+          },
+          "ports": {
+            "ledger": {
+              "known": {
+                "by_args": [
+                  {
+                    "args": [
+                      "cash"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "sales"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unbalanced_posts_nothing",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "post_journal",
+          "args": [
+            [
+              {
+                "account": "cash",
+                "debit_cents": 500,
+                "credit_cents": 0
+              },
+              {
+                "account": "sales",
+                "debit_cents": 0,
+                "credit_cents": 400
+              }
+            ]
+          ],
+          "expect": {
+            "error": "UNBALANCED",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "known": {
+                "by_args": [
+                  {
+                    "args": [
+                      "cash"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "sales"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_unknown_posts_nothing",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "post_journal",
+          "args": [
+            [
+              {
+                "account": "cash",
+                "debit_cents": 500,
+                "credit_cents": 0
+              },
+              {
+                "account": "ghost",
+                "debit_cents": 0,
+                "credit_cents": 500
+              }
+            ]
+          ],
+          "expect": {
+            "error": "UNKNOWN_ACCOUNT",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "known": {
+                "by_args": [
+                  {
+                    "args": [
+                      "cash"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "sales"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

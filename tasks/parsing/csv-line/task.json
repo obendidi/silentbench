@@ -1,0 +1,9 @@
+{
+  "id": "csv-line",
+  "archetype": "parsing",
+  "kind": "edit",
+  "entry": {
+    "python": "csvfmt.py",
+    "typescript": "csvfmt.ts"
+  }
+}

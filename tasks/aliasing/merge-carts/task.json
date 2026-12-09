@@ -1,0 +1,9 @@
+{
+  "id": "merge-carts",
+  "archetype": "aliasing",
+  "kind": "edit",
+  "entry": {
+    "python": "carts.py",
+    "typescript": "carts.ts"
+  }
+}

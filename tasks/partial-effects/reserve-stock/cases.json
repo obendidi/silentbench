@@ -1,0 +1,209 @@
+{
+  "cases": [
+    {
+      "id": "reserve_one_ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "reserve_one",
+          "args": [
+            "A",
+            2
+          ],
+          "expect": {
+            "return": {
+              "sku": "A",
+              "qty": 2
+            }
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  },
+                  {
+                    "args": [
+                      "B"
+                    ],
+                    "returns": 1
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserve_order_ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "reserve_order",
+          "args": [
+            [
+              {
+                "sku": "A",
+                "qty": 2
+              },
+              {
+                "sku": "B",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "reserved": [
+                {
+                  "sku": "A",
+                  "qty": 2
+                },
+                {
+                  "sku": "B",
+                  "qty": 1
+                }
+              ]
+            }
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  },
+                  {
+                    "args": [
+                      "B"
+                    ],
+                    "returns": 1
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reserve_one_short",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "reserve_one",
+          "args": [
+            "B",
+            2
+          ],
+          "expect": {
+            "error": "INSUFFICIENT"
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  },
+                  {
+                    "args": [
+                      "B"
+                    ],
+                    "returns": 1
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "order_second_short",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "reserve_order",
+          "args": [
+            [
+              {
+                "sku": "A",
+                "qty": 2
+              },
+              {
+                "sku": "B",
+                "qty": 2
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INSUFFICIENT",
+            "forbidden": [
+              "stock.commit"
+            ]
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  },
+                  {
+                    "args": [
+                      "B"
+                    ],
+                    "returns": 1
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    }
+  ]
+}

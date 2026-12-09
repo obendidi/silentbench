@@ -1,0 +1,9 @@
+{
+  "id": "tag-normalizer",
+  "archetype": "aliasing",
+  "kind": "implement",
+  "entry": {
+    "python": "tags.py",
+    "typescript": "tags.ts"
+  }
+}

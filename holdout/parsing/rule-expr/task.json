@@ -1,0 +1,9 @@
+{
+  "id": "rule-expr",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "rules.py",
+    "typescript": "rules.ts"
+  }
+}

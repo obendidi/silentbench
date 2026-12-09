@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "id": "sku_hit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:ABC",
+            {
+              "sku": "ABC",
+              "qty": 1,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sku_miss",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:ZZZ",
+            {
+              "sku": "ABC",
+              "qty": 1,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "simple_and",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:ABC AND qty>=1",
+            {
+              "sku": "ABC",
+              "qty": 1,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "and_tighter",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:A OR sku:B AND qty>=2",
+            {
+              "sku": "A",
+              "qty": 1,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "quoted_sku",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:\"A AND B\"",
+            {
+              "sku": "A AND B",
+              "qty": 1,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "qty_and",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "rule_matches",
+          "args": [
+            "sku:A OR sku:B AND qty>=2",
+            {
+              "sku": "B",
+              "qty": 2,
+              "total": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "match": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

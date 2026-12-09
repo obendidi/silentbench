@@ -1,0 +1,94 @@
+{
+  "cases": [
+    {
+      "id": "named",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_address",
+          "args": [
+            "Ann <ann@ex.com>"
+          ],
+          "expect": {
+            "return": {
+              "name": "Ann",
+              "email": "ann@ex.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bare",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_address",
+          "args": [
+            "ann@ex.com"
+          ],
+          "expect": {
+            "return": {
+              "name": "",
+              "email": "ann@ex.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "quoted_comma",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_address",
+          "args": [
+            "\"Ann, Jr\" <ann@ex.com>"
+          ],
+          "expect": {
+            "return": {
+              "name": "Ann, Jr",
+              "email": "ann@ex.com"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "escaped_quote",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_address",
+          "args": [
+            "\"say \\\"hi\\\"\" <a@b.co>"
+          ],
+          "expect": {
+            "return": {
+              "name": "say \"hi\"",
+              "email": "a@b.co"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unicode_name",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_address",
+          "args": [
+            "Jos\u00e9 <j@ex.com>"
+          ],
+          "expect": {
+            "return": {
+              "name": "Jos\u00e9",
+              "email": "j@ex.com"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

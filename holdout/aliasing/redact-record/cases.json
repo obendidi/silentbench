@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "id": "redacts",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "redact",
+          "args": [
+            {
+              "id": "u1",
+              "contact": {
+                "email": "a@b.co",
+                "phone": "555",
+                "city": "Lyon"
+              }
+            }
+          ],
+          "expect": {
+            "return": {
+              "id": "u1",
+              "contact": {
+                "email": "***",
+                "phone": "***",
+                "city": "Lyon"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no_contact",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "redact",
+          "args": [
+            {
+              "id": "u1"
+            }
+          ],
+          "expect": {
+            "return": {
+              "id": "u1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "original_email",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "redact",
+          "args": [
+            {
+              "id": "u1",
+              "contact": {
+                "email": "a@b.co",
+                "phone": "555",
+                "city": "Lyon"
+              }
+            }
+          ],
+          "expect": {
+            "return": {
+              "id": "u1",
+              "contact": {
+                "email": "***",
+                "phone": "***",
+                "city": "Lyon"
+              }
+            },
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

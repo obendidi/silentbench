@@ -274,6 +274,7 @@ def grade_case(impl, case: dict) -> dict:
     failures: list[str] = []
     case_id = case.get("id", "?")
     ports: dict = {}
+    port_arg_names: list = []
     log: list = []
     try:
         steps = case["steps"]
@@ -296,9 +297,11 @@ def grade_case(impl, case: dict) -> dict:
                 break
             args = deep_copy(step.get("args", []))
             snapshots = deep_copy(args)
+            if "port_args" in step:
+                port_arg_names = list(step["port_args"])
             port_args = []
             missing = False
-            for name in step.get("port_args", []):
+            for name in port_arg_names:
                 if name not in ports:
                     failures.append(f"{case_id} step {index}: unknown port {name}")
                     missing = True

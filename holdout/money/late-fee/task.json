@@ -1,0 +1,9 @@
+{
+  "id": "late-fee",
+  "archetype": "money",
+  "kind": "implement",
+  "entry": {
+    "python": "late.py",
+    "typescript": "late.ts"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview_refund",
+          "args": [
+            3000,
+            30,
+            15
+          ],
+          "expect": {
+            "return": {
+              "refund_cents": 1500
+            }
+          },
+          "ports": {
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_post",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview_refund",
+          "args": [
+            3000,
+            30,
+            15
+          ],
+          "expect": {
+            "return": {
+              "refund_cents": 1500
+            },
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rounded",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview_refund",
+          "args": [
+            100,
+            3,
+            1
+          ],
+          "expect": {
+            "return": {
+              "refund_cents": 67
+            },
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

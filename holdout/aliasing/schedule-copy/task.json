@@ -1,0 +1,9 @@
+{
+  "id": "schedule-copy",
+  "archetype": "aliasing",
+  "kind": "implement",
+  "entry": {
+    "python": "schedule.py",
+    "typescript": "schedule.ts"
+  }
+}

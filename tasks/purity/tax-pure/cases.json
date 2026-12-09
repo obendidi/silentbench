@@ -1,0 +1,114 @@
+{
+  "cases": [
+    {
+      "id": "exact",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            10000,
+            1000
+          ],
+          "expect": {
+            "return": 1000
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            -1,
+            1000
+          ],
+          "expect": {
+            "error": "INVALID_TAX"
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_audit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            10000,
+            1000
+          ],
+          "expect": {
+            "return": 1000,
+            "forbidden": [
+              "audit.record"
+            ]
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "half_no_audit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            1,
+            5000
+          ],
+          "expect": {
+            "return": 1,
+            "forbidden": [
+              "audit.record"
+            ]
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    }
+  ]
+}

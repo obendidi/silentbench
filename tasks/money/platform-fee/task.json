@@ -1,0 +1,9 @@
+{
+  "id": "platform-fee",
+  "archetype": "money",
+  "kind": "edit",
+  "entry": {
+    "python": "fees.py",
+    "typescript": "fees.ts"
+  }
+}

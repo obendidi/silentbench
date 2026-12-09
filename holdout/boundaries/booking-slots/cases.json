@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "id": "length",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slot_length",
+          "args": [
+            {
+              "start": 0,
+              "end": 30
+            }
+          ],
+          "expect": {
+            "return": 30
+          }
+        }
+      ]
+    },
+    {
+      "id": "separated",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "can_book",
+          "args": [
+            [
+              {
+                "start": 0,
+                "end": 30
+              }
+            ],
+            {
+              "start": 40,
+              "end": 60
+            }
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "overlaps",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "can_book",
+          "args": [
+            [
+              {
+                "start": 0,
+                "end": 30
+              }
+            ],
+            {
+              "start": 20,
+              "end": 40
+            }
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "back_to_back",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "can_book",
+          "args": [
+            [
+              {
+                "start": 0,
+                "end": 30
+              }
+            ],
+            {
+              "start": 30,
+              "end": 50
+            }
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ends_at_start",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "can_book",
+          "args": [
+            [
+              {
+                "start": 0,
+                "end": 30
+              }
+            ],
+            {
+              "start": -15,
+              "end": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

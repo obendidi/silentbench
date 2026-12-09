@@ -1,0 +1,9 @@
+{
+  "id": "duration-parse",
+  "archetype": "parsing",
+  "kind": "implement",
+  "entry": {
+    "python": "duration.py",
+    "typescript": "duration.ts"
+  }
+}

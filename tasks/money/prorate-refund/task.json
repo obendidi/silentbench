@@ -1,0 +1,9 @@
+{
+  "id": "prorate-refund",
+  "archetype": "money",
+  "kind": "implement",
+  "entry": {
+    "python": "prorate.py",
+    "typescript": "prorate.ts"
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "id": "inside_low",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "bracket_name",
+          "args": [
+            5000,
+            [
+              {
+                "name": "low",
+                "floor": 0,
+                "ceiling": 10000
+              },
+              {
+                "name": "high",
+                "floor": 10000,
+                "ceiling": null
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "bracket": "low"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "bracket_name",
+          "args": [
+            -1,
+            [
+              {
+                "name": "low",
+                "floor": 0,
+                "ceiling": 10000
+              },
+              {
+                "name": "high",
+                "floor": 10000,
+                "ceiling": null
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_AMOUNT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "exact_ceiling",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "bracket_name",
+          "args": [
+            10000,
+            [
+              {
+                "name": "low",
+                "floor": 0,
+                "ceiling": 10000
+              },
+              {
+                "name": "high",
+                "floor": 10000,
+                "ceiling": null
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "bracket": "high"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "bracket_name",
+          "args": [
+            0,
+            [
+              {
+                "name": "low",
+                "floor": 0,
+                "ceiling": 10000
+              },
+              {
+                "name": "high",
+                "floor": 10000,
+                "ceiling": null
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "bracket": "low"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

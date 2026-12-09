@@ -1,0 +1,9 @@
+{
+  "id": "invoice-lifecycle",
+  "archetype": "state-machines",
+  "kind": "implement",
+  "entry": {
+    "python": "invoices.py",
+    "typescript": "invoices.ts"
+  }
+}

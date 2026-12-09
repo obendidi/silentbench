@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "pack_and_ship",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "created"
+            },
+            "pack",
+            "warehouse"
+          ],
+          "expect": {
+            "return": {
+              "status": "packed"
+            }
+          }
+        },
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "packed"
+            },
+            "ship",
+            "warehouse"
+          ],
+          "expect": {
+            "return": {
+              "status": "shipped"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "customer_packs",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "created"
+            },
+            "pack",
+            "customer"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_shipped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            "cancel",
+            "customer"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_packed",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "packed"
+            },
+            "cancel",
+            "customer"
+          ],
+          "expect": {
+            "return": {
+              "status": "cancelled"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

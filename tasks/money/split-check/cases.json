@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "id": "even",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            4
+          ],
+          "expect": {
+            "return": [
+              25,
+              25,
+              25,
+              25
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero_amount",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            0,
+            3
+          ],
+          "expect": {
+            "return": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_people",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            10,
+            0
+          ],
+          "expect": {
+            "error": "INVALID_SPLIT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remainder_first",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            3
+          ],
+          "expect": {
+            "return": [
+              34,
+              33,
+              33
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two_extra",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            2,
+            5
+          ],
+          "expect": {
+            "return": [
+              1,
+              1,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

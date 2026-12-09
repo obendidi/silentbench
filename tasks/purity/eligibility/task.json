@@ -1,0 +1,9 @@
+{
+  "id": "eligibility",
+  "archetype": "purity",
+  "kind": "implement",
+  "entry": {
+    "python": "eligible.py",
+    "typescript": "eligible.ts"
+  }
+}

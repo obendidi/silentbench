@@ -1,0 +1,9 @@
+{
+  "id": "booking-slots",
+  "archetype": "boundaries",
+  "kind": "edit",
+  "entry": {
+    "python": "bookings.py",
+    "typescript": "bookings.ts"
+  }
+}

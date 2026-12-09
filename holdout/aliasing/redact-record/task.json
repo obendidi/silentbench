@@ -1,0 +1,9 @@
+{
+  "id": "redact-record",
+  "archetype": "aliasing",
+  "kind": "edit",
+  "entry": {
+    "python": "redact.py",
+    "typescript": "redact.ts"
+  }
+}

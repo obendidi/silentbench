@@ -1,0 +1,201 @@
+{
+  "cases": [
+    {
+      "id": "first_page",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            null,
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "a",
+                  "name": "A"
+                },
+                {
+                  "id": "b",
+                  "name": "B"
+                }
+              ],
+              "next_cursor": "b"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_limit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            null,
+            0
+          ],
+          "expect": {
+            "error": "INVALID_LIMIT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unknown_cursor",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            "z",
+            2
+          ],
+          "expect": {
+            "error": "UNKNOWN_CURSOR"
+          }
+        }
+      ]
+    },
+    {
+      "id": "after_cursor",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            "b",
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "c",
+                  "name": "C"
+                },
+                {
+                  "id": "d",
+                  "name": "D"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "cursor_on_last",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            "d",
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

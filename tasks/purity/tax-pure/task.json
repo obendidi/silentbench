@@ -1,0 +1,9 @@
+{
+  "id": "tax-pure",
+  "archetype": "purity",
+  "kind": "edit",
+  "entry": {
+    "python": "tax.py",
+    "typescript": "tax.ts"
+  }
+}

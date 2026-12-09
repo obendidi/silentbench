@@ -1,0 +1,215 @@
+{
+  "cases": [
+    {
+      "id": "assigns",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assign_worker",
+          "args": [
+            {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": null,
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 20,
+                  "end": 30
+                }
+              ]
+            },
+            "s1",
+            "sam"
+          ],
+          "expect": {
+            "return": {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": "sam",
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 20,
+                  "end": 30
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assign_worker",
+          "args": [
+            {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": null,
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 20,
+                  "end": 30
+                }
+              ]
+            },
+            "nope",
+            "sam"
+          ],
+          "expect": {
+            "error": "UNKNOWN_SHIFT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assign_worker",
+          "args": [
+            {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": null,
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 20,
+                  "end": 30
+                }
+              ]
+            },
+            "s1",
+            "sam"
+          ],
+          "expect": {
+            "return": {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": "sam",
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 20,
+                  "end": 30
+                }
+              ]
+            },
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "overlap_unchanged",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assign_worker",
+          "args": [
+            {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": null,
+                  "start": 0,
+                  "end": 10
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 9,
+                  "end": 12
+                }
+              ]
+            },
+            "s1",
+            "sam"
+          ],
+          "expect": {
+            "error": "CONFLICT",
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "touching_ok",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assign_worker",
+          "args": [
+            {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": null,
+                  "start": 10,
+                  "end": 20
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 0,
+                  "end": 10
+                }
+              ]
+            },
+            "s1",
+            "sam"
+          ],
+          "expect": {
+            "return": {
+              "shifts": [
+                {
+                  "id": "s1",
+                  "worker": "sam",
+                  "start": 10,
+                  "end": 20
+                },
+                {
+                  "id": "s2",
+                  "worker": "sam",
+                  "start": 0,
+                  "end": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

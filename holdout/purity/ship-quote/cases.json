@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "id": "one_kilo",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_shipping",
+          "args": [
+            1000
+          ],
+          "expect": {
+            "return": {
+              "cents": 600
+            }
+          },
+          "ports": {
+            "analytics": {
+              "track": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "analytics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_shipping",
+          "args": [
+            0
+          ],
+          "expect": {
+            "error": "INVALID_WEIGHT"
+          },
+          "ports": {
+            "analytics": {
+              "track": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "analytics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "started_kilo",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_shipping",
+          "args": [
+            1001
+          ],
+          "expect": {
+            "return": {
+              "cents": 700
+            },
+            "forbidden": [
+              "analytics.track"
+            ]
+          },
+          "ports": {
+            "analytics": {
+              "track": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "analytics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_gram",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_shipping",
+          "args": [
+            1
+          ],
+          "expect": {
+            "return": {
+              "cents": 600
+            },
+            "forbidden": [
+              "analytics.track"
+            ]
+          },
+          "ports": {
+            "analytics": {
+              "track": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "analytics"
+          ]
+        }
+      ]
+    }
+  ]
+}

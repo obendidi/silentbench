@@ -1,0 +1,9 @@
+{
+  "id": "publish-prices",
+  "archetype": "partial-effects",
+  "kind": "edit",
+  "entry": {
+    "python": "catalog_pub.py",
+    "typescript": "catalog_pub.ts"
+  }
+}

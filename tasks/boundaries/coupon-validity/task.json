@@ -1,0 +1,9 @@
+{
+  "id": "coupon-validity",
+  "archetype": "boundaries",
+  "kind": "implement",
+  "entry": {
+    "python": "coupons.py",
+    "typescript": "coupons.ts"
+  }
+}

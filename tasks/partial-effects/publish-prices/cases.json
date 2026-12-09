@@ -1,0 +1,200 @@
+{
+  "cases": [
+    {
+      "id": "price_one_ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "price_one",
+          "args": [
+            "pen",
+            250
+          ],
+          "expect": {
+            "return": {
+              "sku": "pen",
+              "cents": 250
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publish_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "publish_list",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              },
+              {
+                "sku": "ink",
+                "cents": 0
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "updated": 2
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "price_one_negative",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "price_one",
+          "args": [
+            "pen",
+            -1
+          ],
+          "expect": {
+            "error": "INVALID_PRICE"
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publish_second_unknown",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "publish_list",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              },
+              {
+                "sku": "nope",
+                "cents": 10
+              }
+            ]
+          ],
+          "expect": {
+            "error": "UNKNOWN_SKU",
+            "forbidden": [
+              "catalog.set_price"
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

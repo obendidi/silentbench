@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "id": "half_period",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            3000,
+            30,
+            15
+          ],
+          "expect": {
+            "return": 1500
+          }
+        }
+      ]
+    },
+    {
+      "id": "unused",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            3000,
+            30,
+            0
+          ],
+          "expect": {
+            "return": 3000
+          }
+        }
+      ]
+    },
+    {
+      "id": "fully_used",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            3000,
+            30,
+            30
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_days",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            3000,
+            30,
+            31
+          ],
+          "expect": {
+            "error": "INVALID_PRORATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "round_half_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            100,
+            3,
+            1
+          ],
+          "expect": {
+            "return": 67
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_cent_half",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            1,
+            2,
+            1
+          ],
+          "expect": {
+            "return": 1
+          }
+        }
+      ]
+    }
+  ]
+}

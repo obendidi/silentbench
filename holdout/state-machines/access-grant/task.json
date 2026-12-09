@@ -1,0 +1,9 @@
+{
+  "id": "access-grant",
+  "archetype": "state-machines",
+  "kind": "edit",
+  "entry": {
+    "python": "access.py",
+    "typescript": "access.ts"
+  }
+}

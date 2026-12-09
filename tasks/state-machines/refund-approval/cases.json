@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "id": "approve",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "requested"
+            },
+            "approve",
+            "finance"
+          ],
+          "expect": {
+            "return": {
+              "status": "approved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay_approved",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "approved"
+            },
+            "pay",
+            "system"
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "finance_pays_requested",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "requested"
+            },
+            "pay",
+            "finance"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "requester_approves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "requested"
+            },
+            "approve",
+            "requester"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

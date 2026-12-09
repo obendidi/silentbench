@@ -1,0 +1,9 @@
+{
+  "id": "annotate-events",
+  "archetype": "aliasing",
+  "kind": "implement",
+  "entry": {
+    "python": "events.py",
+    "typescript": "events.ts"
+  }
+}
