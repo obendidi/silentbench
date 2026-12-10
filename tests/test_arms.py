@@ -11,7 +11,7 @@ from silentbench import arms, run
 from silentbench.arms import ArmOptions, parse_questions, request_file
 from silentbench.requester import parse_choice, parse_review
 from silentbench.tasks import select_tasks
-from silentbench.writ_arm import WritTool, append_example
+from silentbench.writ_arm import WritTool, append_example, install_wrapper
 
 TASK = "coupon-validity"
 
@@ -304,3 +304,10 @@ def test_parse_review():
     )
     assert parse_review("") == ("no reply", [])
     assert parse_review("The end is exclusive.") == ("corrections", ["The end is exclusive."])
+
+
+def test_writ_wrapper_turns_the_ci_stop_hook_off(tmp_path):
+    env = install_wrapper(WritTool(binary=Path(sys.executable), runtime_dir=tmp_path), tmp_path / "bin")
+    assert env["WRIT_STOP_VERIFY"] == "0"
+    assert env["PATH"].startswith(str(tmp_path / "bin"))
+    assert f"WRIT_RUNTIME_DIR='{tmp_path}'" in (tmp_path / "bin" / "writ").read_text()

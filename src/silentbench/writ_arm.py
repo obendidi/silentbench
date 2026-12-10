@@ -79,6 +79,9 @@ def install_wrapper(tool: WritTool, bin_dir: Path) -> dict[str, str]:
     wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     env = os.environ.copy()
     env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
+    # The Claude Code Stop hook runs `writ verify --ci`, which needs a sealed contract. Nobody seals in these
+    # arms, so the hook could only block; the prompts ask the agent to loop on `writ verify` instead.
+    env["WRIT_STOP_VERIFY"] = "0"
     return env
 
 
