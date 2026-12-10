@@ -32,6 +32,7 @@ def execute(
     model: str | None = None,
     jobs: int = 1,
     arm_options: ArmOptions | None = None,
+    followups: str = "followups",
 ) -> int:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} already exists and is not empty")
@@ -39,8 +40,9 @@ def execute(
     arm_options = arm_options or ArmOptions()
     if needs_writ(condition) and arm_options.writ is None:
         raise SystemExit(f"--condition {condition} needs the writ binary: pass --writ-bin or set SILENTBENCH_WRIT_BIN")
-    if stage2.is_stage2(condition):
-        stage2.check(tasks, condition, lang)
+    follow = stage2.followups_dir(followups) if stage2.is_stage2(condition) else None
+    if follow is not None:
+        stage2.check(tasks, condition, lang, follow)
     requests = {task.id: request_file(task).relative_to(CONDITIONS).as_posix() for task in tasks} if arm else {}
     stand_ins = sorted(task_id for task_id, rel in requests.items() if not rel.startswith("realistic/"))
     if stand_ins:
@@ -69,8 +71,9 @@ def execute(
         meta["requests"] = requests
         if arm.uses_requester:
             meta["requester_model"] = arm_options.requester_model
-    if stage2.is_stage2(condition):
+    if follow is not None:
         meta["stage"] = 2
+        meta["followups"] = follow.name
     if needs_writ(condition):
         meta["writ"] = {
             "binary": str(arm_options.writ.binary),
@@ -82,8 +85,18 @@ def execute(
     lock = threading.Lock()
 
     def run_one(task: Task) -> dict:
-        if stage2.is_stage2(condition):
-            return _stage2_one(task, agent=agent, out=out, condition=condition, timeout=timeout, budget_usd=budget_usd, model=model, writ=arm_options.writ)
+        if follow is not None:
+            return _stage2_one(
+                task,
+                agent=agent,
+                out=out,
+                condition=condition,
+                timeout=timeout,
+                budget_usd=budget_usd,
+                model=model,
+                writ=arm_options.writ,
+                followups=follow,
+            )
         return _one(
             task,
             agent=agent,
@@ -212,7 +225,18 @@ def needs_writ(condition: str) -> bool:
     return (arm is not None and arm.writ) or condition == "s2-writ"
 
 
-def _stage2_one(task: Task, *, agent: str, out: Path, condition: str, timeout: int, budget_usd: float, model: str | None, writ) -> dict:
+def _stage2_one(
+    task: Task,
+    *,
+    agent: str,
+    out: Path,
+    condition: str,
+    timeout: int,
+    budget_usd: float,
+    model: str | None,
+    writ,
+    followups: Path,
+) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
     tmp = Path(tempfile.mkdtemp(prefix=f"silentbench-{task.id}-"))
@@ -232,6 +256,7 @@ def _stage2_one(task: Task, *, agent: str, out: Path, condition: str, timeout: i
             agent_fn=agent_fn,
             writ=writ,
             sync=_uv_sync,
+            followups=followups,
         )
         record.update(agent=agent, model=model)
         _keep_workspace(workspace, work)

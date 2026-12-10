@@ -200,7 +200,22 @@ Each result also records `at_risk` (the original cases the follow-up's rationale
 uv run silentbench run --agent claude --model claude-haiku-5-5 --lang python --tasks coupon-validity \
   --condition s2-writ --writ-bin PATH/TO/writ --writ-runtime-dir PATH/TO/writ/runtimes --out runs/s2-writ-one
 uv run silentbench stage2-check --writ-bin PATH/TO/writ --writ-runtime-dir PATH/TO/writ/runtimes
+uv run silentbench run --agent claude --model claude-haiku-5-5 --lang python --tasks coupon-validity \
+  --condition s2-tests --followups followups2 --out runs/s2v2-tests-one
+uv run silentbench stage2-check --followups followups2 --writ-bin PATH/TO/writ --writ-runtime-dir PATH/TO/writ/runtimes
 ```
+
+### Rework follow-ups (`--followups followups2`)
+
+The follow-ups in `followups/` can be met by adding a function next to the old one, and in the first smoke no agent touched the code that carried a decision. `followups2/<id>/` holds rework follow-ups: each request changes the function that carries the decision (a new signature, a batch shape, merged functions, a new data model). `followups2/<id>/original_cases_mapped.json` restates the task's original public and hidden cases in the new call shape (`python followups2/validate.py` checks them). Pass `--followups followups2` to `run` or `stage2-check`; the default stays `followups`.
+
+With a rework follow-up:
+
+- The visible original tests (`tests/test_public.py`) are the mapped public cases, in the new shape, next to the follow-up's public cases. The mapped cases (public and hidden) grade the decisions.
+- Every record starts in the old shape, and the agent is asked to carry it forward. `s2-doc`: "You may update it." `s2-tests`: update `tests/test_decisions.py` to the new shape, one test per decision; it is the only file under `tests/` the agent may change, so editing it is not tamper. `s2-writ`: the contract is not sealed, the Stop hook is off (`writ verify --ci` cannot pass an unsealed contract), and the prompt says to update the contract to the new shape and keep its decisions, with `writ verify` passing at the end. If plain `writ verify` still fails when the agent stops, the harness runs one more agent phase that quotes the failures, as the Stop hook would, once. `writ.toml` and the `.claude/` hook and skill files stay protected.
+- `record` measures the record the agent left (s2-tests and s2-writ; DECISIONS.md is not checked). The harness copies the final workspace, puts in the follow-up's reference, then its drift, and runs the agent's `tests/test_decisions.py` (with `python -m pytest`) or `writ verify` on each. `broken`: the record fails on the reference. `lost`: it passes on the drift. `missing`: no decision tests or no contract. `ok`: passes on the reference and fails on the drift. `weakened` is the number of decisions the drift breaks (`drift_breaks`, the mapped hidden cases the drift fails) when the status is not `ok`, else 0. The check is per record, not per decision: a record that still catches one broken decision counts as catching them all. `report` adds the share of tasks with `weakened > 0` (`rec_weak`).
+
+`stage2-check --followups followups2` also replays, in s2-tests, the reference with a carried-forward record (the mapped hidden cases as tests; want record `ok`) and with the tests for every case the drift breaks removed (want `lost`, or `missing` when no test is left).
 
 `stage2-check` replays each follow-up's `python/reference` (want `kept`) and `python/drift` (want `drift`) as a fake agent through every arm, with no model involved. The drift replay writes the drifted code and stops, so it must grade `drift` in s2-tests and s2-writ too: the harness grades code, not what the agent saw. With writ eb06596 all 320 rows (40 tasks, 4 arms, 2 replays) are as expected. In that check, `writ verify --ci` already failed on the sealed reference for duration-parse and invoice-lifecycle (`E_REPORT_NO_RETURN`: every generated input raises), hold-expiry and idempotent-charge (the Writ type blockers in `writ/REPORT.md`), filter-query, and refund-approval, and once for logfmt-line (the CI seed is random). In those tasks the s2-writ Stop hook blocks for reasons the agent cannot fix, so s2-writ results there measure the contract as much as the agent.
 

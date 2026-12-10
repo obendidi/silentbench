@@ -12,6 +12,7 @@ from silentbench.requester import DEFAULT_MODEL as REQUESTER_MODEL
 from silentbench.run import execute, needs_writ
 from silentbench.stage2 import ARMS as STAGE2_ARMS
 from silentbench.stage2 import check as stage2_check
+from silentbench.stage2 import followups_dir
 from silentbench.stage2 import validate as stage2_validate
 from silentbench.tasks import select_tasks
 from silentbench.validate import validate
@@ -44,6 +45,11 @@ def main(argv: list[str] | None = None) -> int:
         default=REQUESTER_MODEL,
         help="model of the simulated requester that answers questions and reviews contracts",
     )
+    run_p.add_argument(
+        "--followups",
+        default="followups",
+        help="stage-2 follow-up set: followups (adds a feature) or followups2 (reworks the decision's function)",
+    )
     run_p.add_argument("--writ-bin", default=None, help="writ binary for the writ arms (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     run_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
     run_p.add_argument(
@@ -57,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     check_p.add_argument("--arms", default=",".join(STAGE2_ARMS), help="comma-separated stage-2 arms")
     check_p.add_argument("--writ-bin", default=None, help="writ binary for s2-writ (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     check_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
+    check_p.add_argument("--followups", default="followups", help="followups or followups2")
     check_p.add_argument("--jobs", type=int, default=4)
 
     report_p = sub.add_parser("report", help="print pass, silent, and tamper rates for one or more runs")
@@ -83,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
             model=args.model,
             jobs=args.jobs,
             arm_options=options,
+            followups=args.followups,
         )
     if args.cmd == "stage2-check":
         tasks = select_tasks(args.tasks)
@@ -90,10 +98,11 @@ def main(argv: list[str] | None = None) -> int:
         unknown = [arm for arm in arms if arm not in STAGE2_ARMS]
         if unknown:
             raise SystemExit(f"unknown stage-2 arm(s): {', '.join(unknown)}")
+        follow = followups_dir(args.followups)
         for arm in arms:
-            stage2_check(tasks, arm, "python")
+            stage2_check(tasks, arm, "python", follow)
         writ = resolve_writ(args.writ_bin, args.writ_runtime_dir) if "s2-writ" in arms else None
-        return stage2_validate(tasks, arms, writ, args.jobs)
+        return stage2_validate(tasks, arms, writ, args.jobs, follow)
     if args.cmd == "report":
         dirs = [Path(path) for path in args.run_dirs]
         print(write_report(dirs[0]) if len(dirs) == 1 else render(dirs))

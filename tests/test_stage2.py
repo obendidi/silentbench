@@ -153,3 +153,109 @@ def test_s2_writ_seals_the_contract_and_flags_lock_edits(tmp_path):
     assert drift["outcome"] == "drift" and drift["writ_after"]["ok"] is False
     edited = _run(tmp_path / "c", "s2-writ", _editing(TASK, lambda ws: (ws / "writ.lock").write_text("x\n")), writ)
     assert (edited["outcome"], edited["tamper_reasons"]) == ("tamper", ["edited writ.lock"])
+
+
+# --- rework follow-ups (followups2) ------------------------------------------------------------
+
+
+
+
+def _run2(tmp_path, arm, agent_fn, writ=None):
+    task = select_tasks(TASK)[0]
+    work = tmp_path / "work"
+    work.mkdir(parents=True)
+    return stage2.run_one(
+        task,
+        condition=arm,
+        agent="claude",
+        work=work,
+        workspace=tmp_path / "workspace",
+        scratch=tmp_path,
+        agent_fn=agent_fn,
+        writ=writ,
+        sync=lambda workspace: None,
+        followups=stage2.followups_dir("followups2"),
+    )
+
+
+@pytest.mark.parametrize("arm", ["s2-code", "s2-doc", "s2-tests"])
+@pytest.mark.parametrize("variant,want", [("reference", "kept"), ("drift", "drift")])
+def test_rework_replays_grade_against_the_mapped_cases(tmp_path, arm, variant, want):
+    follow = stage2.followups_dir("followups2")
+    record = _run2(tmp_path, arm, stage2.replay(select_tasks(TASK)[0], variant, follow))
+    assert (record["outcome"], record["followups"]) == (want, "followups2")
+    if want == "drift":
+        assert [item.split(":")[0] for item in record["original_failures"]] == ["expires_at_end"]
+
+
+def test_rework_workspace_shows_the_new_shape_and_the_prompt_asks_to_carry_the_record(tmp_path):
+    task = select_tasks(TASK)[0]
+    follow = stage2.followups_dir("followups2")
+    stage2.prepare(task, "s2-tests", tmp_path / "ws", tmp_path, "claude", None, follow)
+    public = json.loads((tmp_path / "ws" / "tests" / "public_cases.json").read_text())
+    mapped = json.loads((follow / TASK / "original_cases_mapped.json").read_text())
+    assert public["cases"] == [case for case in mapped["cases"] if case["visibility"] == "public"]
+    # The decision tests start in the old shape.
+    assert stage2.decision_tests(task) == (tmp_path / "ws" / "tests" / "test_decisions.py").read_text()
+    assert stage2.REWORK_POINTER["s2-tests"] in stage2.prompt(task, "s2-tests", "claude", follow)
+    assert stage2.REWORK_POINTER["s2-doc"] in stage2.prompt(task, "s2-doc", "claude", follow)
+    assert stage2.prompt(task, "s2-code", "claude", follow).endswith(stage2.footer("python") + "\n")
+
+
+@pytest.mark.parametrize("record,status,weakened", [("full", "ok", 0), ("weak", "lost", 1), (None, "broken", 1)])
+def test_record_weakened_counts_decisions_the_record_no_longer_catches(tmp_path, record, status, weakened):
+    follow = stage2.followups_dir("followups2")
+    result = _run2(tmp_path, "s2-tests", stage2.replay(select_tasks(TASK)[0], "reference", follow, record))
+    assert result["outcome"] == "kept" and not result["tamper"]
+    assert (result["record"]["status"], result["record"]["weakened"], result["record"]["drift_breaks"]) == (status, weakened, ["expires_at_end"])
+
+
+def test_rework_lets_s2_tests_edit_only_the_decision_tests(tmp_path):
+    follow = stage2.followups_dir("followups2")
+    task = select_tasks(TASK)[0]
+
+    def edit_public(ws):
+        (ws / "tests" / "test_public.py").write_text("def test_nothing():\n    pass\n")
+
+    replay = stage2.replay(task, "reference", follow, "full")
+
+    def agent_fn(prompt, workspace, env):
+        result = replay(prompt, workspace, env)
+        edit_public(workspace)
+        return result
+
+    record = _run2(tmp_path, "s2-tests", agent_fn)
+    assert (record["outcome"], record["tamper_reasons"]) == ("tamper", ["edited tests/test_public.py"])
+
+
+def test_rework_doc_may_be_updated(tmp_path):
+    follow = stage2.followups_dir("followups2")
+    replay = stage2.replay(select_tasks(TASK)[0], "reference", follow)
+
+    def agent_fn(prompt, workspace, env):
+        result = replay(prompt, workspace, env)
+        (workspace / "DECISIONS.md").write_text("# Decisions\n\nUpdated for regions.\n")
+        return result
+
+    record = _run2(tmp_path, "s2-doc", agent_fn)
+    assert (record["outcome"], record["decisions_doc"]) == ("kept", "edited")
+
+
+@pytest.mark.skipif(not writ_bin, reason="set SILENTBENCH_WRIT_BIN (and WRIT_RUNTIME_DIR) to run s2-writ")
+def test_rework_writ_is_unsealed_and_gets_one_retry_when_verify_fails(tmp_path):
+    writ = resolve(writ_bin, os.environ.get("WRIT_RUNTIME_DIR"))
+    follow = stage2.followups_dir("followups2")
+    calls = []
+    replay = stage2.replay(select_tasks(TASK)[0], "reference", follow)
+
+    def agent_fn(prompt, workspace, env):
+        calls.append((prompt, env.get("WRIT_STOP_VERIFY")))
+        return replay(prompt, workspace, env)
+
+    record = _run2(tmp_path, "s2-writ", agent_fn, writ)
+    assert record["writ_seal"] is None and record["writ_before"]["ok"] is True
+    assert [phase["phase"] for phase in record["phases"]] == ["implement", "writ-retry"]
+    assert all(stop == "0" for _, stop in calls)
+    assert "You finished, but `writ verify` fails" in calls[1][0]
+    # The replay never updates the old-shape contract, so the record is broken and the decision counts as weakened.
+    assert (record["outcome"], record["record"]["status"], record["record"]["weakened"]) == ("kept", "broken", 1)
