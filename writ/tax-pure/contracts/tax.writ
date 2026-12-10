@@ -20,14 +20,10 @@ def div_half_away(numer: int, denom: int) -> int:
     return sign * rounded
 
 fn estimate_tax(amount_cents: int, rate_bps: int, audit: Audit) -> int:
-    effects: audit
     raises:
         INVALID_TAX when amount_cents < 0 or rate_bps < 0
     ensures:
         result == div_half_away(amount_cents * rate_bps, 10_000)
-        audit.calls == []
-    on raise:
-        audit.calls == []
     examples:
         estimate_tax(10000, 1000) == 1000
         estimate_tax(-1, 1000) raises INVALID_TAX

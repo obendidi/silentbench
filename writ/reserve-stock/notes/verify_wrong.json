@@ -15,9 +15,9 @@
               "bound_to": "wrong/orders.py:reserve_one",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1048,
+              "duration_ms": 944,
               "name": "reserve_one",
-              "returned": 30,
+              "returned": 40,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -26,9 +26,9 @@
               "bound_to": "wrong/orders.py:reserve_order",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 848,
+              "duration_ms": 696,
               "name": "reserve_order",
-              "returned": 83,
+              "returned": 81,
               "status": "fail",
               "violations": [
                 {
@@ -180,7 +180,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -216,14 +216,14 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_NOT_TRANSACTIONAL": 1,
       "V_ON_RAISE": 1
     },
     "contracts": 1,
-    "duration_ms": 2235,
+    "duration_ms": 1981,
     "errors": 0,
     "failed": 1,
     "functions": 2,

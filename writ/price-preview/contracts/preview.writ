@@ -20,15 +20,12 @@ port Ledger:
     fn get(sku: Sku) -> int?
 
 fn preview(sku: Sku, qty: int, catalog: Catalog, ledger: Ledger) -> PreviewResult:
-    effects: catalog, ledger
+    effects: catalog
     raises:
         INVALID_QTY when qty <= 0
         UNKNOWN_SKU when qty > 0 and sku not in old(catalog.prices)
     ensures:
         result == PreviewResult(total_cents=old(catalog.prices)[sku] * qty)
-        ledger.calls == []
-    on raise:
-        ledger.calls == []
     examples:
         preview("pen", 3, catalog=Catalog(prices={"pen": 100})) == PreviewResult(total_cents=300)
         preview("pen", 0, catalog=Catalog(prices={"pen": 100})) raises INVALID_QTY

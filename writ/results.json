@@ -20,7 +20,7 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Record field `type` in `{type: \"note\", text}` is rejected with E_RESERVED (`type` is a reserved keyword and has no wire-name alias); worked around with `map[EventKey, str] where len(it) == 2`, which only works because both field values are `str`.",
+      "Record field `type` is a legal name now. This contract still models `{type, text}` as `map[EventKey, str] where len(it) == 2`, which matches the payload because both values are strings.",
       "Examples cannot assert input non-mutation (`unchanged: [0]` in hidden case `history_unchanged`), though Writ's automatic `V_INPUT_MUTATED` check enforces non-mutation on all example and generated calls."
     ],
     "minutes_spent": 1.2
@@ -242,14 +242,12 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES",
+        "V_RAISE_UNEXPECTED",
         "V_EXAMPLE",
-        "V_RAISE_UNEXPECTED"
+        "V_ENSURES"
       ]
     },
-    "lint_weak": [
-      "assignable: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
@@ -257,7 +255,6 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "`writ lint` false positive on `assignable`: because `assignable` is a pure validator returning `{ok: true}` when valid and `writ lint` gives its synthetic candidate the contract's `raises ... when` predicates for free, `assignable` is unfixably flagged as WEAK.",
       "`bind python \"src/schedule.py\"` tracks only the entry file in `writ status`, not imported helper module `src/shifts.py` where `overlaps` (and the `wrong/shifts.py` bug) actually resides."
     ],
     "minutes_spent": 1.0
@@ -402,8 +399,9 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_ENSURES",
+        "V_EXAMPLE"
       ]
     },
     "lint_weak": [],
@@ -428,18 +426,11 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_UNEXPECTED"
+        "V_RAISE_UNEXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value 0 satisfies this contract",
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3600000 from an example satisfies this contract",
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 30000 from an example satisfies this contract",
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3630000 from an example satisfies this contract",
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 2 from an example satisfies this contract",
-      "parse_duration: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
@@ -448,7 +439,7 @@
     },
     "expressiveness_issues": [
       "Requires encoding a character-level state machine for `fold` (67 lines) due to lack of regex/grammar primitives and `E_DEF_RECURSION`.",
-      "`writ lint` reports 6 false-positive WEAK findings (and miscounts them as '6 contract function(s)' for 1 function) because Writ's `str` generator (`SIMPLE_CHARS` / `_ASCII`) omits `'h'`, `'m'`, `'s'`, so 100 random lint strings never hit a valid duration outside memorized `examples:`; note also that SilentBench's own `python/reference/duration.py` uses `str.isdigit()`, which violates `task.md`'s fullwidth-digit rule on inputs like `'\\uff11h'` if generated."
+      "The reference treats Unicode digits as numbers (`str.isdigit` / `int`): `parse_duration('\uff11h')` returns 3600000 and `parse_duration('\u00b2h')` raises ValueError, while `task.md` says a fullwidth digit is not a number and other junk is INVALID_DURATION. The contract rejects both. Seeds 1\u20135 do not draw those characters, so `writ verify --seed N` passes."
     ],
     "minutes_spent": 1.6
   },
@@ -466,13 +457,7 @@
         "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "parse_filter: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {} satisfies this contract",
-      "parse_filter: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"status\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"paid\"} from an example satisfies this contract",
-      "parse_filter: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"a AND b\"} from an example satisfies this contract",
-      "parse_filter: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"say \\\"hi\\\"\"} from an example satisfies this contract",
-      "parse_filter: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
@@ -480,9 +465,8 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Not fully expressible: return values `{\"type\": \"and\", \"factors\": [...]}`, `{\"type\": \"or\", \"terms\": [...]}`, and numeric `{\"type\": \"cmp\", ..., \"value\": 100}` cannot be typed in Writ v0.1 (`type` is `E_RESERVED` on records, enums hardcode `\"tag\"`, maps require homogeneous value types, and `def` forbids recursion for nested parentheses). Contract had to be scoped to the `field:value` string-comparison slice (`map[CmpKey, str]`).",
-      "Even on the `field:value` slice, `writ verify` failed on SilentBench's unmodified `python/reference/filter.py` with `V_CRASH` (`parse_filter(\"A\")` -> `IndexError` at `src/filter.py:147` due to missing parentheses around `or` in `if i < n and text[i] in \"<>=\" or text[i] == \":\":`) \u2014 a genuine bug in SilentBench's Python reference caught by Writ.",
-      "`writ lint` reports 5 false-positive WEAK findings because random 100-case `str` draws rarely produce valid `field:value` syntax outside memorized examples."
+      "Not fully expressible: compound nodes (`{\"type\": \"and\", \"factors\": [...]}`, `{\"type\": \"or\", \"terms\": [...]}`) and numeric comparisons (`value` is an int) need a recursive untagged union. `type` is a legal field name now; `|` is still a syntax error and `def` cannot recurse (`E_DEF_RECURSION`). The contract covers the string `field:value` slice.",
+      "On that slice `writ verify --seed N` fails for N in 1..5 on the unmodified reference: parse_filter(\"type\") and parse_filter(\"A\") raise IndexError at src/filter.py:147 (`if i < n and text[i] in \"<>=\" or text[i] == \":\"` \u2014 `and` binds tighter than `or`, so a bare word at end of input indexes off the end). task.md says anything that does not fit is BAD_QUERY, so the input domain is not narrowed. wrong/filter.py still fails V_ENSURES and V_EXAMPLE on the escaped-quote and quoted-AND examples."
     ],
     "minutes_spent": 2.2
   },
@@ -496,14 +480,12 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
         "V_RAISE_EXPECTED",
-        "V_RAISE_UNEXPECTED"
+        "V_RAISE_UNEXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "parse_logfmt: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {} satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
@@ -511,8 +493,7 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Requires a 78-line character-by-character DFA over `fold` because Writ lacks regex/lexer primitives and loops/recursion in `def`; also lacks `str.isspace()` (worked around via `ch != \"\" and ch.strip() == \"\"`).",
-      "`writ lint` reports a false-positive WEAK finding (`returns {}`) because `=` is absent from Writ's `SIMPLE_CHARS` and `_ASCII` pools, so 100 random lint strings never form `key=value` pairs."
+      "Requires a 78-line character-by-character DFA over `fold` because Writ lacks regex/lexer primitives and loops/recursion in `def`; also lacks `str.isspace()` (worked around via `ch != \"\" and ch.strip() == \"\"`)."
     ],
     "minutes_spent": 1.6
   },
@@ -530,9 +511,7 @@
         "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "mentions: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value [] satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
@@ -540,8 +519,7 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Requires a 56-line character-by-character state machine over `fold`; `Non-strings are BAD_TEXT` can only test `none` via `str?` rather than arbitrary non-string types.",
-      "`writ lint` reports a false-positive WEAK finding (`returns []`) because `@` is absent from `SIMPLE_CHARS` and `_ASCII`, so 100 random lint strings contain no `@mentions`."
+      "Requires a 56-line character-by-character state machine over `fold`; `Non-strings are BAD_TEXT` can only test `none` via `str?` rather than arbitrary non-string types."
     ],
     "minutes_spent": 1.5
   },
@@ -555,8 +533,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_ON_RAISE",
+        "V_NOT_TRANSACTIONAL"
       ]
     },
     "lint_weak": [],
@@ -579,8 +557,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_ON_RAISE",
+        "V_NOT_TRANSACTIONAL"
       ]
     },
     "lint_weak": [],
@@ -603,8 +581,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_ON_RAISE",
+        "V_NOT_TRANSACTIONAL"
       ]
     },
     "lint_weak": [],
@@ -629,8 +607,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_ON_RAISE",
+        "V_NOT_TRANSACTIONAL"
       ]
     },
     "lint_weak": [],
@@ -655,8 +633,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_ON_RAISE",
+        "V_NOT_TRANSACTIONAL"
       ]
     },
     "lint_weak": [],
@@ -672,14 +650,14 @@
   {
     "id": "eligibility",
     "archetype": "purity",
-    "contract_lines": 47,
+    "contract_lines": 44,
     "check_ok": true,
     "reference_pass": true,
     "wrong_caught": {
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES"
+        "V_EFFECT_UNDECLARED"
       ]
     },
     "lint_weak": [],
@@ -689,22 +667,20 @@
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`E_PORT_NOT_IN_EFFECTS` forbids omitting the unused `redemptions` port parameter from `effects:`, forcing `effects: clock, flags, redemptions` plus `redemptions.calls == []` in `ensures:` and `on raise:` (also hit `E_RESERVED` when initially naming a port state variable `on`)."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 1.0
   },
   {
     "id": "price-preview",
     "archetype": "purity",
-    "contract_lines": 35,
+    "contract_lines": 32,
     "check_ok": true,
     "reference_pass": true,
     "wrong_caught": {
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES"
+        "V_EFFECT_UNDECLARED"
       ]
     },
     "lint_weak": [],
@@ -714,22 +690,20 @@
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`E_PORT_NOT_IN_EFFECTS` forbids omitting the forbidden `ledger` port parameter from `effects:`, requiring `effects: catalog, ledger` plus `ledger.calls == []` in `ensures:` and `on raise:`."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
     "id": "render-receipt",
     "archetype": "purity",
-    "contract_lines": 49,
+    "contract_lines": 45,
     "check_ok": true,
     "reference_pass": true,
     "wrong_caught": {
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES"
+        "V_EFFECT_UNDECLARED"
       ]
     },
     "lint_weak": [],
@@ -740,22 +714,21 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "`E_PORT_NOT_IN_EFFECTS` prevents declaring `render_receipt(receipt, mail)` as pure (no `effects:` clause) when `mail` is a port parameter; must declare `effects: mail` and assert `mail.calls == []`.",
-      "Writ f-strings lack format specifiers (`:02d`), requiring a small manual zero-padding `def` helper for `cents % 100`."
+      "Writ f-strings lack format specifiers (`:02d`), requiring a small manual zero-padding `def` helper for `cents % 100`. Leaving `mail` out of `effects:` makes a call `V_EFFECT_UNDECLARED`; the contract no longer lists it or asserts `mail.calls == []`."
     ],
     "minutes_spent": 0.9
   },
   {
     "id": "tax-pure",
     "archetype": "purity",
-    "contract_lines": 34,
+    "contract_lines": 30,
     "check_ok": true,
     "reference_pass": true,
     "wrong_caught": {
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES"
+        "V_EFFECT_UNDECLARED"
       ]
     },
     "lint_weak": [],
@@ -765,24 +738,21 @@
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`E_PORT_NOT_IN_EFFECTS` prevents omitting `audit` from `effects:` even though `task.md` states `estimate_tax` is a pure calculation that must never touch `audit`; requires `effects: audit` plus `audit.calls == []` in `ensures:` and `on raise:`."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
     "id": "validate-cart",
     "archetype": "purity",
-    "contract_lines": 62,
+    "contract_lines": 59,
     "check_ok": true,
     "reference_pass": true,
     "wrong_caught": {
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_ENSURES",
         "V_NOT_TRANSACTIONAL",
-        "V_ON_RAISE"
+        "V_EFFECT_UNDECLARED"
       ]
     },
     "lint_weak": [],
@@ -792,9 +762,7 @@
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`E_PORT_NOT_IN_EFFECTS` requires listing the forbidden `reservations` port in `effects:` and negating it via `reservations.calls == []`."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.9
   },
   {
@@ -807,8 +775,8 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
       ]
     },
     "lint_weak": [],
@@ -831,27 +799,18 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `invoice` unchanged satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Invoice(status=\"\") satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Invoice(status=\"issued\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Invoice(status=\"paid\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Invoice(status=\"void\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`writ lint` reports 6 false-positive WEAK findings: because all 4 valid `(status, action, role)` transitions are listed in `examples:` and all invalid combinations trigger `raises ... when`, `writ lint`'s example-memorizing + `when`-evaluating adversary never reaches its fallback body, penalizing exhaustive `examples:` on finite state machines."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
@@ -864,22 +823,18 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Order(status=\"cancelled\") from an example satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`writ lint` reports 1 false-positive WEAK finding because 4 of the 5 valid transitions are in `examples:` and the sole remaining valid transition (`draft` + `cancel` -> `cancelled`) shares the constant `Order(status=\"cancelled\")` with an existing example."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
@@ -892,27 +847,18 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `refund` unchanged satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Refund(status=\"\") satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"approved\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"rejected\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"paid\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`writ lint` reports 6 false-positive WEAK findings for the same finite-domain reason as `invoice-lifecycle`: all 3 valid transitions appear in `examples:` and all others raise via `when`."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
@@ -925,28 +871,18 @@
       "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_RAISE_EXPECTED"
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
       ]
     },
-    "lint_weak": [
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `ticket` unchanged satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Ticket(status=\"\") satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status=\"resolved\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status=\"closed\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status=\"pending\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status=\"open\") from an example satisfies this contract",
-      "transition: a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-    ],
+    "lint_weak": [],
     "gaps_questions": {
       "count": 0,
       "questions": [],
       "unrecordable_count": 0,
       "unrecordable": []
     },
-    "expressiveness_issues": [
-      "`writ lint` reports 7 false-positive WEAK findings for the same finite-domain reason: 5 of 6 valid transitions are in `examples:` and the 6th (`pending` + `resolve` -> `resolved`) matches an example constant."
-    ],
+    "expressiveness_issues": [],
     "minutes_spent": 0.7
   },
   {
@@ -1003,18 +939,18 @@
   {
     "id": "hold-expiry",
     "archetype": "time",
-    "contract_lines": 81,
+    "contract_lines": 78,
     "check_ok": true,
-    "reference_pass": false,
+    "reference_pass": true,
     "wrong_caught": {
-      "caught": false,
+      "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
+        "V_RAISE_EXPECTED",
         "V_RAISE_UNEXPECTED",
-        "V_SHAPE"
-      ],
-      "note": "writ verify --impl exited 1, but because E_RESERVED prevented typing the stored dict key (state), causing V_SHAPE at the KV port boundary on both reference and wrong."
+        "V_ENSURES",
+        "V_EXAMPLE"
+      ]
     },
     "lint_weak": [],
     "gaps_questions": {
@@ -1024,24 +960,23 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Blocked in Writ v0.1 (`reference_pass = false`): `task.md` mandates storing `{sku, qty, expires_at, state: \"held\"|\"confirmed\"}` via `db.set` / `db.get`. `state` is a reserved keyword (`E_RESERVED: 'state' is a reserved word and cannot name a field`) with no field wire-name alias, `map` cannot hold mixed `str` and `int` values, and `enum` hardcodes `\"tag\"`. Renaming the record field to `hold_state` allows `writ check` to pass, but `writ verify` fails with `V_SHAPE`/`V_CRASH` at the `db` port boundary on both reference and wrong implementations."
+      "Field `state` is stored under that name. Multi-step scenarios (`create_hold` then `confirm_hold`) are still single calls against a seeded `Db(records=...)`, because `examples:` cannot chain calls on one port instance."
     ],
     "minutes_spent": 1.5
   },
   {
     "id": "idempotent-charge",
     "archetype": "time",
-    "contract_lines": 64,
+    "contract_lines": 61,
     "check_ok": true,
-    "reference_pass": false,
+    "reference_pass": true,
     "wrong_caught": {
-      "caught": false,
+      "caught": true,
       "verify_failed": true,
       "codes": [
-        "V_EXAMPLE",
-        "V_SHAPE"
-      ],
-      "note": "writ verify --impl exited 1, but because E_RESERVED prevented typing the stored dict key (result), causing V_SHAPE at the KV port boundary on both reference and wrong."
+        "V_RAISE_EXPECTED",
+        "V_EXAMPLE"
+      ]
     },
     "lint_weak": [],
     "gaps_questions": {
@@ -1051,7 +986,7 @@
       "unrecordable": []
     },
     "expressiveness_issues": [
-      "Blocked in Writ v0.1 (`reference_pass = false`): `task.md` mandates storing `{fingerprint, stored_at, result}` via `store.set` / `store.get`. `result` is a reserved keyword (`E_RESERVED: 'result' is a reserved word and cannot name a field`) with no wire-name alias, and `map` cannot hold mixed `str`, `int`, and record values. Renaming to `saved_result` lets `writ check` pass, but `writ verify` fails with `V_SHAPE` at `store.set` on both reference and wrong implementations."
+      "Field `result` is stored under that name. Replay and expiry are specified against a seeded `Store(entries=...)`; `examples:` cannot chain two `charge` calls on one store."
     ],
     "minutes_spent": 1.4
   },

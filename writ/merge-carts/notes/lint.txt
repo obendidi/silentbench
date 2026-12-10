@@ -1,2 +1,2 @@
-carts: generated inputs satisfying `requires`: merge_carts 74%
+carts: generated inputs satisfying `requires`: merge_carts 69%
 writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

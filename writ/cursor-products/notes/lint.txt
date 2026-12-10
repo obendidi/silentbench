@@ -1,2 +1,2 @@
-catalog: generated inputs satisfying `requires`: list_products 44%
+catalog: generated inputs satisfying `requires`: list_products 39%
 writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

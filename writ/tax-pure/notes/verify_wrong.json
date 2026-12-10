@@ -15,31 +15,22 @@
               "bound_to": "wrong/tax.py:estimate_tax",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 438,
+              "duration_ms": 289,
               "name": "estimate_tax",
-              "returned": 100,
+              "returned": 106,
               "status": "fail",
               "violations": [
                 {
                   "call": "estimate_tax(0, 0)",
-                  "clause": {
-                    "index": 1,
-                    "kind": "ensures",
-                    "line": 28,
-                    "text": "audit.calls == []"
-                  },
-                  "code": "V_ENSURES",
+                  "clause": null,
+                  "code": "V_EFFECT_UNDECLARED",
                   "contract": "tax",
-                  "detail": {
-                    "left": "[Call(method=\"record\", args=(\"tax\", AuditPayload(amount_cents=0, tax_cents=0)))]",
-                    "op": "==",
-                    "right": "[]"
-                  },
+                  "detail": null,
                   "file": "contracts/tax.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": 28,
-                  "message": "postcondition does not hold",
+                  "line": null,
+                  "message": "called port audit, which is not listed in `effects:`",
                   "name": "estimate_tax",
                   "observed": {
                     "port_calls": [
@@ -129,7 +120,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -143,7 +134,7 @@
     "config": null,
     "contracts": [
       {
-        "current_sha256": "b56a1b19ef216a7b92b8c390b4268055d70b1bff948e95e4b1024437bfe088ef",
+        "current_sha256": "1a25e693e58e5cc773382ca459ed9c09ae2978492c21736aa8f77c5b931ba08b",
         "module": "tax",
         "path": "contracts/tax.writ",
         "sealed_sha256": null,
@@ -165,13 +156,13 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
-      "V_ENSURES": 1
+      "V_EFFECT_UNDECLARED": 1
     },
     "contracts": 1,
-    "duration_ms": 747,
+    "duration_ms": 605,
     "errors": 0,
     "failed": 1,
     "functions": 1,

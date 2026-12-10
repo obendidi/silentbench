@@ -7,7 +7,7 @@
       "file": "contracts/carts.writ",
       "lint": {
         "requires_acceptance": {
-          "merge_carts": 0.74
+          "merge_carts": 0.69
         },
         "warnings": [],
         "weak": []

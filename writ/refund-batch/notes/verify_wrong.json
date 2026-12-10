@@ -15,13 +15,13 @@
               "bound_to": "wrong/refunds.py:refund_batch",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1507,
+              "duration_ms": 1649,
               "name": "refund_batch",
-              "returned": 91,
+              "returned": 4,
               "status": "fail",
               "violations": [
                 {
-                  "call": "refund_batch([RefundItem(invoice_id=\"a\", cents=1), RefundItem(invoice_id=\"a\", cents=0)], ledger=Ledger(balances={\"a\": 1}))",
+                  "call": "refund_batch([RefundItem(invoice_id=\"b\", cents=1), RefundItem(invoice_id=\"b\", cents=0)], ledger=Ledger(balances={\"a\": 0, \"b\": 1, \"c\": 0}))",
                   "clause": {
                     "index": 0,
                     "kind": "on_raise",
@@ -31,7 +31,7 @@
                   "code": "V_ON_RAISE",
                   "contract": "refunds",
                   "detail": {
-                    "left": "[(\"a\", 1)]",
+                    "left": "[(\"b\", 1)]",
                     "op": "==",
                     "right": "[]"
                   },
@@ -43,9 +43,9 @@
                   "name": "refund_batch",
                   "observed": {
                     "port_calls": [
-                      "ledger.refundable(\"a\")",
-                      "ledger.post(\"a\", 1)",
-                      "events.emit(\"refunded\", RefundItem(invoice_id=\"a\", cents=1))"
+                      "ledger.refundable(\"b\")",
+                      "ledger.post(\"b\", 1)",
+                      "events.emit(\"refunded\", RefundItem(invoice_id=\"b\", cents=1))"
                     ],
                     "raised": "INVALID_AMOUNT",
                     "result": null,
@@ -91,7 +91,7 @@
                       "file": "wrong/refunds.py",
                       "line": 10,
                       "locals": {
-                        "item": "{'invoice_id': 'a', 'cents': 0}"
+                        "item": "{'invoice_id': 'b', 'cents': 0}"
                       }
                     },
                     {
@@ -135,7 +135,7 @@
                   ]
                 },
                 {
-                  "call": "refund_batch([RefundItem(invoice_id=\"a\", cents=1), RefundItem(invoice_id=\"a\", cents=0)], ledger=Ledger(balances={\"a\": 1}))",
+                  "call": "refund_batch([RefundItem(invoice_id=\"b\", cents=1), RefundItem(invoice_id=\"b\", cents=0)], ledger=Ledger(balances={\"a\": 0, \"b\": 1, \"c\": 0}))",
                   "clause": null,
                   "code": "V_NOT_TRANSACTIONAL",
                   "contract": "refunds",
@@ -148,9 +148,9 @@
                   "name": "refund_batch",
                   "observed": {
                     "port_calls": [
-                      "ledger.refundable(\"a\")",
-                      "ledger.post(\"a\", 1)",
-                      "events.emit(\"refunded\", RefundItem(invoice_id=\"a\", cents=1))"
+                      "ledger.refundable(\"b\")",
+                      "ledger.post(\"b\", 1)",
+                      "events.emit(\"refunded\", RefundItem(invoice_id=\"b\", cents=1))"
                     ],
                     "raised": "INVALID_AMOUNT",
                     "result": null,
@@ -196,7 +196,7 @@
                       "file": "wrong/refunds.py",
                       "line": 10,
                       "locals": {
-                        "item": "{'invoice_id': 'a', 'cents': 0}"
+                        "item": "{'invoice_id': 'b', 'cents': 0}"
                       }
                     },
                     {
@@ -253,7 +253,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -289,14 +289,14 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_NOT_TRANSACTIONAL": 1,
       "V_ON_RAISE": 1
     },
     "contracts": 1,
-    "duration_ms": 1841,
+    "duration_ms": 1993,
     "errors": 0,
     "failed": 1,
     "functions": 1,

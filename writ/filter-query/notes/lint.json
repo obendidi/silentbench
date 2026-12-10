@@ -7,44 +7,18 @@
       "file": "contracts/filter.writ",
       "lint": {
         "requires_acceptance": {
-          "parse_filter": 0.94
+          "parse_filter": 0.87
         },
         "warnings": [],
-        "weak": [
-          {
-            "fn": "parse_filter",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {}",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {} satisfies this contract"
-          },
-          {
-            "fn": "parse_filter",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"status\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"paid\"} from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"status\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"paid\"} from an example satisfies this contract"
-          },
-          {
-            "fn": "parse_filter",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"a AND b\"} from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"a AND b\"} from an example satisfies this contract"
-          },
-          {
-            "fn": "parse_filter",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"say \\\"hi\\\"\"} from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant {\"field\": \"name\", \"op\": \"=\", \"type\": \"cmp\", \"value\": \"say \\\"hi\\\"\"} from an example satisfies this contract"
-          },
-          {
-            "fn": "parse_filter",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns none",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-          }
-        ]
+        "weak": []
       },
       "module": "filter"
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
-  "weak": 5,
+  "ok": true,
+  "weak": 0,
   "writ": "0.1.0"
 }

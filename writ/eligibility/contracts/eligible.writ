@@ -31,15 +31,12 @@ port Redemptions:
     fn redeem(user_id: UserId, code: str)
 
 fn eligible(user_id: UserId, coupon: Coupon, clock: Clock, flags: Flags, redemptions: Redemptions) -> EligibleResult:
-    effects: clock, flags, redemptions
+    effects: clock, flags
     raises:
         NOT_ELIGIBLE when "coupons" not in old(flags.enabled_flags) or old(clock.time) < coupon.start or old(clock.time) >= coupon.end
         ALREADY_USED when "coupons" in old(flags.enabled_flags) and coupon.start <= old(clock.time) < coupon.end and user_id in coupon.used_by
     ensures:
         result == EligibleResult(eligible=true)
-        redemptions.calls == []
-    on raise:
-        redemptions.calls == []
     examples:
         eligible("u1", Coupon(code="SAVE", start=100, end=200, used_by=[]), clock=Clock(time=150), flags=Flags(enabled_flags={"coupons"})) == EligibleResult(eligible=true)
         eligible("u1", Coupon(code="SAVE", start=100, end=200, used_by=[]), clock=Clock(time=150), flags=Flags(enabled_flags=set())) raises NOT_ELIGIBLE

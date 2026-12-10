@@ -15,31 +15,37 @@
               "bound_to": "wrong/holds.py:confirm_hold",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1647,
+              "duration_ms": 2777,
               "name": "confirm_hold",
-              "returned": 0,
+              "returned": 44,
               "status": "fail",
               "violations": [
                 {
-                  "call": "confirm_hold(\"a\", db=Db(records={\"a\": HoldRecord(sku=\"a\", qty=0, expires_at=0, hold_state=\"confirmed\"), \"b\": HoldRecord(sku=\"a\", qty=0, expires_at=0, hold_state=\"confirmed\")}), stock=Stock(inventory={\"a\": 0, \"pen\": 0}))",
-                  "clause": null,
-                  "code": "V_SHAPE",
+                  "call": "confirm_hold(\"a\", db=Db(records={\"a\": HoldRecord(sku=\"b\", qty=0, expires_at=0, state=\"held\"), \"h1\": HoldRecord(sku=\"b\", qty=0, expires_at=0, state=\"held\")}), stock=Stock(inventory={\"a\": 0, \"b\": 0}))",
+                  "clause": {
+                    "index": 1,
+                    "kind": "raises",
+                    "line": 68,
+                    "text": "EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at"
+                  },
+                  "code": "V_RAISE_EXPECTED",
                   "contract": "holds",
                   "detail": null,
                   "file": "contracts/holds.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": null,
-                  "message": "db.set() argument record: HoldRecord has unexpected key(s) state",
+                  "line": 68,
+                  "message": "returned normally, but `EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at` holds, so it must raise EXPIRED",
                   "name": "confirm_hold",
                   "observed": {
                     "port_calls": [
                       "clock.now()",
                       "db.get(\"a\")",
-                      "stock.commit(\"a\", 0)"
+                      "db.set(\"a\", HoldRecord(sku=\"b\", qty=0, expires_at=0, state=\"confirmed\"))",
+                      "stock.commit(\"b\", 0)"
                     ],
-                    "raised": "db.set() argument record: HoldRecord has unexpected key(s) state",
-                    "result": null,
+                    "raised": null,
+                    "result": "ConfirmedHold(confirmed=true, hold_id=\"a\")",
                     "stdout": ""
                   },
                   "trace": [
@@ -48,7 +54,7 @@
                       "file": "wrong/holds.py",
                       "line": 22,
                       "locals": {
-                        "hold": "{'sku': 'a', 'qty': 0, 'expires_at': 0, 'hold_state': 'confirmed'}"
+                        "hold": "{'sku': 'b', 'qty': 0, 'expires_at': 0, 'state': 'held'}"
                       }
                     },
                     {
@@ -82,7 +88,7 @@
                       "file": "wrong/holds.py",
                       "line": 29,
                       "locals": {
-                        "updated": "{'sku': 'a', 'qty': 0, 'expires_at': 0, 'hold_state': 'confirmed'}"
+                        "updated": "{'sku': 'b', 'qty': 0, 'expires_at': 0, 'state': 'held'}"
                       }
                     },
                     {
@@ -90,7 +96,7 @@
                       "file": "wrong/holds.py",
                       "line": 30,
                       "locals": {
-                        "updated": "{'sku': 'a', 'qty': 0, 'expires_at': 0, 'hold_state': 'confirmed', 'state': '..."
+                        "updated": "{'sku': 'b', 'qty': 0, 'expires_at': 0, 'state': 'confirmed'}"
                       }
                     },
                     {
@@ -98,16 +104,22 @@
                       "file": "wrong/holds.py",
                       "line": 31,
                       "locals": {}
+                    },
+                    {
+                      "code": "return {\"confirmed\": True, \"hold_id\": hold_id}",
+                      "file": "wrong/holds.py",
+                      "line": 32,
+                      "locals": {}
                     }
                   ]
                 },
                 {
-                  "call": "confirm_hold(\"a\", db=Db(records={\"a\": HoldRecord(sku=\"a\", qty=0, expires_at=-1, hold_state=\"confirmed\"), \"b\": HoldRecord(sku=\"a\", qty=0, expires_at=0, hold_state=\"confirmed\")}), stock=Stock(inventory={\"a\": 0, \"c\": 0}))",
+                  "call": "confirm_hold(\"h1\", db=Db(records={\"a\": HoldRecord(sku=\"a\", qty=0, expires_at=0, state=\"confirmed\"), \"h1\": HoldRecord(sku=\"a\", qty=0, expires_at=-1, state=\"confirmed\")}), stock=Stock(inventory={\"a\": 0}))",
                   "clause": {
                     "index": 1,
                     "kind": "raises",
-                    "line": 71,
-                    "text": "EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].hold_state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at"
+                    "line": 68,
+                    "text": "EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at"
                   },
                   "code": "V_RAISE_UNEXPECTED",
                   "contract": "holds",
@@ -115,13 +127,13 @@
                   "file": "contracts/holds.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": 71,
-                  "message": "raised EXPIRED, but its condition `EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].hold_state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at` does not hold",
+                  "line": 68,
+                  "message": "raised EXPIRED, but its condition `EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].state != \"confirmed\" and old(clock.time) >= old(db.records)[hold_id].expires_at` does not hold",
                   "name": "confirm_hold",
                   "observed": {
                     "port_calls": [
                       "clock.now()",
-                      "db.get(\"a\")"
+                      "db.get(\"h1\")"
                     ],
                     "raised": "EXPIRED",
                     "result": null,
@@ -133,7 +145,7 @@
                       "file": "wrong/holds.py",
                       "line": 22,
                       "locals": {
-                        "hold": "{'sku': 'a', 'qty': 0, 'expires_at': -1, 'hold_state': 'confirmed'}"
+                        "hold": "{'sku': 'a', 'qty': 0, 'expires_at': -1, 'state': 'confirmed'}"
                       }
                     },
                     {
@@ -177,30 +189,35 @@
                   ]
                 },
                 {
-                  "call": "confirm_hold(\"h1\", clock=Clock(time=1000), db=Db(records={\"h1\": HoldRecord(sku=\"pen\", qty=1, expires_at=900000, hold_state=\"held\")})) == ConfirmedHold(confirmed=true, hold_id=\"h1\")",
+                  "call": "confirm_hold(\"h1\", db=Db(records={\"a\": HoldRecord(sku=\"a\", qty=0, expires_at=0, state=\"confirmed\"), \"h1\": HoldRecord(sku=\"a\", qty=0, expires_at=0, state=\"confirmed\")}), stock=Stock(inventory={\"a\": 0}))",
                   "clause": {
-                    "index": 0,
-                    "kind": "examples",
-                    "line": 79,
-                    "text": "confirm_hold(\"h1\", clock=Clock(time=1000), db=Db(records={\"h1\": HoldRecord(sku=\"pen\", qty=1, expires_at=900000, hold_state=\"held\")})) == ConfirmedHold(confirmed=true, hold_id=\"h1\")"
+                    "index": 1,
+                    "kind": "ensures",
+                    "line": 71,
+                    "text": "old(db.records)[hold_id].state == \"confirmed\" implies stock.commit.calls == [] and db.records == old(db.records)"
                   },
-                  "code": "V_EXAMPLE",
+                  "code": "V_ENSURES",
                   "contract": "holds",
-                  "detail": null,
+                  "detail": {
+                    "left": "[(\"a\", 0)]",
+                    "op": "==",
+                    "right": "[]"
+                  },
                   "file": "contracts/holds.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": 79,
-                  "message": "the call did not return normally: db.set() argument record: HoldRecord has unexpected key(s) state",
+                  "line": 71,
+                  "message": "postcondition does not hold",
                   "name": "confirm_hold",
                   "observed": {
                     "port_calls": [
                       "clock.now()",
                       "db.get(\"h1\")",
-                      "stock.commit(\"pen\", 1)"
+                      "db.set(\"h1\", HoldRecord(sku=\"a\", qty=0, expires_at=0, state=\"confirmed\"))",
+                      "stock.commit(\"a\", 0)"
                     ],
-                    "raised": "db.set() argument record: HoldRecord has unexpected key(s) state",
-                    "result": null,
+                    "raised": null,
+                    "result": "ConfirmedHold(confirmed=true, hold_id=\"h1\")",
                     "stdout": ""
                   },
                   "trace": [
@@ -209,7 +226,7 @@
                       "file": "wrong/holds.py",
                       "line": 22,
                       "locals": {
-                        "hold": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'hold_state': 'held'}"
+                        "hold": "{'sku': 'a', 'qty': 0, 'expires_at': 0, 'state': 'confirmed'}"
                       }
                     },
                     {
@@ -223,7 +240,7 @@
                       "file": "wrong/holds.py",
                       "line": 25,
                       "locals": {
-                        "now": "1000"
+                        "now": "0"
                       }
                     },
                     {
@@ -243,121 +260,36 @@
                       "file": "wrong/holds.py",
                       "line": 29,
                       "locals": {
-                        "updated": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'hold_state': 'held'}"
+                        "updated": "{'sku': 'a', 'qty': 0, 'expires_at': 0, 'state': 'confirmed'}"
                       }
                     },
                     {
                       "code": "updated[\"state\"] = \"confirmed\"",
                       "file": "wrong/holds.py",
                       "line": 30,
-                      "locals": {
-                        "updated": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'hold_state': 'held', 'state':..."
-                      }
+                      "locals": {}
                     },
                     {
                       "code": "db.set(hold_id, updated)",
                       "file": "wrong/holds.py",
                       "line": 31,
                       "locals": {}
-                    }
-                  ]
-                }
-              ],
-              "warnings": [
-                {
-                  "code": "W_NO_RETURN",
-                  "message": "none of the 200 generated cases returned normally, so `ensures` was never evaluated"
-                }
-              ]
-            },
-            {
-              "bound_to": "wrong/holds.py:create_hold",
-              "cases": 200,
-              "discarded": 0,
-              "duration_ms": 3742,
-              "name": "create_hold",
-              "returned": 0,
-              "status": "fail",
-              "violations": [
-                {
-                  "call": "create_hold(\"a\", \"pen\", 2147483647, clock=Clock(time=2147483647), db=Db(records={\"0000A\": HoldRecord(sku=\"pen\", qty=2147483647, expires_at=2147483647, hold_state=\"confirmed\"), \"a\": HoldRecord(sku=\"pen\", qty=2147483647, expires_at=2147483647, hold_state=\"confirmed\"), \"b\": HoldRecord(sku=\"pen\", qty=2147483647, expires_at=2147483647, hold_state=\"confirmed\"), \"c\": HoldRecord(sku=\"pen\", qty=2147483647, expires_at=2147483647, hold_state=\"confirmed\")}), stock=Stock(inventory={\"a\": 0, \"b\": 0, \"d\": 0, \"pen\": 2147483647}))",
-                  "clause": null,
-                  "code": "V_SHAPE",
-                  "contract": "holds",
-                  "detail": null,
-                  "file": "contracts/holds.writ",
-                  "kind": "function",
-                  "lang": "python",
-                  "line": null,
-                  "message": "db.set() argument record: HoldRecord is missing field(s) hold_state",
-                  "name": "create_hold",
-                  "observed": {
-                    "port_calls": [
-                      "clock.now()",
-                      "stock.available(\"pen\")"
-                    ],
-                    "raised": "db.set() argument record: HoldRecord is missing field(s) hold_state",
-                    "result": null,
-                    "stdout": ""
-                  },
-                  "trace": [
-                    {
-                      "code": "if type(qty) is not int or qty <= 0:",
-                      "file": "wrong/holds.py",
-                      "line": 8,
-                      "locals": {}
                     },
                     {
-                      "code": "available = stock.available(sku)",
+                      "code": "return {\"confirmed\": True, \"hold_id\": hold_id}",
                       "file": "wrong/holds.py",
-                      "line": 10,
-                      "locals": {
-                        "available": "2147483647"
-                      }
-                    },
-                    {
-                      "code": "if available is None:",
-                      "file": "wrong/holds.py",
-                      "line": 11,
-                      "locals": {}
-                    },
-                    {
-                      "code": "if available < qty:",
-                      "file": "wrong/holds.py",
-                      "line": 13,
-                      "locals": {}
-                    },
-                    {
-                      "code": "now = clock.now()",
-                      "file": "wrong/holds.py",
-                      "line": 15,
-                      "locals": {
-                        "now": "2147483647"
-                      }
-                    },
-                    {
-                      "code": "hold = {\"sku\": sku, \"qty\": qty, \"expires_at\": now + 900000, \"state\": \"held\"}",
-                      "file": "wrong/holds.py",
-                      "line": 16,
-                      "locals": {
-                        "hold": "{'sku': 'pen', 'qty': 2147483647, 'expires_at': 2148383647, 'state': 'held'}"
-                      }
-                    },
-                    {
-                      "code": "db.set(hold_id, hold)",
-                      "file": "wrong/holds.py",
-                      "line": 17,
+                      "line": 32,
                       "locals": {}
                     }
                   ]
                 },
                 {
-                  "call": "create_hold(\"h1\", \"pen\", 1, clock=Clock(time=0), db=Db(records={}), stock=Stock(inventory={\"pen\": 5})) == CreatedHold(hold_id=\"h1\", expires_at=900000)",
+                  "call": "confirm_hold(\"h1\", clock=Clock(time=900000), db=Db(records={\"h1\": HoldRecord(sku=\"pen\", qty=1, expires_at=900000, state=\"held\")})) raises EXPIRED",
                   "clause": {
-                    "index": 0,
+                    "index": 1,
                     "kind": "examples",
-                    "line": 64,
-                    "text": "create_hold(\"h1\", \"pen\", 1, clock=Clock(time=0), db=Db(records={}), stock=Stock(inventory={\"pen\": 5})) == CreatedHold(hold_id=\"h1\", expires_at=900000)"
+                    "line": 77,
+                    "text": "confirm_hold(\"h1\", clock=Clock(time=900000), db=Db(records={\"h1\": HoldRecord(sku=\"pen\", qty=1, expires_at=900000, state=\"held\")})) raises EXPIRED"
                   },
                   "code": "V_EXAMPLE",
                   "contract": "holds",
@@ -365,76 +297,98 @@
                   "file": "contracts/holds.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": 64,
-                  "message": "the call did not return normally: db.set() argument record: HoldRecord is missing field(s) hold_state",
-                  "name": "create_hold",
+                  "line": 77,
+                  "message": "expected EXPIRED to be raised, but the call returned ConfirmedHold(confirmed=true, hold_id=\"h1\")",
+                  "name": "confirm_hold",
                   "observed": {
                     "port_calls": [
                       "clock.now()",
-                      "stock.available(\"pen\")"
+                      "db.get(\"h1\")",
+                      "db.set(\"h1\", HoldRecord(sku=\"pen\", qty=1, expires_at=900000, state=\"confirmed\"))",
+                      "stock.commit(\"pen\", 1)"
                     ],
-                    "raised": "db.set() argument record: HoldRecord is missing field(s) hold_state",
-                    "result": null,
+                    "raised": null,
+                    "result": "ConfirmedHold(confirmed=true, hold_id=\"h1\")",
                     "stdout": ""
                   },
                   "trace": [
                     {
-                      "code": "if type(qty) is not int or qty <= 0:",
+                      "code": "hold = db.get(hold_id)",
                       "file": "wrong/holds.py",
-                      "line": 8,
-                      "locals": {}
-                    },
-                    {
-                      "code": "available = stock.available(sku)",
-                      "file": "wrong/holds.py",
-                      "line": 10,
-                      "locals": {
-                        "available": "5"
-                      }
-                    },
-                    {
-                      "code": "if available is None:",
-                      "file": "wrong/holds.py",
-                      "line": 11,
-                      "locals": {}
-                    },
-                    {
-                      "code": "if available < qty:",
-                      "file": "wrong/holds.py",
-                      "line": 13,
-                      "locals": {}
-                    },
-                    {
-                      "code": "now = clock.now()",
-                      "file": "wrong/holds.py",
-                      "line": 15,
-                      "locals": {
-                        "now": "0"
-                      }
-                    },
-                    {
-                      "code": "hold = {\"sku\": sku, \"qty\": qty, \"expires_at\": now + 900000, \"state\": \"held\"}",
-                      "file": "wrong/holds.py",
-                      "line": 16,
+                      "line": 22,
                       "locals": {
                         "hold": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'state': 'held'}"
                       }
                     },
                     {
-                      "code": "db.set(hold_id, hold)",
+                      "code": "if hold is None:",
                       "file": "wrong/holds.py",
-                      "line": 17,
+                      "line": 23,
+                      "locals": {}
+                    },
+                    {
+                      "code": "now = clock.now()",
+                      "file": "wrong/holds.py",
+                      "line": 25,
+                      "locals": {
+                        "now": "900000"
+                      }
+                    },
+                    {
+                      "code": "if now > hold[\"expires_at\"]:",
+                      "file": "wrong/holds.py",
+                      "line": 26,
+                      "locals": {}
+                    },
+                    {
+                      "code": "stock.commit(hold[\"sku\"], hold[\"qty\"])",
+                      "file": "wrong/holds.py",
+                      "line": 28,
+                      "locals": {}
+                    },
+                    {
+                      "code": "updated = dict(hold)",
+                      "file": "wrong/holds.py",
+                      "line": 29,
+                      "locals": {
+                        "updated": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'state': 'held'}"
+                      }
+                    },
+                    {
+                      "code": "updated[\"state\"] = \"confirmed\"",
+                      "file": "wrong/holds.py",
+                      "line": 30,
+                      "locals": {
+                        "updated": "{'sku': 'pen', 'qty': 1, 'expires_at': 900000, 'state': 'confirmed'}"
+                      }
+                    },
+                    {
+                      "code": "db.set(hold_id, updated)",
+                      "file": "wrong/holds.py",
+                      "line": 31,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return {\"confirmed\": True, \"hold_id\": hold_id}",
+                      "file": "wrong/holds.py",
+                      "line": 32,
                       "locals": {}
                     }
                   ]
                 }
               ],
-              "warnings": [
-                {
-                  "code": "W_NO_RETURN",
-                  "message": "none of the 200 generated cases returned normally, so `ensures` was never evaluated"
-                }
-              ]
+              "warnings": []
+            },
+            {
+              "bound_to": "wrong/holds.py:create_hold",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 750,
+              "name": "create_hold",
+              "returned": 59,
+              "status": "pass",
+              "violations": [],
+              "warnings": []
             }
           ],
           "impl": "wrong/holds.py",
@@ -447,7 +401,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -461,7 +415,7 @@
     "config": null,
     "contracts": [
       {
-        "current_sha256": "73977cd02f43d057e6b09aa98a189ee5fd71ab9f9cd419c109ba951a851bc19f",
+        "current_sha256": "0cd3e55e0f77f3662ef555cc05ad6c84b676d4a9a73097458601aab57d9e0dce",
         "module": "holds",
         "path": "contracts/holds.writ",
         "sealed_sha256": null,
@@ -483,23 +437,24 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
-      "V_EXAMPLE": 2,
-      "V_RAISE_UNEXPECTED": 1,
-      "V_SHAPE": 2
+      "V_ENSURES": 1,
+      "V_EXAMPLE": 1,
+      "V_RAISE_EXPECTED": 1,
+      "V_RAISE_UNEXPECTED": 1
     },
     "contracts": 1,
-    "duration_ms": 5689,
+    "duration_ms": 3862,
     "errors": 0,
-    "failed": 2,
+    "failed": 1,
     "functions": 2,
     "laws": 0,
-    "passed": 0,
+    "passed": 1,
     "runs": 1,
-    "violations": 5,
-    "warnings": 2
+    "violations": 4,
+    "warnings": 0
   },
   "writ": "0.1.0"
 }

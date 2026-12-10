@@ -1,16 +1,2 @@
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `ticket` unchanged satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `ticket` unchanged
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Ticket(status="") satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Ticket(status="")
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="resolved") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="resolved") from an example
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="closed") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="closed") from an example
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="pending") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="pending") from an example
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="open") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Ticket(status="open") from an example
-WEAK tickets.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns none
 tickets: generated inputs satisfying `requires`: transition 100%
-writ lint: 7 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

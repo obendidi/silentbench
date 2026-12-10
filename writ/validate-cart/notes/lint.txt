@@ -1,6 +1,2 @@
-ERROR cart  E_EVAL  contracts/cart.writ:50 failed to evaluate: old(...) is only available after a call
-ERROR cart  E_EVAL  contracts/cart.writ:51 failed to evaluate: old(...) is only available after a call
-ERROR cart  E_EVAL  contracts/cart.writ:52 failed to evaluate: old(...) is only available after a call
-ERROR cart  E_EVAL  contracts/cart.writ:53 failed to evaluate: old(...) is only available after a call
 cart: generated inputs satisfying `requires`: validate_cart 100%
 writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

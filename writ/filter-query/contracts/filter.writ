@@ -1,9 +1,9 @@
 writ filter
 bind python "src/filter.py"
 
-# Note: Writ v0.1 cannot type compound (`{"type": "and", "factors": [...]}` / `{"type": "or", "terms": [...]}`)
-# or numeric (`{"type": "cmp", ..., "value": 100}`) AST dicts: `type` is reserved (E_RESERVED on records),
-# enums hardcode `"tag"`, and maps require homogeneous values. Scoped to string `field:value` comparisons.
+# Compound (`{"type": "and", "factors": [...]}` / `{"type": "or", "terms": [...]}`) and numeric
+# (`value: int`) nodes are still untypable: no recursive union, and a map cannot mix `str` and `int`.
+# Scoped to string `field:value` comparisons. `type` is a real field name.
 type CmpKey = str where it in {"type", "field", "op", "value"}
 type CmpNode = map[CmpKey, str] where len(it) == 4
 

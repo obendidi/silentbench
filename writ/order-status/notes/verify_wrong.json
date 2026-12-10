@@ -15,13 +15,13 @@
               "bound_to": "wrong/orders.py:transition",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 983,
+              "duration_ms": 976,
               "name": "transition",
-              "returned": 92,
+              "returned": 50,
               "status": "fail",
               "violations": [
                 {
-                  "call": "transition(Order(status=\"draft\"), \"cancel\", \"clerk\")",
+                  "call": "transition(Order(status=\"draft\"), \"place\", \"clerk\")",
                   "clause": {
                     "index": 1,
                     "kind": "raises",
@@ -40,7 +40,7 @@
                   "observed": {
                     "port_calls": [],
                     "raised": null,
-                    "result": "Order(status=\"cancelled\")",
+                    "result": "Order(status=\"placed\")",
                     "stdout": ""
                   },
                   "trace": [
@@ -53,21 +53,6 @@
                         "act": "'place'",
                         "dest": "'placed'",
                         "state": "'draft'"
-                      }
-                    },
-                    {
-                      "code": "if state == status and act == action:",
-                      "file": "wrong/orders.py",
-                      "line": 18,
-                      "locals": {}
-                    },
-                    {
-                      "code": "for (state, act, _role), dest in rules.items():",
-                      "file": "wrong/orders.py",
-                      "line": 17,
-                      "locals": {
-                        "act": "'cancel'",
-                        "dest": "'cancelled'"
                       }
                     },
                     {
@@ -204,7 +189,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -240,14 +225,14 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_EXAMPLE": 1,
       "V_RAISE_EXPECTED": 1
     },
     "contracts": 1,
-    "duration_ms": 1274,
+    "duration_ms": 1324,
     "errors": 0,
     "failed": 1,
     "functions": 1,

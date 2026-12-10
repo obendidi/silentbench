@@ -2,29 +2,7 @@
   "command": "lint",
   "contracts": [
     {
-      "errors": [
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/invites.writ",
-          "line": 42,
-          "message": "contracts/invites.writ:42 failed to evaluate: old(...) is only available after a call"
-        },
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/invites.writ",
-          "line": 43,
-          "message": "contracts/invites.writ:43 failed to evaluate: old(...) is only available after a call"
-        },
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/invites.writ",
-          "line": 44,
-          "message": "contracts/invites.writ:44 failed to evaluate: old(...) is only available after a call"
-        }
-      ],
+      "errors": [],
       "failure": null,
       "file": "contracts/invites.writ",
       "lint": {
@@ -38,9 +16,9 @@
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
+  "ok": true,
   "weak": 0,
   "writ": "0.1.0"
 }

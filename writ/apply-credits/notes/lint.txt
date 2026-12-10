@@ -1,6 +1,2 @@
-ERROR credits  E_EVAL  contracts/credits.writ:40 failed to evaluate: old(...) is only available after a call
-ERROR credits  E_EVAL  contracts/credits.writ:41 failed to evaluate: old(...) is only available after a call
-ERROR credits  E_EVAL  contracts/credits.writ:42 failed to evaluate: old(...) is only available after a call
-ERROR credits  E_EVAL  contracts/credits.writ:43 failed to evaluate: old(...) is only available after a call
 credits: generated inputs satisfying `requires`: apply_credits 100%
 writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

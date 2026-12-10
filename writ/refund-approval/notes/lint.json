@@ -10,46 +10,15 @@
           "transition": 1.0
         },
         "warnings": [],
-        "weak": [
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `refund` unchanged",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `refund` unchanged satisfies this contract"
-          },
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Refund(status=\"\")",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Refund(status=\"\") satisfies this contract"
-          },
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"approved\") from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"approved\") from an example satisfies this contract"
-          },
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"rejected\") from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"rejected\") from an example satisfies this contract"
-          },
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"paid\") from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status=\"paid\") from an example satisfies this contract"
-          },
-          {
-            "fn": "transition",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns none",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
-          }
-        ]
+        "weak": []
       },
       "module": "refunds"
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
-  "weak": 6,
+  "ok": true,
+  "weak": 0,
   "writ": "0.1.0"
 }

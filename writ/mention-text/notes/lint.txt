@@ -1,4 +1,2 @@
-WEAK mentions.mentions  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value [] satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value []
 mentions: generated inputs satisfying `requires`: mentions 100%
-writ lint: 1 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

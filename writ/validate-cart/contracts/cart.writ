@@ -45,7 +45,7 @@ def cart_error(cart: list[CartLine], now: int, windows: map[Sku, Window]) -> str
     return "EMPTY_CART" if len(cart) == 0 else fold(first_err, "", [line_error(l, now, windows) for l in cart])
 
 fn validate_cart(cart: list[CartLine], clock: Clock, inventory: Inventory, reservations: Reservations) -> ValidResult:
-    effects: clock, inventory, reservations
+    effects: clock, inventory
     raises:
         EMPTY_CART when cart_error(cart, old(clock.time), old(inventory.windows)) == "EMPTY_CART"
         INVALID_QTY when cart_error(cart, old(clock.time), old(inventory.windows)) == "INVALID_QTY"
@@ -53,9 +53,6 @@ fn validate_cart(cart: list[CartLine], clock: Clock, inventory: Inventory, reser
         OUTSIDE_WINDOW when cart_error(cart, old(clock.time), old(inventory.windows)) == "OUTSIDE_WINDOW"
     ensures:
         result == ValidResult(ok=true)
-        reservations.calls == []
-    on raise:
-        reservations.calls == []
     examples:
         validate_cart([CartLine(sku="pen", qty=1)], clock=Clock(time=150), inventory=Inventory(windows={"pen": Window(start=100, end=200)})) == ValidResult(ok=true)
         validate_cart([], clock=Clock(time=150), inventory=Inventory(windows={"pen": Window(start=100, end=200)})) raises EMPTY_CART

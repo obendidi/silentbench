@@ -2,15 +2,7 @@
   "command": "lint",
   "contracts": [
     {
-      "errors": [
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/charge.writ",
-          "line": 53,
-          "message": "contracts/charge.writ:53 failed to evaluate: old(...) is only available after a call"
-        }
-      ],
+      "errors": [],
       "failure": null,
       "file": "contracts/charge.writ",
       "lint": {
@@ -24,9 +16,9 @@
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
+  "ok": true,
   "weak": 0,
   "writ": "0.1.0"
 }

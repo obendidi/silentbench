@@ -15,9 +15,9 @@
               "bound_to": "src/catalog_pub.py:price_one",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 891,
+              "duration_ms": 997,
               "name": "price_one",
-              "returned": 105,
+              "returned": 135,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -26,9 +26,9 @@
               "bound_to": "src/catalog_pub.py:publish_list",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 409,
+              "duration_ms": 355,
               "name": "publish_list",
-              "returned": 98,
+              "returned": 96,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -44,7 +44,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -80,11 +80,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 1567,
+    "duration_ms": 1748,
     "errors": 0,
     "failed": 0,
     "functions": 2,

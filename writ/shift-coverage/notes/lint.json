@@ -12,21 +12,15 @@
           "shift_length": 1.0
         },
         "warnings": [],
-        "weak": [
-          {
-            "fn": "assignable",
-            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example",
-            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example satisfies this contract"
-          }
-        ]
+        "weak": []
       },
       "module": "schedule"
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
-  "weak": 1,
+  "ok": true,
+  "weak": 0,
   "writ": "0.1.0"
 }

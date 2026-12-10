@@ -1,4 +1,2 @@
-WEAK schedule.assignable  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example
 schedule: generated inputs satisfying `requires`: assignable 100%, overlaps 100%, shift_length 100%
-writ lint: 1 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

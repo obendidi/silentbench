@@ -2,36 +2,7 @@
   "command": "lint",
   "contracts": [
     {
-      "errors": [
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/cart.writ",
-          "line": 50,
-          "message": "contracts/cart.writ:50 failed to evaluate: old(...) is only available after a call"
-        },
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/cart.writ",
-          "line": 51,
-          "message": "contracts/cart.writ:51 failed to evaluate: old(...) is only available after a call"
-        },
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/cart.writ",
-          "line": 52,
-          "message": "contracts/cart.writ:52 failed to evaluate: old(...) is only available after a call"
-        },
-        {
-          "code": "E_EVAL",
-          "detail": "",
-          "file": "contracts/cart.writ",
-          "line": 53,
-          "message": "contracts/cart.writ:53 failed to evaluate: old(...) is only available after a call"
-        }
-      ],
+      "errors": [],
       "failure": null,
       "file": "contracts/cart.writ",
       "lint": {
@@ -45,9 +16,9 @@
     }
   ],
   "diagnostics": [],
-  "exit_code": 1,
+  "exit_code": 0,
   "notes": [],
-  "ok": false,
+  "ok": true,
   "weak": 0,
   "writ": "0.1.0"
 }

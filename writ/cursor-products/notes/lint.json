@@ -7,7 +7,7 @@
       "file": "contracts/catalog.writ",
       "lint": {
         "requires_acceptance": {
-          "list_products": 0.44
+          "list_products": 0.39
         },
         "warnings": [],
         "weak": []

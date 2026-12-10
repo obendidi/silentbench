@@ -15,9 +15,9 @@
               "bound_to": "src/refunds.py:refund_batch",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 898,
+              "duration_ms": 976,
               "name": "refund_batch",
-              "returned": 91,
+              "returned": 4,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -33,7 +33,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -69,11 +69,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 1162,
+    "duration_ms": 1417,
     "errors": 0,
     "failed": 0,
     "functions": 1,

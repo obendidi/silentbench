@@ -15,9 +15,9 @@
               "bound_to": "src/pages.py:page_invoices",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 973,
+              "duration_ms": 1155,
               "name": "page_invoices",
-              "returned": 80,
+              "returned": 131,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -33,7 +33,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -69,11 +69,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 1240,
+    "duration_ms": 1479,
     "errors": 0,
     "failed": 0,
     "functions": 1,

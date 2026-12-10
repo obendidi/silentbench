@@ -15,13 +15,13 @@
               "bound_to": "wrong/coupons.py:check_coupon",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1046,
+              "duration_ms": 934,
               "name": "check_coupon",
-              "returned": 111,
+              "returned": 97,
               "status": "fail",
               "violations": [
                 {
-                  "call": "check_coupon(\"a\", 0, catalog=Catalog(coupons={\"SAVE10\": CouponWindow(start=0, end=0), \"a\": CouponWindow(start=0, end=0)}))",
+                  "call": "check_coupon(\"a\", 0, catalog=Catalog(coupons={\"\": CouponWindow(start=0, end=0), \"a\": CouponWindow(start=0, end=0)}))",
                   "clause": {
                     "index": 0,
                     "kind": "ensures",
@@ -150,7 +150,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -186,14 +186,14 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_ENSURES": 1,
       "V_EXAMPLE": 1
     },
     "contracts": 1,
-    "duration_ms": 1352,
+    "duration_ms": 1254,
     "errors": 0,
     "failed": 1,
     "functions": 1,

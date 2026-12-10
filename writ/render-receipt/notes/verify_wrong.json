@@ -15,38 +15,29 @@
               "bound_to": "wrong/receipt.py:render_receipt",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1542,
+              "duration_ms": 1659,
               "name": "render_receipt",
-              "returned": 52,
+              "returned": 73,
               "status": "fail",
               "violations": [
                 {
-                  "call": "render_receipt(Receipt(id=\"r1\", lines=[]))",
-                  "clause": {
-                    "index": 1,
-                    "kind": "ensures",
-                    "line": 43,
-                    "text": "mail.calls == []"
-                  },
-                  "code": "V_ENSURES",
+                  "call": "render_receipt(Receipt(id=\"a\", lines=[]))",
+                  "clause": null,
+                  "code": "V_EFFECT_UNDECLARED",
                   "contract": "receipt",
-                  "detail": {
-                    "left": "[Call(method=\"send\", args=(\"r1\", \"Receipt r1\\nTotal 0.00\"))]",
-                    "op": "==",
-                    "right": "[]"
-                  },
+                  "detail": null,
                   "file": "contracts/receipt.writ",
                   "kind": "function",
                   "lang": "python",
-                  "line": 43,
-                  "message": "postcondition does not hold",
+                  "line": null,
+                  "message": "called port mail, which is not listed in `effects:`",
                   "name": "render_receipt",
                   "observed": {
                     "port_calls": [
-                      "mail.send(\"r1\", \"Receipt r1\\nTotal 0.00\")"
+                      "mail.send(\"a\", \"Receipt a\\nTotal 0.00\")"
                     ],
                     "raised": null,
-                    "result": "\"Receipt r1\\nTotal 0.00\"",
+                    "result": "\"Receipt a\\nTotal 0.00\"",
                     "stdout": ""
                   },
                   "trace": [
@@ -61,7 +52,7 @@
                       "file": "wrong/receipt.py",
                       "line": 14,
                       "locals": {
-                        "rows": "['Receipt r1']"
+                        "rows": "['Receipt a']"
                       }
                     },
                     {
@@ -89,7 +80,7 @@
                       "file": "wrong/receipt.py",
                       "line": 21,
                       "locals": {
-                        "rows": "['Receipt r1', 'Total 0.00']"
+                        "rows": "['Receipt a', 'Total 0.00']"
                       }
                     },
                     {
@@ -97,7 +88,7 @@
                       "file": "wrong/receipt.py",
                       "line": 22,
                       "locals": {
-                        "text": "'Receipt r1\\nTotal 0.00'"
+                        "text": "'Receipt a\\nTotal 0.00'"
                       }
                     },
                     {
@@ -128,7 +119,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -142,7 +133,7 @@
     "config": null,
     "contracts": [
       {
-        "current_sha256": "17128019dd57e06d591583a8d6b39b40e8995b93e83596010dfca493dffb010c",
+        "current_sha256": "8b547ad7bc60410b20d4071fe1e6598d424bf154898a3e81dbbef7793d4ea346",
         "module": "receipt",
         "path": "contracts/receipt.writ",
         "sealed_sha256": null,
@@ -164,13 +155,13 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
-      "V_ENSURES": 1
+      "V_EFFECT_UNDECLARED": 1
     },
     "contracts": 1,
-    "duration_ms": 1862,
+    "duration_ms": 2017,
     "errors": 0,
     "failed": 1,
     "functions": 1,

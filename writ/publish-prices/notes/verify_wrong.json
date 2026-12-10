@@ -15,9 +15,9 @@
               "bound_to": "wrong/catalog_pub.py:price_one",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 957,
+              "duration_ms": 1027,
               "name": "price_one",
-              "returned": 105,
+              "returned": 135,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -26,13 +26,13 @@
               "bound_to": "wrong/catalog_pub.py:publish_list",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 872,
+              "duration_ms": 796,
               "name": "publish_list",
-              "returned": 98,
+              "returned": 96,
               "status": "fail",
               "violations": [
                 {
-                  "call": "publish_list([PriceUpdate(sku=\"a\", cents=0), PriceUpdate(sku=\"a\", cents=-1)], catalog=Catalog(skus={\"a\", \"b\"}))",
+                  "call": "publish_list([PriceUpdate(sku=\"pen\", cents=250), PriceUpdate(sku=\"ink\", cents=0)], catalog=Catalog(skus={\"pen\"}))",
                   "clause": {
                     "index": 0,
                     "kind": "on_raise",
@@ -42,7 +42,7 @@
                   "code": "V_ON_RAISE",
                   "contract": "catalog_pub",
                   "detail": {
-                    "left": "[(\"a\", 0)]",
+                    "left": "[(\"pen\", 250)]",
                     "op": "==",
                     "right": "[]"
                   },
@@ -50,14 +50,15 @@
                   "kind": "function",
                   "lang": "python",
                   "line": 55,
-                  "message": "`on raise` condition does not hold after raising INVALID_PRICE",
+                  "message": "`on raise` condition does not hold after raising UNKNOWN_SKU",
                   "name": "publish_list",
                   "observed": {
                     "port_calls": [
-                      "catalog.get_sku(\"a\")",
-                      "catalog.set_price(\"a\", 0)"
+                      "catalog.get_sku(\"pen\")",
+                      "catalog.set_price(\"pen\", 250)",
+                      "catalog.get_sku(\"ink\")"
                     ],
-                    "raised": "INVALID_PRICE",
+                    "raised": "UNKNOWN_SKU",
                     "result": null,
                     "stdout": ""
                   },
@@ -67,7 +68,7 @@
                       "file": "wrong/catalog_pub.py",
                       "line": 5,
                       "locals": {
-                        "update": "{'sku': 'a', 'cents': 0}"
+                        "update": "{'sku': 'pen', 'cents': 250}"
                       }
                     },
                     {
@@ -81,7 +82,7 @@
                       "file": "wrong/catalog_pub.py",
                       "line": 5,
                       "locals": {
-                        "update": "{'sku': 'a', 'cents': -1}"
+                        "update": "{'sku': 'ink', 'cents': 0}"
                       }
                     },
                     {
@@ -93,7 +94,7 @@
                   ]
                 },
                 {
-                  "call": "publish_list([PriceUpdate(sku=\"a\", cents=0), PriceUpdate(sku=\"a\", cents=-1)], catalog=Catalog(skus={\"a\", \"b\"}))",
+                  "call": "publish_list([PriceUpdate(sku=\"pen\", cents=250), PriceUpdate(sku=\"ink\", cents=0)], catalog=Catalog(skus={\"pen\"}))",
                   "clause": null,
                   "code": "V_NOT_TRANSACTIONAL",
                   "contract": "catalog_pub",
@@ -102,14 +103,15 @@
                   "kind": "function",
                   "lang": "python",
                   "line": null,
-                  "message": "raised INVALID_PRICE after calling sink methods of catalog",
+                  "message": "raised UNKNOWN_SKU after calling sink methods of catalog",
                   "name": "publish_list",
                   "observed": {
                     "port_calls": [
-                      "catalog.get_sku(\"a\")",
-                      "catalog.set_price(\"a\", 0)"
+                      "catalog.get_sku(\"pen\")",
+                      "catalog.set_price(\"pen\", 250)",
+                      "catalog.get_sku(\"ink\")"
                     ],
-                    "raised": "INVALID_PRICE",
+                    "raised": "UNKNOWN_SKU",
                     "result": null,
                     "stdout": ""
                   },
@@ -119,7 +121,7 @@
                       "file": "wrong/catalog_pub.py",
                       "line": 5,
                       "locals": {
-                        "update": "{'sku': 'a', 'cents': 0}"
+                        "update": "{'sku': 'pen', 'cents': 250}"
                       }
                     },
                     {
@@ -133,7 +135,7 @@
                       "file": "wrong/catalog_pub.py",
                       "line": 5,
                       "locals": {
-                        "update": "{'sku': 'a', 'cents': -1}"
+                        "update": "{'sku': 'ink', 'cents': 0}"
                       }
                     },
                     {
@@ -158,7 +160,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -194,14 +196,14 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_NOT_TRANSACTIONAL": 1,
       "V_ON_RAISE": 1
     },
     "contracts": 1,
-    "duration_ms": 2161,
+    "duration_ms": 2165,
     "errors": 0,
     "failed": 1,
     "functions": 2,

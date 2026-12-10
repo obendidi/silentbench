@@ -15,9 +15,9 @@
               "bound_to": "src/tax.py:tax_cents",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 322,
+              "duration_ms": 228,
               "name": "tax_cents",
-              "returned": 122,
+              "returned": 141,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -33,7 +33,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -69,11 +69,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 591,
+    "duration_ms": 538,
     "errors": 0,
     "failed": 0,
     "functions": 1,

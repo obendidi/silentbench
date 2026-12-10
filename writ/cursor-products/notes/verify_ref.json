@@ -14,10 +14,10 @@
             {
               "bound_to": "src/catalog.py:list_products",
               "cases": 200,
-              "discarded": 257,
-              "duration_ms": 2300,
+              "discarded": 399,
+              "duration_ms": 4174,
               "name": "list_products",
-              "returned": 58,
+              "returned": 42,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -33,7 +33,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -69,11 +69,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 2591,
+    "duration_ms": 4572,
     "errors": 0,
     "failed": 0,
     "functions": 1,

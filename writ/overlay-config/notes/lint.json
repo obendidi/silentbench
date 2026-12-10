@@ -13,6 +13,7 @@
         "warnings": [],
         "weak": [
           {
+            "also": [],
             "fn": "deep_copy",
             "impl": "memorizes the examples and otherwise returns its argument `value` unchanged",
             "message": "a function that memorizes the examples and otherwise returns its argument `value` unchanged satisfies this contract"

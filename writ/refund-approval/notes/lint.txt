@@ -1,14 +1,2 @@
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `refund` unchanged satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns its argument `refund` unchanged
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Refund(status="") satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value Refund(status="")
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="approved") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="approved") from an example
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="rejected") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="rejected") from an example
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="paid") from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Refund(status="paid") from an example
-WEAK refunds.transition  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns none
 refunds: generated inputs satisfying `requires`: transition 100%
-writ lint: 6 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

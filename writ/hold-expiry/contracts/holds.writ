@@ -1,9 +1,6 @@
 writ holds
 bind python "src/holds.py"
 
-# Note: task.md requires storing `{sku, qty, expires_at, state: "held"|"confirmed"}` in `db`.
-# Writ v0.1 reserves `state` as a keyword (E_RESERVED on record fields) with no wire-name alias,
-# and `map` cannot hold mixed `str` and `int` values, so `hold_state` is used below to type-check.
 type HoldId = str where 1 <= len(it) <= 6
 type Sku = str where 1 <= len(it) <= 6
 type HoldStatus = str where it in {"held", "confirmed"}
@@ -12,7 +9,7 @@ type HoldRecord:
     sku: Sku
     qty: int
     expires_at: int
-    hold_state: HoldStatus
+    state: HoldStatus
 
 type CreatedHold:
     hold_id: HoldId
@@ -55,7 +52,7 @@ fn create_hold(hold_id: HoldId, sku: Sku, qty: int, clock: Clock, db: Db, stock:
         INSUFFICIENT when qty > 0 and sku in old(stock.inventory) and old(stock.inventory)[sku] < qty
     ensures:
         result == CreatedHold(hold_id=hold_id, expires_at=old(clock.time) + 900_000)
-        db.records == old(db.records) | {hold_id: HoldRecord(sku=sku, qty=qty, expires_at=old(clock.time) + 900_000, hold_state="held")}
+        db.records == old(db.records) | {hold_id: HoldRecord(sku=sku, qty=qty, expires_at=old(clock.time) + 900_000, state="held")}
         stock.commit.calls == []
     on raise:
         db.records == old(db.records)
@@ -68,14 +65,14 @@ fn confirm_hold(hold_id: HoldId, clock: Clock, db: Db, stock: Stock) -> Confirme
     effects: clock, db, stock
     raises:
         UNKNOWN_HOLD when hold_id not in old(db.records)
-        EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].hold_state != "confirmed" and old(clock.time) >= old(db.records)[hold_id].expires_at
+        EXPIRED when hold_id in old(db.records) and old(db.records)[hold_id].state != "confirmed" and old(clock.time) >= old(db.records)[hold_id].expires_at
     ensures:
         result == ConfirmedHold(confirmed=true, hold_id=hold_id)
-        old(db.records)[hold_id].hold_state == "confirmed" implies stock.commit.calls == [] and db.records == old(db.records)
-        old(db.records)[hold_id].hold_state != "confirmed" implies stock.commit.calls == [(old(db.records)[hold_id].sku, old(db.records)[hold_id].qty)] and db.records[hold_id].hold_state == "confirmed"
+        old(db.records)[hold_id].state == "confirmed" implies stock.commit.calls == [] and db.records == old(db.records)
+        old(db.records)[hold_id].state != "confirmed" implies stock.commit.calls == [(old(db.records)[hold_id].sku, old(db.records)[hold_id].qty)] and db.records[hold_id].state == "confirmed"
     on raise:
         stock.commit.calls == []
     examples:
-        confirm_hold("h1", clock=Clock(time=1000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, hold_state="held")})) == ConfirmedHold(confirmed=true, hold_id="h1")
-        confirm_hold("h1", clock=Clock(time=900000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, hold_state="held")})) raises EXPIRED
-        confirm_hold("h1", clock=Clock(time=2000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, hold_state="confirmed")})) == ConfirmedHold(confirmed=true, hold_id="h1")
+        confirm_hold("h1", clock=Clock(time=1000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, state="held")})) == ConfirmedHold(confirmed=true, hold_id="h1")
+        confirm_hold("h1", clock=Clock(time=900000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, state="held")})) raises EXPIRED
+        confirm_hold("h1", clock=Clock(time=2000), db=Db(records={"h1": HoldRecord(sku="pen", qty=1, expires_at=900000, state="confirmed")})) == ConfirmedHold(confirmed=true, hold_id="h1")

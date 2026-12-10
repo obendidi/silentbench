@@ -15,13 +15,13 @@
               "bound_to": "wrong/schedule.py:assignable",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1329,
+              "duration_ms": 1778,
               "name": "assignable",
-              "returned": 25,
+              "returned": 17,
               "status": "fail",
               "violations": [
                 {
-                  "call": "assignable([Shift(start=540, end=720)], Shift(start=720, end=900))",
+                  "call": "assignable([Shift(start=0, end=780)], Shift(start=780, end=1020))",
                   "clause": {
                     "index": 1,
                     "kind": "raises",
@@ -55,7 +55,7 @@
                       "file": "wrong/schedule.py",
                       "line": 8,
                       "locals": {
-                        "shift": "{'start': 540, 'end': 720}"
+                        "shift": "{'start': 0, 'end': 780}"
                       }
                     },
                     {
@@ -131,9 +131,9 @@
               "bound_to": "wrong/schedule.py:overlaps",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 513,
+              "duration_ms": 601,
               "name": "overlaps",
-              "returned": 200,
+              "returned": 181,
               "status": "fail",
               "violations": [
                 {
@@ -201,9 +201,9 @@
               "bound_to": "wrong/schedule.py:shift_length",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 397,
+              "duration_ms": 243,
               "name": "shift_length",
-              "returned": 200,
+              "returned": 162,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -219,7 +219,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -255,7 +255,7 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {
       "V_ENSURES": 1,
@@ -263,7 +263,7 @@
       "V_RAISE_UNEXPECTED": 1
     },
     "contracts": 1,
-    "duration_ms": 2553,
+    "duration_ms": 2955,
     "errors": 0,
     "failed": 2,
     "functions": 3,

@@ -1,14 +1,2 @@
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value 0 satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value 0
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3600000 from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3600000 from an example
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 30000 from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 30000 from an example
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3630000 from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3630000 from an example
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 2 from an example satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 2 from an example
-WEAK duration.parse_duration  a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract
-  trivial implementation: memorizes the examples, raises only where `raises:` requires it, and otherwise returns none
 duration: generated inputs satisfying `requires`: parse_duration 100%
-writ lint: 6 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

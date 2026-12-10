@@ -15,9 +15,9 @@
               "bound_to": "src/eligible.py:eligible",
               "cases": 200,
               "discarded": 0,
-              "duration_ms": 1724,
+              "duration_ms": 1878,
               "name": "eligible",
-              "returned": 19,
+              "returned": 7,
               "status": "pass",
               "violations": [],
               "warnings": []
@@ -33,7 +33,7 @@
             "lang": "python",
             "version": "0.1.0"
           },
-          "seed": 0
+          "seed": 1
         }
       ]
     }
@@ -47,7 +47,7 @@
     "config": null,
     "contracts": [
       {
-        "current_sha256": "48fc5767214aec49e3e3099f687274add0284fe210d6e3336ae933f9716ea9ef",
+        "current_sha256": "d6c19d35d0c8be1e93d02e8f60c118c13727f2e4a0c5d7345b7289e4a5a24464",
         "module": "eligible",
         "path": "contracts/eligible.writ",
         "sealed_sha256": null,
@@ -69,11 +69,11 @@
     "signer": null,
     "timestamp": null
   },
-  "seed": 0,
+  "seed": 1,
   "summary": {
     "by_code": {},
     "contracts": 1,
-    "duration_ms": 2013,
+    "duration_ms": 2260,
     "errors": 0,
     "failed": 0,
     "functions": 1,

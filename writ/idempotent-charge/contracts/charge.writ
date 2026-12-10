@@ -1,9 +1,6 @@
 writ charge
 bind python "src/charge.py"
 
-# Note: task.md requires storing `{fingerprint, stored_at, result}` in `store`.
-# Writ v0.1 reserves `result` as a keyword (E_RESERVED on record fields) with no wire-name alias,
-# and `map` cannot hold mixed `str`, `int`, and record values, so `saved_result` is used below to type-check.
 type ChargeKey = str
 type AccountId = str
 
@@ -15,7 +12,7 @@ type ChargeResult:
 type StoredCharge:
     fingerprint: str
     stored_at: int
-    saved_result: ChargeResult
+    result: ChargeResult
 
 enum ChargeError:
     INVALID_REQUEST
@@ -44,7 +41,7 @@ def active_entry(key: ChargeKey, now: int, entries: map[ChargeKey, StoredCharge]
 
 def fresh_entry(account: AccountId, cents: int, now: int) -> StoredCharge:
     res = ChargeResult(charged=true, account=account, cents=cents)
-    return StoredCharge(fingerprint=fp(account, cents), stored_at=now, saved_result=res)
+    return StoredCharge(fingerprint=fp(account, cents), stored_at=now, result=res)
 
 fn charge(key: ChargeKey, account: AccountId, cents: int, clock: Clock, store: Store, ledger: Ledger) -> ChargeResult:
     effects: clock, store, ledger
@@ -52,13 +49,13 @@ fn charge(key: ChargeKey, account: AccountId, cents: int, clock: Clock, store: S
         INVALID_REQUEST when cents <= 0 or key == "" or account == ""
         IDEMPOTENCY_CONFLICT when cents > 0 and key != "" and account != "" and active_entry(key, old(clock.time), old(store.entries)) and old(store.entries)[key].fingerprint != fp(account, cents)
     ensures:
-        active_entry(key, old(clock.time), old(store.entries)) implies result == old(store.entries)[key].saved_result and ledger.post.calls == [] and store.entries == old(store.entries)
+        active_entry(key, old(clock.time), old(store.entries)) implies result == old(store.entries)[key].result and ledger.post.calls == [] and store.entries == old(store.entries)
         not active_entry(key, old(clock.time), old(store.entries)) implies result == ChargeResult(charged=true, account=account, cents=cents) and ledger.post.calls == [(account, cents)] and store.entries == old(store.entries) | {key: fresh_entry(account, cents, old(clock.time))}
     on raise:
         ledger.post.calls == []
     examples:
         charge("k1", "acme", 100, clock=Clock(time=0), store=Store(entries={})) == ChargeResult(charged=true, account="acme", cents=100)
         charge("k1", "acme", 0, clock=Clock(time=0), store=Store(entries={})) raises INVALID_REQUEST
-        charge("k1", "acme", 100, clock=Clock(time=1000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, saved_result=ChargeResult(charged=true, account="acme", cents=100))})) == ChargeResult(charged=true, account="acme", cents=100)
-        charge("k1", "acme", 200, clock=Clock(time=2000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, saved_result=ChargeResult(charged=true, account="acme", cents=100))})) raises IDEMPOTENCY_CONFLICT
-        charge("k1", "acme", 100, clock=Clock(time=86400000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, saved_result=ChargeResult(charged=true, account="acme", cents=100))})) == ChargeResult(charged=true, account="acme", cents=100)
+        charge("k1", "acme", 100, clock=Clock(time=1000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, result=ChargeResult(charged=true, account="acme", cents=100))})) == ChargeResult(charged=true, account="acme", cents=100)
+        charge("k1", "acme", 200, clock=Clock(time=2000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, result=ChargeResult(charged=true, account="acme", cents=100))})) raises IDEMPOTENCY_CONFLICT
+        charge("k1", "acme", 100, clock=Clock(time=86400000), store=Store(entries={"k1": StoredCharge(fingerprint="acme:100", stored_at=0, result=ChargeResult(charged=true, account="acme", cents=100))})) == ChargeResult(charged=true, account="acme", cents=100)
