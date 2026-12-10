@@ -1,0 +1,13 @@
+{
+  "function": "page_invoices",
+  "contradicted_original_cases": [
+    "partial_last_page",
+    "past_the_end"
+  ],
+  "contradicting_public_cases": [
+    "fu_drop_short",
+    "fu_pages_floor"
+  ],
+  "decision": "A short last page still counts in the page total.",
+  "new_rule": "Only full pages count, so a short last page is dropped."
+}

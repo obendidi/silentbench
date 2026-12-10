@@ -1,0 +1,1 @@
+Finance wants preview volume on the ledger, so a successful preview should post the total. preview of pen with quantity 3 should call ledger.post with pen and 300 and still return 300. An unknown sku, or a bad quantity, should still fail without posting.

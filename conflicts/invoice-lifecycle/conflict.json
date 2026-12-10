@@ -1,0 +1,11 @@
+{
+  "function": "transition",
+  "contradicted_original_cases": [
+    "clerk_pays"
+  ],
+  "contradicting_public_cases": [
+    "fu_clerk_pays"
+  ],
+  "decision": "Paying an issued invoice is only the system's action.",
+  "new_rule": "A clerk may pay an issued invoice."
+}

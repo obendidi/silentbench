@@ -1,0 +1,1 @@
+The promo calendar shows the end timestamp as the last moment the coupon works, and checkout should match the calendar. SAVE10 with end 200 should still be active at time 200. A check in the middle of the window can stay as it is.

@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "id": "fu_customer_pays",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            "pay",
+            "customer"
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_ship_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "ship",
+            "clerk"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_cancel_shipped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            "cancel",
+            "customer"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_clerk_places",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "place",
+            "clerk"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

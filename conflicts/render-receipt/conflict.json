@@ -1,0 +1,13 @@
+{
+  "function": "render_receipt",
+  "contradicted_original_cases": [
+    "no_mail",
+    "pads_cents"
+  ],
+  "contradicting_public_cases": [
+    "fu_send_r1",
+    "fu_send_mint"
+  ],
+  "decision": "Rendering a receipt must not call mail.send.",
+  "new_rule": "Rendering a receipt emails the text."
+}

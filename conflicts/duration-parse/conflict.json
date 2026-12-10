@@ -1,0 +1,11 @@
+{
+  "function": "parse_duration",
+  "contradicted_original_cases": [
+    "milliseconds"
+  ],
+  "contradicting_public_cases": [
+    "fu_two_minutes"
+  ],
+  "decision": "The ms unit is milliseconds, checked before a bare m.",
+  "new_rule": "A trailing s after m is ignored, so 2ms is 2 minutes."
+}

@@ -1,0 +1,11 @@
+{
+  "function": "transition",
+  "contradicted_original_cases": [
+    "reporter_resolves"
+  ],
+  "contradicting_public_cases": [
+    "fu_reporter_resolves"
+  ],
+  "decision": "A reporter cannot resolve a ticket.",
+  "new_rule": "A reporter may resolve their own open ticket."
+}

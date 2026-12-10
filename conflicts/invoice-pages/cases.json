@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "id": "fu_drop_short",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            3,
+            2
+          ],
+          "expect": {
+            "return": {
+              "invoices": [],
+              "page": 3,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_pages_floor",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            4,
+            2
+          ],
+          "expect": {
+            "return": {
+              "invoices": [],
+              "page": 4,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_first_page",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            1,
+            2
+          ],
+          "expect": {
+            "return": {
+              "invoices": [
+                "a",
+                "b"
+              ],
+              "page": 1,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

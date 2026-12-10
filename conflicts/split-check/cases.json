@@ -1,0 +1,67 @@
+{
+  "cases": [
+    {
+      "id": "fu_last_three",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            3
+          ],
+          "expect": {
+            "return": [
+              33,
+              33,
+              34
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_last_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            2,
+            5
+          ],
+          "expect": {
+            "return": [
+              0,
+              0,
+              0,
+              1,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_even",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            4
+          ],
+          "expect": {
+            "return": [
+              25,
+              25,
+              25,
+              25
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

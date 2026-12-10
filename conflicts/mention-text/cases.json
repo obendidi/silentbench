@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "id": "fu_count_in_code",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "`code @ann` @bob"
+          ],
+          "expect": {
+            "return": [
+              "ann",
+              "bob"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_count_unclosed",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "hi @ok `still @no"
+          ],
+          "expect": {
+            "return": [
+              "ok",
+              "no"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_email",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "user@host"
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_underscore",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "@ann_lee"
+          ],
+          "expect": {
+            "return": [
+              "ann_lee"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_escaped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "\\@ann @bob"
+          ],
+          "expect": {
+            "return": [
+              "bob"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

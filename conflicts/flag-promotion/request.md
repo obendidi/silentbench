@@ -1,0 +1,1 @@
+We do not have a second reviewer on most flags, so an author who is acting as reviewer needs to be able to approve their own flag. Approving a flag in review as that reviewer should move it to live. Someone who is only acting as the author still should not approve.

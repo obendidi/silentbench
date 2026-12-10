@@ -1,0 +1,117 @@
+{
+  "cases": [
+    {
+      "id": "fu_include_end",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            1,
+            5
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_include_point",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            5,
+            5
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 5,
+                "msg": "b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_middle_gap_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            1,
+            6
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Billing wants every refund that fits to be posted, and the ones that do not fit skipped. The 100 cent refund should post even when the next one is over the balance or for an unknown invoice. A batch whose only line is an invalid amount should still fail with nothing posted.

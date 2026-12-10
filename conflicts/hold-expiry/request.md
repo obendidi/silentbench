@@ -1,0 +1,1 @@
+Customers who confirm on the expiry timestamp are being turned away, and checkout should still accept that instant. Confirming the hold created at 0 when the clock is 900000 should succeed and commit the pen. A second confirm of a hold that already went through should still not commit again.

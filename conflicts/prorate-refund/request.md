@@ -1,0 +1,1 @@
+Support wants unused-time refunds to drop the fractional cent so we never refund a cent we did not collect. 100 cents over 3 days with 1 day used should refund 66. 1 cent over 2 days with 1 day used should refund 0.

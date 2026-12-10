@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "id": "fu_max_qty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "a",
+                "qty": 2
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "a",
+                "qty": 2
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [],
+            []
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_bad_qty_keeps_inputs",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "merge_carts",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "b",
+                "qty": 0
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_QTY",
+            "unchanged": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

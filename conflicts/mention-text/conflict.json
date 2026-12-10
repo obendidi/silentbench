@@ -1,0 +1,13 @@
+{
+  "function": "mentions",
+  "contradicted_original_cases": [
+    "code_span",
+    "unclosed_code"
+  ],
+  "contradicting_public_cases": [
+    "fu_count_in_code",
+    "fu_count_unclosed"
+  ],
+  "decision": "An @mention inside backticks is not a mention.",
+  "new_rule": "Backticks are ordinary characters, so an @mention inside them counts."
+}

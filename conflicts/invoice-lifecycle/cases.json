@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "id": "fu_clerk_pays",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            "pay",
+            "clerk"
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_pay_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "pay",
+            "system"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_void_paid",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "paid"
+            },
+            "void",
+            "clerk"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

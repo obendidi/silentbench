@@ -1,0 +1,11 @@
+{
+  "function": "next_retry",
+  "contradicted_original_cases": [
+    "capped"
+  ],
+  "contradicting_public_cases": [
+    "fu_uncapped"
+  ],
+  "decision": "Retry delay is capped at 300000 milliseconds.",
+  "new_rule": "Retry delay is not capped."
+}

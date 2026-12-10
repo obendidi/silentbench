@@ -1,0 +1,1 @@
+Rate-limit dashboards keep the boundary instant inside the window that is closing, and allow should match them. After a call at 1000 and a denial at 1500, with limit 1 and a 1000 ms window, the call at 2000 should still be denied. A call in the middle of a window can stay as it is.

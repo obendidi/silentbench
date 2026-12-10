@@ -1,0 +1,1 @@
+The retention form does not have a millisecond unit, and a trailing s after m should be ignored. 2ms should be 2 minutes, 120000. Hours, minutes, and seconds written the usual way can stay as they are.

@@ -1,0 +1,1 @@
+The invoices tab should only advertise full pages, the way the export job does. 5 invoices with a page size of 2 is 2 pages, and page 3 should be empty. Page 4 of that same list should also report 2 pages.

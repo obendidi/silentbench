@@ -1,0 +1,1 @@
+The register should email the receipt as part of rendering it. Rendering r1 should call mail.send with the receipt text and still return that text. Rendering the 5 cent mint receipt should send that text too. A receipt with no id should still fail without sending.

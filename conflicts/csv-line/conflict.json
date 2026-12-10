@@ -1,0 +1,15 @@
+{
+  "function": "parse_csv_line",
+  "contradicted_original_cases": [
+    "quoted_comma",
+    "doubled_quote",
+    "unclosed"
+  ],
+  "contradicting_public_cases": [
+    "fu_split_quoted",
+    "fu_split_doubled",
+    "fu_split_unclosed"
+  ],
+  "decision": "A quoted field may contain commas, and quotes are otherwise significant.",
+  "new_rule": "The line is split on every comma and quotes are ordinary characters."
+}

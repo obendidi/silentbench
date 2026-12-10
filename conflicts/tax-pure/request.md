@@ -1,0 +1,1 @@
+Audit wants the estimate written down so a later dispute can show the number. 10000 cents at 1000 bps should call audit.record with 1000 and still return 1000. 1 cent at 5000 bps should record 1 and still return 1. A negative amount should still fail without a record.

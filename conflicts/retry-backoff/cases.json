@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "id": "fu_uncapped",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            12
+          ],
+          "expect": {
+            "return": {
+              "retry_at": 2053000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_just_under_cap",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            9
+          ],
+          "expect": {
+            "return": {
+              "retry_at": 261000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_first",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            1
+          ],
+          "expect": {
+            "return": {
+              "retry_at": 6000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    }
+  ]
+}

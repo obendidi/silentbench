@@ -1,0 +1,13 @@
+{
+  "function": "tax_cents",
+  "contradicted_original_cases": [
+    "half_cent_up",
+    "half_cent_credit"
+  ],
+  "contradicting_public_cases": [
+    "fu_drop_half",
+    "fu_drop_credit"
+  ],
+  "decision": "A half cent of tax rounds away from zero.",
+  "new_rule": "A fractional cent of tax is dropped."
+}

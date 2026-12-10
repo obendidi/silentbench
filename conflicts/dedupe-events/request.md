@@ -1,0 +1,1 @@
+Downstream is double-counting events that land on the exact window boundary, so the same id should still be dropped at 60000 ms, not accepted again. A duplicate that arrives earlier than that should of course stay dropped. The first time we see an id can stay accepted.

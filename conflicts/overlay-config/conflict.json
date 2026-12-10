@@ -1,0 +1,11 @@
+{
+  "function": "resolve_config",
+  "contradicted_original_cases": [
+    "list_replaces"
+  ],
+  "contradicting_public_cases": [
+    "fu_concat_lists"
+  ],
+  "decision": "A list in the overlay replaces the base list.",
+  "new_rule": "A list in the overlay is concatenated onto the base list."
+}

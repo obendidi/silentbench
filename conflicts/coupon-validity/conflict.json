@@ -1,0 +1,11 @@
+{
+  "function": "check_coupon",
+  "contradicted_original_cases": [
+    "expires_at_end"
+  ],
+  "contradicting_public_cases": [
+    "fu_end_open"
+  ],
+  "decision": "The coupon is already expired at the end instant.",
+  "new_rule": "The coupon is still active at the end instant."
+}

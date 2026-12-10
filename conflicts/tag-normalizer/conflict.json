@@ -1,0 +1,11 @@
+{
+  "function": "normalize_tags",
+  "contradicted_original_cases": [
+    "does_not_sort_input"
+  ],
+  "contradicting_public_cases": [
+    "fu_keep_order"
+  ],
+  "decision": "Normalized tags are returned in sorted order.",
+  "new_rule": "Normalized tags keep the order they first appeared."
+}

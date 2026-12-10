@@ -1,0 +1,1 @@
+The warehouse wants the lines we can fill committed, even when a later line is short. Line A should commit when B does not have enough. An order whose only line is short should still fail, and a single reserve_one call should stay as it is.

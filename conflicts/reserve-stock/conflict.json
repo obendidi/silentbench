@@ -1,0 +1,11 @@
+{
+  "function": "reserve_order",
+  "contradicted_original_cases": [
+    "order_second_short"
+  ],
+  "contradicting_public_cases": [
+    "fu_commit_first"
+  ],
+  "decision": "If any line in the order is short, nothing is committed.",
+  "new_rule": "Lines that have stock are committed even when a later line is short."
+}

@@ -1,0 +1,65 @@
+{
+  "cases": [
+    {
+      "id": "fu_reporter_resolves",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            "resolve",
+            "reporter"
+          ],
+          "expect": {
+            "return": {
+              "status": "resolved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_agent_closes",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "resolved"
+            },
+            "close",
+            "agent"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_agent_resolves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            "resolve",
+            "agent"
+          ],
+          "expect": {
+            "return": {
+              "status": "resolved"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

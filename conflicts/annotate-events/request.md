@@ -1,0 +1,1 @@
+The shipment panel only needs the note that was just added, not the whole history echoed back. add_note of the created event plus 'left at dock' should return just that note. An empty note should still be rejected.

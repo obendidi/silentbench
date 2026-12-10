@@ -1,0 +1,1 @@
+People paste snippets that contain real mentions, and those should count. `code @ann` @bob should return ann and bob, and an unclosed backtick should not hide the names after it. An email address, an escaped @, and a name with an underscore can stay as they are.

@@ -1,0 +1,1 @@
+Reporters should be able to resolve their own open ticket when the answer is already in the thread. Resolving an open ticket as the reporter should move it to resolved. An agent still should not close a resolved ticket.

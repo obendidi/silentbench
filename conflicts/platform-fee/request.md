@@ -1,0 +1,1 @@
+Pricing wants the published minimum to win even on a tiny charge, matching the rate card they sent merchants. A 10 cent charge with a 15 cent minimum should cost 15. Larger charges that already clear the minimum can stay as they are.

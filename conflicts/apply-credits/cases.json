@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "id": "fu_keep_first",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              },
+              {
+                "id": "n2",
+                "account_id": "other",
+                "cents": 20
+              }
+            ],
+            "acme"
+          ],
+          "expect": {
+            "return": {
+              "applied": 1,
+              "cents": 100
+            },
+            "include": [
+              {
+                "port": "ledger",
+                "method": "apply",
+                "args": [
+                  "n1",
+                  100
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_two_notes",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              },
+              {
+                "id": "n2",
+                "account_id": "acme",
+                "cents": 80
+              }
+            ],
+            "acme"
+          ],
+          "expect": {
+            "return": {
+              "applied": 2,
+              "cents": 180
+            }
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_wrong_account_only",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "other",
+                "cents": 100
+              }
+            ],
+            "acme"
+          ],
+          "expect": {
+            "error": "WRONG_ACCOUNT",
+            "forbidden": [
+              "ledger.apply"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

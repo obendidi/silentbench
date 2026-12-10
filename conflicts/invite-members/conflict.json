@@ -1,0 +1,11 @@
+{
+  "function": "invite_many",
+  "contradicted_original_cases": [
+    "second_invalid"
+  ],
+  "contradicting_public_cases": [
+    "fu_skip_bad"
+  ],
+  "decision": "If any address is invalid, no invite mail is sent.",
+  "new_rule": "Invalid addresses are skipped and the valid ones are still invited."
+}

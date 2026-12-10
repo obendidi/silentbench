@@ -1,0 +1,11 @@
+{
+  "function": "eligible",
+  "contradicted_original_cases": [
+    "no_redeem"
+  ],
+  "contradicting_public_cases": [
+    "fu_do_redeem"
+  ],
+  "decision": "An eligibility check must not call redemptions.redeem.",
+  "new_rule": "A successful eligibility check records the redemption."
+}

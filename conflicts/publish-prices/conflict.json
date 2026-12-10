@@ -1,0 +1,11 @@
+{
+  "function": "publish_list",
+  "contradicted_original_cases": [
+    "publish_second_unknown"
+  ],
+  "contradicting_public_cases": [
+    "fu_write_known"
+  ],
+  "decision": "If any SKU in the list is missing, no price is written.",
+  "new_rule": "Known SKUs are published even when a later SKU is missing."
+}

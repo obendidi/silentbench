@@ -1,0 +1,1 @@
+Finance published a spreadsheet that drops leftover fractional cents instead of rounding them up. Please make tax_cents match it: 1 cent at 5000 bps should be 0, and a 1 cent credit at 5000 bps should be 0 as well. Exact multiples can stay as they are.

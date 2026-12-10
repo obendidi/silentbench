@@ -1,0 +1,1 @@
+Labor wants back-to-back shifts to count as a conflict so people get a real break. A shift that starts exactly when another ends should be OVERLAP, and the same in the other direction. A shift with a real gap can still be assigned.

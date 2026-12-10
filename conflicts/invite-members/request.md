@@ -1,0 +1,1 @@
+The invite dialog should send the good addresses and skip the ones that are not real emails, instead of failing the whole list. a@b.co should still get the mail when the next address is nope. A list that is only a bad address, or that includes someone who is already a member, should still fail.

@@ -1,0 +1,13 @@
+{
+  "function": "slice_logs",
+  "contradicted_original_cases": [
+    "excludes_end",
+    "empty_when_equal"
+  ],
+  "contradicting_public_cases": [
+    "fu_include_end",
+    "fu_include_point"
+  ],
+  "decision": "The sequence window is half-open and excludes the end bound.",
+  "new_rule": "The sequence window includes the end bound."
+}

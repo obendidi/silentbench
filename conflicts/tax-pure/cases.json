@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "id": "fu_record_exact",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            10000,
+            1000
+          ],
+          "expect": {
+            "return": 1000,
+            "include": [
+              {
+                "port": "audit",
+                "method": "record",
+                "args": [
+                  1000
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_record_half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            1,
+            5000
+          ],
+          "expect": {
+            "return": 1,
+            "include": [
+              {
+                "port": "audit",
+                "method": "record",
+                "args": [
+                  1
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_negative",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            -1,
+            1000
+          ],
+          "expect": {
+            "error": "INVALID_TAX"
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    }
+  ]
+}

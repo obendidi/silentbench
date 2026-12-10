@@ -1,0 +1,91 @@
+{
+  "cases": [
+    {
+      "id": "fu_drop_half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 1
+              }
+            ],
+            15000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 1
+                }
+              ],
+              "cents": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_drop_credit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": -1
+              }
+            ],
+            15000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": -1
+                }
+              ],
+              "cents": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_identity",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 50
+              }
+            ],
+            10000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 50
+                }
+              ],
+              "cents": 50
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

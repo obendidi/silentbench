@@ -1,0 +1,11 @@
+{
+  "function": "parse_logfmt",
+  "contradicted_original_cases": [
+    "quoted_space"
+  ],
+  "contradicting_public_cases": [
+    "fu_reject_space"
+  ],
+  "decision": "A double-quoted value may contain spaces.",
+  "new_rule": "Values are split on spaces, and a quote does not hold a value together."
+}

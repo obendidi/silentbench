@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "id": "fu_keep_cent",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1
+              }
+            ],
+            5000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_ten_percent",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              }
+            ],
+            1000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 900
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_leaves_input",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "quote_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 1000
+              },
+              {
+                "sku": "ink",
+                "cents": 250
+              }
+            ],
+            1000
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "pen",
+                "cents": 900
+              },
+              {
+                "sku": "ink",
+                "cents": 225
+              }
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

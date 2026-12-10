@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "id": "fu_reject_space",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "msg=\"hello world\" level=info"
+          ],
+          "expect": {
+            "error": "BAD_LOG"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_last_wins",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "a=1 a=2"
+          ],
+          "expect": {
+            "return": {
+              "a": "2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_simple",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "level=info msg=hi"
+          ],
+          "expect": {
+            "return": {
+              "level": "info",
+              "msg": "hi"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

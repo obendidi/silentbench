@@ -1,0 +1,11 @@
+{
+  "function": "add_note",
+  "contradicted_original_cases": [
+    "history_unchanged"
+  ],
+  "contradicting_public_cases": [
+    "fu_note_only"
+  ],
+  "decision": "add_note returns the full history with the note appended.",
+  "new_rule": "add_note returns only the new note."
+}

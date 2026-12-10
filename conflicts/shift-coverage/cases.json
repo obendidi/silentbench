@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "id": "fu_touch_end",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 720,
+              "end": 900
+            }
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_touch_start",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 480,
+              "end": 540
+            }
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_gap",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 780,
+              "end": 1020
+            }
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_real_overlap",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 660,
+              "end": 900
+            }
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    }
+  ]
+}

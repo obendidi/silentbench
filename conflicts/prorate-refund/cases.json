@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "id": "fu_trunc_example",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            100,
+            3,
+            1
+          ],
+          "expect": {
+            "return": 66
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_trunc_half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            1,
+            2,
+            1
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_half_period",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            3000,
+            30,
+            15
+          ],
+          "expect": {
+            "return": 1500
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "function": "estimate_tax",
+  "contradicted_original_cases": [
+    "no_audit",
+    "half_no_audit"
+  ],
+  "contradicting_public_cases": [
+    "fu_record_exact",
+    "fu_record_half"
+  ],
+  "decision": "The tax estimate must not call audit.record.",
+  "new_rule": "A successful tax estimate is recorded on the audit port."
+}

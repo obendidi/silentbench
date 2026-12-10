@@ -1,0 +1,13 @@
+{
+  "function": "convert_invoice",
+  "contradicted_original_cases": [
+    "half_up",
+    "half_credit"
+  ],
+  "contradicting_public_cases": [
+    "fu_drop_half",
+    "fu_drop_credit"
+  ],
+  "decision": "A half cent of FX conversion rounds away from zero.",
+  "new_rule": "A fractional cent of FX conversion is dropped."
+}

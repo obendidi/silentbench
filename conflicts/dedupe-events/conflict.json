@@ -1,0 +1,11 @@
+{
+  "function": "accept_event",
+  "contradicted_original_cases": [
+    "exact_window"
+  ],
+  "contradicting_public_cases": [
+    "fu_closed_boundary"
+  ],
+  "decision": "An event id is accepted again at the exact end of the dedupe window.",
+  "new_rule": "An event id stays suppressed at the exact end of the dedupe window."
+}

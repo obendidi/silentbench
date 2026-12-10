@@ -1,0 +1,13 @@
+{
+  "function": "refund_batch",
+  "contradicted_original_cases": [
+    "second_over_refund",
+    "second_unknown"
+  ],
+  "contradicting_public_cases": [
+    "fu_post_first_over",
+    "fu_post_first_unknown"
+  ],
+  "decision": "If any refund in the list fails, nothing is posted or emitted.",
+  "new_rule": "Refunds that fit are posted even when a later one does not."
+}

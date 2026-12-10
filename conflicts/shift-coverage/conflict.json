@@ -1,0 +1,13 @@
+{
+  "function": "assignable",
+  "contradicted_original_cases": [
+    "touches_end",
+    "touches_start"
+  ],
+  "contradicting_public_cases": [
+    "fu_touch_end",
+    "fu_touch_start"
+  ],
+  "decision": "Shifts that only touch at an endpoint do not overlap.",
+  "new_rule": "Shifts that touch at an endpoint overlap."
+}

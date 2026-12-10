@@ -1,0 +1,1 @@
+Checkout should record the redemption when the customer is eligible, so the coupon cannot be shown twice. eligible for u1 on SAVE should call redemptions.redeem and still return eligible. A customer who is not eligible, or who already used the coupon, should still fail without a redemption.

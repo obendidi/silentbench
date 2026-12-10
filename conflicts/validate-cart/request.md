@@ -1,0 +1,1 @@
+A cart that checks out should hold the stock so it cannot be sold twice. Validating the pen line should call reservations.hold with pen and 1 and still return ok. An empty cart, or a line outside the sale window, should still fail without a hold.

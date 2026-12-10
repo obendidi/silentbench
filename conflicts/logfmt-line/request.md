@@ -1,0 +1,1 @@
+The log shipper splits on spaces and does not treat quotes as grouping. msg="hello world" level=info should be rejected as a bad line, not one value with a space in it. Ordinary key=value lines, including a repeated key, can stay as they are.

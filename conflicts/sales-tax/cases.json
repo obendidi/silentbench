@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "id": "fu_drop_half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            1,
+            5000
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_drop_credit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            -1,
+            5000
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_below_half",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            1,
+            4999
+          ],
+          "expect": {
+            "return": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_exact_rate",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            10000,
+            825
+          ],
+          "expect": {
+            "return": 825
+          }
+        }
+      ]
+    }
+  ]
+}

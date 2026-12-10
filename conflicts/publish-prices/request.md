@@ -1,0 +1,1 @@
+Merchandising wants the known prices saved even when the spreadsheet has a sku we have never heard of. The pen price should be written and the call should report that one update. A list that is only an unknown sku should still fail.

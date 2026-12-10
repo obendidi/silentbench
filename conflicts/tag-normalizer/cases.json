@@ -1,0 +1,71 @@
+{
+  "cases": [
+    {
+      "id": "fu_keep_order",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              "b",
+              "a",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              "b",
+              "a"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_trims",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              " b ",
+              "b",
+              ""
+            ]
+          ],
+          "expect": {
+            "return": [
+              "b"
+            ],
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_case_sensitive",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "normalize_tags",
+          "args": [
+            [
+              "A",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              "A",
+              "a"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

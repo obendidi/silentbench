@@ -1,0 +1,1 @@
+Search is moving to an inclusive cursor, where the cursor is the first id of the page you are asking for. A cursor of b should include b, and a cursor of the last id should return that product. The first page, with no cursor, can stay as it is.

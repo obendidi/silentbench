@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "id": "fu_send_r1",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r1",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 2,
+                  "cents": 1234
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "Receipt r1\npen x2 12.34\nTotal 12.34",
+            "include": [
+              {
+                "port": "mail",
+                "method": "send",
+                "args": [
+                  "Receipt r1\npen x2 12.34\nTotal 12.34"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_send_mint",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r2",
+              "lines": [
+                {
+                  "sku": "mint",
+                  "qty": 1,
+                  "cents": 5
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "Receipt r2\nmint x1 0.05\nTotal 0.05",
+            "include": [
+              {
+                "port": "mail",
+                "method": "send",
+                "args": [
+                  "Receipt r2\nmint x1 0.05\nTotal 0.05"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_missing_id",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "",
+              "lines": []
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RECEIPT"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+The previous search box binds OR tighter than AND, and invoice search should match it. status:paid OR tier:gold AND total>=50 should mean the paid-or-gold group, and then total at least 50. A parenthesized group should still mean what the parentheses say.

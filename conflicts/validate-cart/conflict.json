@@ -1,0 +1,11 @@
+{
+  "function": "validate_cart",
+  "contradicted_original_cases": [
+    "no_hold"
+  ],
+  "contradicting_public_cases": [
+    "fu_place_hold"
+  ],
+  "decision": "A valid cart check must not call reservations.hold.",
+  "new_rule": "A valid cart check places a hold for each line."
+}

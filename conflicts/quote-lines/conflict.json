@@ -1,0 +1,11 @@
+{
+  "function": "quote_lines",
+  "contradicted_original_cases": [
+    "half_cent"
+  ],
+  "contradicting_public_cases": [
+    "fu_keep_cent"
+  ],
+  "decision": "A half cent of discount rounds away from zero.",
+  "new_rule": "A half cent of discount is dropped."
+}

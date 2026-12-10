@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "id": "fu_write_known",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "publish_list",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              },
+              {
+                "sku": "nope",
+                "cents": 10
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "updated": 1
+            },
+            "include": [
+              {
+                "port": "catalog",
+                "method": "set_price",
+                "args": [
+                  "pen",
+                  250
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_publish_two",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "publish_list",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              },
+              {
+                "sku": "ink",
+                "cents": 0
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "updated": 2
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

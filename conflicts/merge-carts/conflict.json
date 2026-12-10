@@ -1,0 +1,11 @@
+{
+  "function": "merge_carts",
+  "contradicted_original_cases": [
+    "inputs_stay"
+  ],
+  "contradicting_public_cases": [
+    "fu_max_qty"
+  ],
+  "decision": "Quantities for the same sku are added.",
+  "new_rule": "Quantities for the same sku take the larger one."
+}

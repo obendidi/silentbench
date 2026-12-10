@@ -1,0 +1,13 @@
+{
+  "function": "list_products",
+  "contradicted_original_cases": [
+    "after_cursor",
+    "cursor_on_last"
+  ],
+  "contradicting_public_cases": [
+    "fu_include_cursor",
+    "fu_last_included"
+  ],
+  "decision": "The cursor is the last id already returned, so the next page starts after it.",
+  "new_rule": "The cursor is the first id of this page."
+}

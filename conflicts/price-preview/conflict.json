@@ -1,0 +1,11 @@
+{
+  "function": "preview",
+  "contradicted_original_cases": [
+    "no_ledger"
+  ],
+  "contradicting_public_cases": [
+    "fu_post_preview"
+  ],
+  "decision": "A price preview must not call the ledger.",
+  "new_rule": "A successful price preview posts the total to the ledger."
+}

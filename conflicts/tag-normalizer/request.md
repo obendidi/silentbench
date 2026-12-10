@@ -1,0 +1,1 @@
+Merchants want tags left in the order they typed them, with duplicates still removed. b, a, a should come back as b, a, not sorted. Tags that only differ by surrounding spaces can still collapse, and A and a can stay distinct.

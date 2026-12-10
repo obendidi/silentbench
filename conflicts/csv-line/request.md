@@ -1,0 +1,1 @@
+The bank export is parsed by splitting on every comma, and quotes are just characters. "a,b",c should be three fields, the doubled-quote line should split on the comma into two raw fields, and an unclosed quote should not be an error. A plain comma-separated line can stay as it is.

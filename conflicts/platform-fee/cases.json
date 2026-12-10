@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "id": "fu_min_wins",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            10,
+            0,
+            0,
+            15
+          ],
+          "expect": {
+            "return": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_half_percent",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            1,
+            5000,
+            0,
+            0
+          ],
+          "expect": {
+            "return": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_percent_plus_fixed",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            10000,
+            250,
+            30,
+            0
+          ],
+          "expect": {
+            "return": 280
+          }
+        }
+      ]
+    }
+  ]
+}

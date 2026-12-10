@@ -1,0 +1,139 @@
+{
+  "cases": [
+    {
+      "id": "fu_or_tighter",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid OR tier:gold AND total>=50"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "or",
+                  "terms": [
+                    {
+                      "type": "cmp",
+                      "field": "status",
+                      "op": "=",
+                      "value": "paid"
+                    },
+                    {
+                      "type": "cmp",
+                      "field": "tier",
+                      "op": "=",
+                      "value": "gold"
+                    }
+                  ]
+                },
+                {
+                  "type": "cmp",
+                  "field": "total",
+                  "op": ">=",
+                  "value": 50
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_parens_flip",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "(status:paid OR tier:gold) AND total>10"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "or",
+                  "terms": [
+                    {
+                      "type": "cmp",
+                      "field": "status",
+                      "op": "=",
+                      "value": "paid"
+                    },
+                    {
+                      "type": "cmp",
+                      "field": "tier",
+                      "op": "=",
+                      "value": "gold"
+                    }
+                  ]
+                },
+                {
+                  "type": "cmp",
+                  "field": "total",
+                  "op": ">",
+                  "value": 10
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_one_and",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid AND total>100"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "cmp",
+                  "field": "status",
+                  "op": "=",
+                  "value": "paid"
+                },
+                {
+                  "type": "cmp",
+                  "field": "total",
+                  "op": ">",
+                  "value": 100
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_quoted_and",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "name:\"a AND b\""
+          ],
+          "expect": {
+            "return": {
+              "type": "cmp",
+              "field": "name",
+              "op": "=",
+              "value": "a AND b"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

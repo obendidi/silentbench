@@ -1,0 +1,51 @@
+{
+  "cases": [
+    {
+      "id": "fu_note_only",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            "left at dock"
+          ],
+          "expect": {
+            "return": [
+              {
+                "type": "note",
+                "text": "left at dock"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_empty_text",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_NOTE"
+          }
+        }
+      ]
+    }
+  ]
+}

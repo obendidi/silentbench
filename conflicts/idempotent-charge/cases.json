@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "id": "fu_still_replay",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "charge",
+          "args": [
+            "k1",
+            "acme",
+            100
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 100
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "ledger"
+          ]
+        },
+        {
+          "fn": "charge",
+          "args": [
+            "k1",
+            "acme",
+            100
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 100
+            },
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 86400000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_replay",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "charge",
+          "args": [
+            "k1",
+            "acme",
+            100
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 100
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "ledger"
+          ]
+        },
+        {
+          "fn": "charge",
+          "args": [
+            "k1",
+            "acme",
+            100
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 100
+            },
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            }
+          }
+        },
+        {
+          "fn": "charge",
+          "args": [
+            "k1",
+            "acme",
+            200
+          ],
+          "expect": {
+            "error": "IDEMPOTENCY_CONFLICT",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 2000
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

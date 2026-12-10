@@ -1,0 +1,1 @@
+Payments wants the idempotency key to remain valid through the 24 hour mark so a retry on that exact instant does not charge twice. A replay at 86400000 ms should return the stored result and not post again. A replay well inside the day should of course still return the stored result.

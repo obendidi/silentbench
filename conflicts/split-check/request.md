@@ -1,0 +1,1 @@
+The floor POS puts leftover cents on the last seats, and the server tool should match it. 100 cents across 3 people should be 33, 33, 34. Two leftover cents across 5 people should land on the last two seats.

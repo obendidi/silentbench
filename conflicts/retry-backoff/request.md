@@ -1,0 +1,1 @@
+The worker should be allowed to back off past 5 minutes on a long outage. Attempt 12, with the clock at 5000, should come back at 2053000, the full delay. Attempt 9 is under 5 minutes and can stay where it is.

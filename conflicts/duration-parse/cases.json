@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "id": "fu_two_minutes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "2ms"
+          ],
+          "expect": {
+            "return": 120000
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_compound",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h30s"
+          ],
+          "expect": {
+            "return": 3630000
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_one_hour",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h"
+          ],
+          "expect": {
+            "return": 3600000
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_out_of_order",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1m1h"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    }
+  ]
+}

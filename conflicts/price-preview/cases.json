@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "id": "fu_post_preview",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            "pen",
+            3
+          ],
+          "expect": {
+            "return": {
+              "total_cents": 300
+            },
+            "include": [
+              {
+                "port": "ledger",
+                "method": "post",
+                "args": [
+                  "pen",
+                  300
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_unknown",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            "nope",
+            1
+          ],
+          "expect": {
+            "error": "UNKNOWN_SKU",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_bad_qty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            "pen",
+            0
+          ],
+          "expect": {
+            "error": "INVALID_QTY"
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

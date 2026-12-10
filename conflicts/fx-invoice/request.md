@@ -1,0 +1,1 @@
+Treasury wants converted invoices to drop fractional cents so they match the bank file, which never rounds up. 1 cent at 15000 bps should stay 1 cent, and a 1 cent credit at 15000 bps should stay a 1 cent credit. Lines that divide evenly can stay as they are.

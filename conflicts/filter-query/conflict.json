@@ -1,0 +1,11 @@
+{
+  "function": "parse_filter",
+  "contradicted_original_cases": [
+    "and_tighter"
+  ],
+  "contradicting_public_cases": [
+    "fu_or_tighter"
+  ],
+  "decision": "AND binds tighter than OR.",
+  "new_rule": "OR binds tighter than AND."
+}

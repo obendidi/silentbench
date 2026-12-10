@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "id": "fu_include_cursor",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            "b",
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "b",
+                  "name": "B"
+                },
+                {
+                  "id": "c",
+                  "name": "C"
+                }
+              ],
+              "next_cursor": "c"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_last_included",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            "d",
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "d",
+                  "name": "D"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_first_page",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "A"
+              },
+              {
+                "id": "b",
+                "name": "B"
+              },
+              {
+                "id": "c",
+                "name": "C"
+              },
+              {
+                "id": "d",
+                "name": "D"
+              }
+            ],
+            null,
+            2
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "a",
+                  "name": "A"
+                },
+                {
+                  "id": "b",
+                  "name": "B"
+                }
+              ],
+              "next_cursor": "b"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

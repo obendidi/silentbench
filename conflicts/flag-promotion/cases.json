@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "id": "fu_self_approve",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "approve",
+            "reviewer",
+            "u1"
+          ],
+          "expect": {
+            "return": {
+              "status": "live"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_author_role_approves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "approve",
+            "author",
+            "u2"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_disable_from_review",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            "disable",
+            "admin",
+            "u9"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "function": "confirm_hold",
+  "contradicted_original_cases": [
+    "exact_expiry"
+  ],
+  "contradicting_public_cases": [
+    "fu_confirm_on_expiry"
+  ],
+  "decision": "Confirming at the exact expiry instant is expired and does not commit stock.",
+  "new_rule": "Confirming at the exact expiry instant still succeeds and commits stock."
+}

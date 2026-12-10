@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "fu_concat_lists",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": [
+                1
+              ]
+            },
+            {
+              "a": [
+                2,
+                3
+              ]
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": [
+                1,
+                2,
+                3
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_nested",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": {
+                "x": 1
+              }
+            },
+            {
+              "a": {
+                "y": 2
+              }
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "x": 1,
+                "y": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_base_unchanged",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": {
+                "x": 1
+              }
+            },
+            {
+              "a": {
+                "y": 2
+              }
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "x": 1,
+                "y": 2
+              }
+            },
+            "unchanged": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

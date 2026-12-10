@@ -1,0 +1,11 @@
+{
+  "function": "transition",
+  "contradicted_original_cases": [
+    "finance_pays_requested"
+  ],
+  "contradicting_public_cases": [
+    "fu_pay_requested"
+  ],
+  "decision": "A requested refund cannot be paid until it is approved.",
+  "new_rule": "Finance may pay a requested refund directly."
+}

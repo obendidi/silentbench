@@ -1,0 +1,11 @@
+{
+  "function": "promote",
+  "contradicted_original_cases": [
+    "author_approves_own"
+  ],
+  "contradicting_public_cases": [
+    "fu_self_approve"
+  ],
+  "decision": "A reviewer cannot approve their own flag.",
+  "new_rule": "A reviewer may approve their own flag."
+}

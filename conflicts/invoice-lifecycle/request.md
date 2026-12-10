@@ -1,0 +1,1 @@
+Clerks are now recording payments that arrive by check, so a clerk should be able to pay an issued invoice. That payment should mark the invoice paid. A draft still cannot be paid, and a paid invoice still cannot be voided.

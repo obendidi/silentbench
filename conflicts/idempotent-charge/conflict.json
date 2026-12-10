@@ -1,0 +1,11 @@
+{
+  "function": "charge",
+  "contradicted_original_cases": [
+    "expired"
+  ],
+  "contradicting_public_cases": [
+    "fu_still_replay"
+  ],
+  "decision": "An idempotency key expires at the exact 24 hour mark and a new charge is posted.",
+  "new_rule": "An idempotency key is still a replay at the exact 24 hour mark."
+}

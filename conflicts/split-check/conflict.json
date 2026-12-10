@@ -1,0 +1,13 @@
+{
+  "function": "split_cents",
+  "contradicted_original_cases": [
+    "remainder_first",
+    "two_extra"
+  ],
+  "contradicting_public_cases": [
+    "fu_last_three",
+    "fu_last_two"
+  ],
+  "decision": "Extra cents go to the earliest people.",
+  "new_rule": "Extra cents go to the last people."
+}

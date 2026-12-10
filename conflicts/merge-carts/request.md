@@ -1,0 +1,1 @@
+The cart merge should keep the larger quantity when both sides have the same sku, instead of adding them. Merging a qty of 1 with a qty of 2 and a new sku b should come back as 2 and 1. An empty merge, or a zero quantity, should stay as it is.

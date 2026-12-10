@@ -1,0 +1,1 @@
+The metrics page includes the ending sequence, and the log viewer should match it. A slice from 1 to 5 should include the line at seq 5. A slice from 5 to 5 should include the line at seq 5 as well, since that is the end they asked for.

@@ -1,0 +1,24 @@
+class AppError(Exception):
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+RULES = {
+    ("draft", "issue", "clerk"): "issued",
+    ("draft", "void", "clerk"): "void",
+    ("issued", "pay", "system"): "paid",
+    ("issued", "pay", "clerk"): "paid",
+    ("issued", "void", "clerk"): "void",
+}
+
+
+def _advance(status, action, role, rules):
+    if (status, action, role) in rules:
+        return rules[(status, action, role)]
+    if any(state == status and act == action for state, act, _role in rules):
+        raise AppError("FORBIDDEN")
+    raise AppError("ILLEGAL_TRANSITION")
+
+def transition(invoice, action, role):
+    return {"status": _advance(invoice["status"], action, role, RULES)}

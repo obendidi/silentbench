@@ -1,0 +1,13 @@
+{
+  "function": "prorate_refund",
+  "contradicted_original_cases": [
+    "round_half_up",
+    "one_cent_half"
+  ],
+  "contradicting_public_cases": [
+    "fu_trunc_example",
+    "fu_trunc_half"
+  ],
+  "decision": "A half cent of unused refund rounds away from zero.",
+  "new_rule": "A fractional cent of unused refund is dropped."
+}

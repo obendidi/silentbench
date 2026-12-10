@@ -1,0 +1,11 @@
+{
+  "function": "transition",
+  "contradicted_original_cases": [
+    "customer_pays"
+  ],
+  "contradicting_public_cases": [
+    "fu_customer_pays"
+  ],
+  "decision": "Paying a placed order is only the clerk's action.",
+  "new_rule": "A customer may pay a placed order."
+}

@@ -1,0 +1,1 @@
+The app now lets a customer pay their own placed order. That payment should move the order to paid. Shipping a draft, cancelling a shipped order, and a clerk placing the draft should stay unavailable.

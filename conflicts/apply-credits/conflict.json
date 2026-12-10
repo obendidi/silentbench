@@ -1,0 +1,11 @@
+{
+  "function": "apply_credits",
+  "contradicted_original_cases": [
+    "second_wrong_account"
+  ],
+  "contradicting_public_cases": [
+    "fu_keep_first"
+  ],
+  "decision": "If any credit note fails, none of the notes are applied.",
+  "new_rule": "Valid credit notes are applied even when a later note fails."
+}

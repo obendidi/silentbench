@@ -1,0 +1,11 @@
+{
+  "function": "platform_fee",
+  "contradicted_original_cases": [
+    "capped_at_amount"
+  ],
+  "contradicting_public_cases": [
+    "fu_min_wins"
+  ],
+  "decision": "The fee is capped so it never exceeds the charge.",
+  "new_rule": "The minimum fee is charged even when it exceeds the charge."
+}

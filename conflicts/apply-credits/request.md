@@ -1,0 +1,1 @@
+Accounting wants the valid credit notes posted even when a later note in the batch is for another account. The first note should be applied and the call should return that partial result, not fail the notes that were fine. A batch where every note is for the wrong account should still fail.

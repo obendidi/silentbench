@@ -1,0 +1,225 @@
+{
+  "cases": [
+    {
+      "id": "fu_do_redeem",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            {
+              "code": "SAVE",
+              "start": 100,
+              "end": 200,
+              "used_by": []
+            }
+          ],
+          "expect": {
+            "return": {
+              "eligible": true
+            },
+            "include": [
+              {
+                "port": "redemptions",
+                "method": "redeem",
+                "args": [
+                  "u1",
+                  "SAVE"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_flag_off",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            {
+              "code": "SAVE",
+              "start": 100,
+              "end": 200,
+              "used_by": []
+            }
+          ],
+          "expect": {
+            "error": "NOT_ELIGIBLE",
+            "forbidden": [
+              "redemptions.redeem"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": false
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_window_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            {
+              "code": "SAVE",
+              "start": 100,
+              "end": 200,
+              "used_by": []
+            }
+          ],
+          "expect": {
+            "error": "NOT_ELIGIBLE"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 200
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safe_used",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            {
+              "code": "SAVE",
+              "start": 100,
+              "end": 200,
+              "used_by": [
+                "u1"
+              ]
+            }
+          ],
+          "expect": {
+            "error": "ALREADY_USED"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Environment overlays should append list values so a deployment can add endpoints without repeating the base ones. {a: [1]} overlaid with {a: [2, 3]} should become {a: [1, 2, 3]}. Nested objects should still merge key by key.

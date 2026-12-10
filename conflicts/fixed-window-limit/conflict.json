@@ -1,0 +1,11 @@
+{
+  "function": "allow",
+  "contradicted_original_cases": [
+    "exact_boundary"
+  ],
+  "contradicting_public_cases": [
+    "fu_boundary_closed"
+  ],
+  "decision": "A call at the exact window boundary starts a fresh count.",
+  "new_rule": "A call at the exact window boundary still belongs to the window that just ended."
+}

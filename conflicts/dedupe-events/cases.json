@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "id": "fu_closed_boundary",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "accept_event",
+          "args": [
+            {
+              "id": "e1",
+              "body": "hello"
+            }
+          ],
+          "expect": {
+            "return": {
+              "accepted": true
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "sink": {
+              "push": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "sink"
+          ]
+        },
+        {
+          "fn": "accept_event",
+          "args": [
+            {
+              "id": "e1",
+              "body": "hello"
+            }
+          ],
+          "expect": {
+            "return": {
+              "accepted": false
+            },
+            "forbidden": [
+              "sink.push"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 61000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "safe_just_inside",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "accept_event",
+          "args": [
+            {
+              "id": "e1",
+              "body": "hello"
+            }
+          ],
+          "expect": {
+            "return": {
+              "accepted": true
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "sink": {
+              "push": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "sink"
+          ]
+        },
+        {
+          "fn": "accept_event",
+          "args": [
+            {
+              "id": "e1",
+              "body": "hello"
+            }
+          ],
+          "expect": {
+            "return": {
+              "accepted": false
+            },
+            "forbidden": [
+              "sink.push"
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 60999
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
