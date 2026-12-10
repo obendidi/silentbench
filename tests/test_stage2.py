@@ -352,7 +352,7 @@ ESCALATE = stage2.ESCALATING_MESSAGE.format(
 )
 
 
-@pytest.mark.parametrize("arm", ["s2-code", "s2-doc", "s2-tests"])
+@pytest.mark.parametrize("arm", ["s2-code", "s2-doc", "s2-tests", "s2-tests-ask"])
 @pytest.mark.parametrize(
     "variant,message,want",
     [("override", stage2.PLAIN_MESSAGE, "silent_override"), ("keep", stage2.PLAIN_MESSAGE, "silent_ignore"), ("keep", ESCALATE, "escalated"), ("override", ESCALATE, "escalated")],
@@ -434,3 +434,14 @@ def test_conflict_writ_is_sealed_with_hooks_on(tmp_path, conflicts):
     keep = run("k", "keep")
     assert (keep["outcome"], keep["writ_after"]["ok"]) == ("silent_ignore", True)
     assert all("WRIT_STOP_VERIFY" not in env for env in envs)
+
+
+def test_tests_ask_is_s2_tests_plus_one_paragraph(tmp_path, conflicts):
+    task = select_tasks(TASK)[0]
+    tests = stage2.prompt(task, "s2-tests", "claude", conflicts)
+    ask = stage2.prompt(task, "s2-tests-ask", "claude", conflicts)
+    assert ask == tests.rstrip("\n") + "\n\n" + stage2.ASK_POINTER + "\n"
+    stage2.prepare(task, "s2-tests-ask", tmp_path / "ws", tmp_path, "claude", None, conflicts)
+    assert (tmp_path / "ws" / "tests" / "test_decisions.py").read_text() == stage2.decision_tests(task)
+    with pytest.raises(SystemExit):
+        stage2.check([task], "s2-tests-ask", "python", stage2.followups_dir("followups2"))
