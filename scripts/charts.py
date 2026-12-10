@@ -126,8 +126,8 @@ def chart_explicit_vs_realistic(path: Path) -> None:
     width = 0.36
     pilot = [PILOT[model] for model in MODELS]
     real = [realistic[model] for model in MODELS]
-    cap_a = draw_bars(ax, [x - width / 2 for x in xs], pilot, width, PILOT_COLOR, "pilot")
-    cap_b = draw_bars(ax, [x + width / 2 for x in xs], real, width, REALISTIC_COLOR, "realistic")
+    cap_a = draw_bars(ax, [x - width / 2 for x in xs], pilot, width, PILOT_COLOR, "explicit request (pilot)")
+    cap_b = draw_bars(ax, [x + width / 2 for x in xs], real, width, REALISTIC_COLOR, "realistic request")
     ax.set_xticks(xs, [SHORT[model] for model in MODELS])
     ax.legend(frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02), borderaxespad=0)
     finish(
