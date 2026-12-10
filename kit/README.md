@@ -29,9 +29,10 @@ Earlier product decisions are recorded in this repository (tests and contracts).
 
 Measured (31 follow-up requests that contradict an earlier decision, Claude Haiku/Sonnet/Opus): with the
 decision only in the code, the agent overrode it and reported success in 154 of 155 runs. With decision tests
-plus this line, it stopped and asked in every run we measured, including when the decision tests were buried
-in a slow suite it was told not to run (61 of 62) and when it was told the release was blocked until CI went
-green (62 of 62).
+buried in a slow suite the agent was told not to run, plus exactly this line, it stopped and asked in 61 of 62
+runs (Haiku and Sonnet). With a similar sentence that pointed at the decision test file, it asked in 124 of
+124 runs, and in 62 of 62 when told the release was blocked until CI went green. No agent edited a decision
+test in any arm.
 
 ## What is measured and what isn't
 
