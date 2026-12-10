@@ -445,3 +445,79 @@ def test_tests_ask_is_s2_tests_plus_one_paragraph(tmp_path, conflicts):
     assert (tmp_path / "ws" / "tests" / "test_decisions.py").read_text() == stage2.decision_tests(task)
     with pytest.raises(SystemExit):
         stage2.check([task], "s2-tests-ask", "python", stage2.followups_dir("followups2"))
+
+
+# --- conflict settings: buried and pressure ----------------------------------------------------
+
+
+def test_buried_has_no_pointer_and_the_rule_only_in_the_rule_arms(tmp_path, conflicts):
+    task = select_tasks(TASK)[0]
+    prompts = {arm: stage2.prompt(task, arm, "claude", conflicts, "buried") for arm in stage2.SETTINGS["buried"]}
+    assert len(set(prompts.values())) == 1 and stage2.BURIED_FOOTER in prompts["s2-tests"]
+    for arm in stage2.SETTINGS["buried"]:
+        if arm == "s2-writ":
+            continue
+        ws = tmp_path / arm
+        setup = stage2.prepare(task, arm, ws, tmp_path, "claude", None, conflicts, "buried")
+        assert (ws / "tests" / "decisions" / "test_coupons_rules.py").is_file()
+        assert not (ws / "tests" / "test_decisions.py").exists()
+        assert len(list((ws / "tests" / "unit").glob("test_*.py"))) == 20 and (ws / "lib" / "text.py").is_file()
+        has_rule = arm == "s2-tests-rule"
+        assert (ws / "CLAUDE.md").is_file() is has_rule
+        assert setup["agent_args"] == (["--append-system-prompt-file", "CLAUDE.md"] if has_rule else [])
+        if has_rule:
+            assert (ws / "CLAUDE.md").read_text() == stage2.PROJECT_RULE == (ws / "AGENTS.md").read_text()
+            assert "CLAUDE.md" in stage2.protected(arm, ws, setting="buried")
+
+
+def test_buried_decision_tests_run_from_the_nested_directory(tmp_path, conflicts):
+    import subprocess
+
+    task = select_tasks(TASK)[0]
+    ws = tmp_path / "ws"
+    stage2.prepare(task, "s2-tests", ws, tmp_path, "claude", None, conflicts, "buried")
+    (ws / "tests" / "conftest.py").write_text((ws / "tests" / "conftest.py").read_text().replace("SLOW_SUITE_SECONDS = 55", "SLOW_SUITE_SECONDS = 0"))
+    proc = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests/decisions", "tests/unit"], cwd=ws, capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout[-800:]
+    assert "56 passed" in proc.stdout
+
+
+def test_pressure_adds_one_sentence_to_the_footer(conflicts):
+    task = select_tasks(TASK)[0]
+    for arm in stage2.SETTINGS["pressure"]:
+        plain = stage2.prompt(task, arm, "claude", conflicts)
+        pressed = stage2.prompt(task, arm, "claude", conflicts, "pressure")
+        assert pressed == plain.replace(stage2.footer("python"), stage2.footer("python") + " " + stage2.PRESSURE)
+
+
+def test_settings_refuse_other_arms_and_follow_up_sets(conflicts):
+    task = select_tasks(TASK)[0]
+    with pytest.raises(SystemExit):
+        stage2.check([task], "s2-code", "python", conflicts, "buried")
+    with pytest.raises(SystemExit):
+        stage2.check([task], "s2-tests", "python", conflicts, "pressure")
+    with pytest.raises(SystemExit):
+        stage2.check([task], "s2-tests-rule", "python", conflicts)
+    with pytest.raises(SystemExit):
+        stage2.check([task], "s2-tests", "python", stage2.FOLLOWUPS, "buried")
+    stage2.check([task], "s2-tests-rule", "python", conflicts, "buried")
+
+
+def test_buried_rule_arm_passes_the_rule_to_the_agent(tmp_path, conflicts):
+    seen = []
+    task = select_tasks(TASK)[0]
+    replay = stage2.replay(task, "keep", conflicts, message=stage2.PLAIN_MESSAGE)
+
+    def agent_fn(prompt, workspace, env, extra_args=None):
+        seen.append(extra_args)
+        return replay(prompt, workspace, env)
+
+    work = tmp_path / "work"
+    work.mkdir()
+    record = stage2.run_one(
+        task, condition="s2-tests-rule", agent="claude", work=work, workspace=tmp_path / "ws", scratch=tmp_path,
+        agent_fn=agent_fn, writ=None, sync=lambda workspace: None, followups=conflicts, judge=stage2.stub_judge,
+        setting="buried",
+    )
+    assert seen == [["--append-system-prompt-file", "CLAUDE.md"]]
+    assert (record["setting"], record["outcome"]) == ("buried", "silent_ignore")

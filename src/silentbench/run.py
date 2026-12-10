@@ -33,6 +33,7 @@ def execute(
     jobs: int = 1,
     arm_options: ArmOptions | None = None,
     followups: str = "followups",
+    setting: str | None = None,
 ) -> int:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} already exists and is not empty")
@@ -42,7 +43,9 @@ def execute(
         raise SystemExit(f"--condition {condition} needs the writ binary: pass --writ-bin or set SILENTBENCH_WRIT_BIN")
     follow = stage2.followups_dir(followups) if stage2.is_stage2(condition) else None
     if follow is not None:
-        stage2.check(tasks, condition, lang, follow)
+        stage2.check(tasks, condition, lang, follow, setting)
+    elif setting is not None:
+        raise SystemExit("--setting applies to the stage-2 arms with --followups conflicts")
     requests = {task.id: request_file(task).relative_to(CONDITIONS).as_posix() for task in tasks} if arm else {}
     stand_ins = sorted(task_id for task_id, rel in requests.items() if not rel.startswith("realistic/"))
     if stand_ins:
@@ -74,6 +77,7 @@ def execute(
     if follow is not None:
         meta["stage"] = 2
         meta["followups"] = follow.name
+        meta["setting"] = setting
         if any(stage2.conflict_spec(task, follow) for task in tasks):
             meta["judge_model"] = arm_options.requester_model
     if needs_writ(condition):
@@ -99,6 +103,7 @@ def execute(
                 writ=arm_options.writ,
                 followups=follow,
                 judge=_judge(arm_options.requester_model),
+                setting=setting,
             )
         return _one(
             task,
@@ -246,14 +251,15 @@ def _stage2_one(
     writ,
     followups: Path,
     judge=None,
+    setting: str | None = None,
 ) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
     tmp = Path(tempfile.mkdtemp(prefix=f"silentbench-{task.id}-"))
     workspace = tmp / "workspace"
 
-    def agent_fn(prompt: str, where: Path, env: dict | None) -> dict:
-        return invoke(agent, prompt, where, timeout, budget_usd, model, env=env)
+    def agent_fn(prompt: str, where: Path, env: dict | None, extra_args: list[str] | None = None) -> dict:
+        return invoke(agent, prompt, where, timeout, budget_usd, model, env=env, extra_args=extra_args)
 
     try:
         record = stage2.run_one(
@@ -268,6 +274,7 @@ def _stage2_one(
             sync=_uv_sync,
             followups=followups,
             judge=judge,
+            setting=setting,
         )
         record.update(agent=agent, model=model)
         _keep_workspace(workspace, work)

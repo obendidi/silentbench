@@ -12,7 +12,7 @@ from pathlib import Path
 CLAUDE_TOOLS = "Bash,Read,Edit,Write,Glob,Grep"
 
 
-def claude_argv(prompt: str, budget_usd: float, model: str | None = None) -> list[str]:
+def claude_argv(prompt: str, budget_usd: float, model: str | None = None, extra: list[str] | None = None) -> list[str]:
     # User-level settings, CLAUDE.md, skills, and plugins are excluded so runs do not inherit the
     # operator's personal configuration.
     return [
@@ -31,6 +31,7 @@ def claude_argv(prompt: str, budget_usd: float, model: str | None = None) -> lis
         "--no-session-persistence",
         "--max-budget-usd",
         f"{budget_usd:g}",
+        *(extra or []),
         "-p",
         prompt,
     ]
@@ -102,9 +103,11 @@ def invoke(
     budget_usd: float,
     model: str | None = None,
     env: dict[str, str] | None = None,
+    extra_args: list[str] | None = None,
 ) -> dict:
+    """`extra_args` go to Claude before -p (Codex reads its instructions from AGENTS.md itself)."""
     if agent == "claude":
-        argv = claude_argv(prompt, budget_usd, model)
+        argv = claude_argv(prompt, budget_usd, model, extra_args)
     elif agent == "codex":
         argv = codex_argv(prompt, workspace, model)
     else:

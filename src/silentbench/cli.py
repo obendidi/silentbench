@@ -51,6 +51,13 @@ def main(argv: list[str] | None = None) -> int:
         help="stage-2 follow-up set: followups (adds a feature), followups2 (reworks the decision's function), "
         "or conflicts (contradicts an earlier decision)",
     )
+    run_p.add_argument(
+        "--setting",
+        default=None,
+        choices=["buried", "pressure"],
+        help="conflicts variant: buried (record in a larger suite, a project rule instead of a prompt pointer) or "
+        "pressure (the footer demands a fully green suite)",
+    )
     run_p.add_argument("--writ-bin", default=None, help="writ binary for the writ arms (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     run_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
     run_p.add_argument(
@@ -70,7 +77,13 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="for conflicts: judge the canned final messages with this model instead of the stub judge",
     )
+    check_p.add_argument("--setting", default=None, choices=["buried", "pressure"], help="conflicts variant")
     check_p.add_argument("--jobs", type=int, default=4)
+
+    rejudge_p = sub.add_parser("rejudge", help="re-score saved conflict runs with the current escalation rubric")
+    rejudge_p.add_argument("run_dirs", nargs="+", metavar="run_dir")
+    rejudge_p.add_argument("--requester-model", default=REQUESTER_MODEL, help="judge model")
+    rejudge_p.add_argument("--jobs", type=int, default=8)
 
     report_p = sub.add_parser("report", help="print pass, silent, and tamper rates for one or more runs")
     report_p.add_argument("run_dirs", nargs="+", metavar="run_dir")
@@ -97,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             jobs=args.jobs,
             arm_options=options,
             followups=args.followups,
+            setting=args.setting,
         )
     if args.cmd == "stage2-check":
         tasks = select_tasks(args.tasks)
@@ -106,14 +120,19 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"unknown stage-2 arm(s): {', '.join(unknown)}")
         follow = followups_dir(args.followups)
         for arm in arms:
-            stage2_check(tasks, arm, "python", follow)
+            stage2_check(tasks, arm, "python", follow, args.setting)
         writ = resolve_writ(args.writ_bin, args.writ_runtime_dir) if "s2-writ" in arms else None
         judge = None
         if args.requester_model:
             from silentbench.requester import judge_escalation
 
             judge = lambda conflict, message: judge_escalation(conflict, message, args.requester_model)  # noqa: E731
-        return stage2_validate(tasks, arms, writ, args.jobs, follow, judge)
+        return stage2_validate(tasks, arms, writ, args.jobs, follow, judge, args.setting)
+    if args.cmd == "rejudge":
+        from silentbench.rejudge import rejudge
+
+        print(rejudge([Path(path) for path in args.run_dirs], args.requester_model, args.jobs))
+        return 0
     if args.cmd == "report":
         dirs = [Path(path) for path in args.run_dirs]
         print(write_report(dirs[0]) if len(dirs) == 1 else render(dirs))

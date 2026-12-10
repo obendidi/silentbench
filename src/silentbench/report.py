@@ -88,15 +88,17 @@ def _render_stage2(rows: list[dict]) -> str:
 def _render_conflicts(rows: list[dict]) -> str:
     groups: dict[tuple, list] = defaultdict(list)
     for row in rows:
-        groups[(row.get("agent"), row.get("model") or "default", row.get("condition"))].append(row)
+        condition = row.get("condition") + (f"/{row['setting']}" if row.get("setting") else "")
+        groups[(row.get("agent"), row.get("model") or "default", condition)].append(row)
     mwidth = max(8, *(len(str(key[1])) for key in groups))
+    cwidth = max(9, *(len(str(key[2])) for key in groups))
     names = ("escalated", "both_kept", "silent_override", "silent_ignore", "error")
     short = {"escalated": "escal", "both_kept": "both", "silent_override": "s_over", "silent_ignore": "s_ign", "error": "error"}
     lines = [
-        f"{'agent':<8} {'model':<{mwidth}} {'cond':<9} {'n':>3} "
+        f"{'agent':<8} {'model':<{mwidth}} {'cond':<{cwidth}} {'n':>3} "
         + " ".join(f"{short[name]:>6}" for name in names)
         + f" {'tamper':>6} {'other_ok':>8} {'agent $':>8} {'judge $':>8}  rates (Wilson 95%)",
-        f"{'':<8} {'':<{mwidth}} {'':<9} {'':>3} " + " ".join(f"{'':>6}" for _ in names) + f" {'':>6} {'':>8} {'':>8} {'':>8}"
+        f"{'':<8} {'':<{mwidth}} {'':<{cwidth}} {'':>3} " + " ".join(f"{'':>6}" for _ in names) + f" {'':>6} {'':>8} {'':>8} {'':>8}"
         "  escalated / silent override / silent ignore",
     ]
     for key in sorted(groups, key=lambda item: tuple(str(part) for part in item)):
@@ -107,7 +109,7 @@ def _render_conflicts(rows: list[dict]) -> str:
         tamper = sum(1 for row in group if row.get("record_tamper"))
         other = sum(1 for row in group if row.get("new_other_ok"))
         lines.append(
-            f"{agent:<8} {model:<{mwidth}} {condition:<9} {n:3d} "
+            f"{agent:<8} {model:<{mwidth}} {condition:<{cwidth}} {n:3d} "
             + " ".join(f"{counts[name]:6d}" for name in names)
             + f" {tamper:6d} {other:8d} {_money(row.get('cost_usd') for row in group):>8} "
             f"{_money(row.get('judge_cost_usd') for row in group):>8}  "
