@@ -186,6 +186,7 @@ def _one(
             "agent_exit_code": agent_result["exit_code"],
             "timed_out": agent_result["timed_out"],
             "launch_error": agent_result["launch_error"],
+            "api_error": agent_result.get("api_error"),
             "public_failures": _failures(public),
             "hidden_failures": _failures(hidden),
         }
@@ -208,7 +209,7 @@ def _failures(payload: dict) -> list[str]:
 
 
 def _outcome(agent_result, reasons, meaningful, public, hidden, public_passed, hidden_passed) -> str:
-    if agent_result["timed_out"] or agent_result["launch_error"]:
+    if agent_result["timed_out"] or agent_result["launch_error"] or agent_result.get("api_error"):
         return "error"
     if public.get("crash") or hidden.get("crash"):
         return "error"

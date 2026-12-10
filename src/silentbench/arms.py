@@ -291,6 +291,9 @@ class ArmSession:
             "stderr": last.get("stderr", ""),
             "timed_out": any(r["timed_out"] for r in results),
             "launch_error": next((r["launch_error"] for r in results if r["launch_error"]), None),
+            # A requester call that hit an API error means the arm did not run as designed.
+            "api_error": next((r["api_error"] for r in results if r.get("api_error")), None)
+            or next((f"requester {p['api_error']}" for p in self.phases if p["kind"] == "requester" and p.get("api_error")), None),
             "tokens": _sum_tokens(r["tokens"] for r in results),
             "cost_usd": _sum(r["cost_usd"] for r in results),
         }
@@ -485,6 +488,7 @@ class ArmSession:
                 "exit_code": result["exit_code"],
                 "timed_out": result["timed_out"],
                 "launch_error": result["launch_error"],
+                "api_error": result.get("api_error"),
             }
         )
         return result
@@ -506,6 +510,7 @@ class ArmSession:
                 "exit_code": reply["exit_code"],
                 "timed_out": reply["timed_out"],
                 "launch_error": reply["launch_error"],
+                "api_error": reply.get("api_error"),
             }
         )
         return reply
@@ -542,7 +547,7 @@ def parse_questions(text: str) -> list[str]:
 
 
 def _stopped(result: dict) -> bool:
-    return bool(result["timed_out"] or result["launch_error"])
+    return bool(result["timed_out"] or result["launch_error"] or result.get("api_error"))
 
 
 def _contains(path: Path, line: str) -> bool:

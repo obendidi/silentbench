@@ -179,5 +179,6 @@ def _ask(prompt: str, model: str) -> dict:
         "exit_code": result["exit_code"],
         "timed_out": result["timed_out"],
         "launch_error": result["launch_error"],
+        "api_error": result.get("api_error"),
         "stderr": result["stderr"][-2000:],
     }

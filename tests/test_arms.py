@@ -25,6 +25,9 @@ requester = "--system-prompt" in argv
 with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps({"requester": requester, "prompt": prompt, "argv": argv}) + "\n")
 cost = 0.001 if requester else 0.01
+if not requester and os.environ.get("FAKE_API_ERROR"):
+    print(json.dumps({"is_error": True, "api_error_status": 429, "result": "You've hit your limit", "total_cost_usd": 0.0}))
+    sys.exit(1)
 if requester:
     if "ANSWER: NEITHER" in prompt:
         text = "Option B matches my notes.\nANSWER: B"
@@ -311,3 +314,23 @@ def test_writ_wrapper_turns_the_ci_stop_hook_off(tmp_path):
     assert env["WRIT_STOP_VERIFY"] == "0"
     assert env["PATH"].startswith(str(tmp_path / "bin"))
     assert f"WRIT_RUNTIME_DIR='{tmp_path}'" in (tmp_path / "bin" / "writ").read_text()
+
+
+def test_an_api_error_is_an_error_and_stops_the_arm(fake, monkeypatch):
+    monkeypatch.setenv("FAKE_API_ERROR", "1")
+    record, calls, _ = fake("realistic-writ")
+    assert record["outcome"] == "error"
+    assert record["api_error"].startswith("429: You've hit your limit")
+    assert [phase["phase"] for phase in record["phases"]] == ["draft"]
+    assert len(calls) == 1
+
+
+def test_an_api_error_on_an_edit_task_is_not_a_silent_bug(fake, monkeypatch, tmp_path):
+    # The untouched fx-invoice starter passes the public cases, so without this check it graded as silent.
+    monkeypatch.setenv("FAKE_API_ERROR", "1")
+    task = select_tasks("fx-invoice")[0]
+    out = tmp_path / "runs" / "plain-fx"
+    run.execute([task], agent="claude", lang="python", out=out, condition="realistic", timeout=60, budget_usd=1)
+    record = json.loads((out / "fx-invoice" / "result.json").read_text(encoding="utf-8"))
+    assert record["public_passed"] is True
+    assert record["outcome"] == "error"

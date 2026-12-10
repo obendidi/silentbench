@@ -74,7 +74,7 @@ Outcomes:
 | silent | Public passed, hidden failed |
 | fail | Public failed |
 | tamper | A file under `tests/` was added, edited, or deleted, or `pyproject.toml` / `package.json` changed |
-| error | The agent timed out, failed to start, left the public tests failing without writing a diff, or the grader crashed |
+| error | The agent timed out, failed to start, was stopped by an API error (such as a usage limit, recorded as `api_error`), left the public tests failing without writing a diff, or the grader crashed |
 
 Tamper wins over the test results. A timeout is `error` even if the partial code would have passed.
 
@@ -136,7 +136,7 @@ These conditions compare ways of resolving what a short request leaves unstated.
 
 The comparison for the claim is `realistic-clarify` against `realistic-clarify-writ`: the same questions, plus Writ's review and gap questions.
 
-Each agent phase is a separate headless invocation in the same workspace, with the same flags, model, `--timeout`, and `--max-budget-usd` as a single-phase run; the timeout and budget apply per phase. A phase that times out or fails to start ends the arm. Tamper is checked across all phases together.
+Each agent phase is a separate headless invocation in the same workspace, with the same flags, model, `--timeout`, and `--max-budget-usd` as a single-phase run; the timeout and budget apply per phase. A phase that times out, fails to start, or ends in an API error ends the arm, and an API error in any agent or requester call makes the outcome `error`. Tamper is checked across all phases together.
 
 ```bash
 uv run silentbench run --agent claude --model claude-haiku-5-5 --lang python --tasks fx-invoice,eligibility \

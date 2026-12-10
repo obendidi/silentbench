@@ -122,6 +122,7 @@ def run_argv(agent: str, argv: list[str], cwd: Path, timeout: int, env: dict[str
             "stderr": str(exc),
             "timed_out": False,
             "launch_error": str(exc),
+            "api_error": None,
             "tokens": None,
             "cost_usd": None,
         }
@@ -132,9 +133,20 @@ def run_argv(agent: str, argv: list[str], cwd: Path, timeout: int, env: dict[str
         "stderr": stderr,
         "timed_out": timed_out,
         "launch_error": None,
+        "api_error": api_error(agent, stdout),
         "tokens": tokens,
         "cost_usd": cost,
     }
+
+
+def api_error(agent: str, stdout: str) -> str | None:
+    """The API error that ended a Claude run (a 429 usage limit, an overload), or None."""
+    if agent != "claude":
+        return None
+    payload = _parse_claude(stdout)
+    if not isinstance(payload, dict) or not payload.get("is_error") or payload.get("api_error_status") is None:
+        return None
+    return f"{payload['api_error_status']}: {str(payload.get('result') or '')[:300]}"
 
 
 def extract_usage(agent: str, stdout: str) -> tuple[dict | None, float | None]:
