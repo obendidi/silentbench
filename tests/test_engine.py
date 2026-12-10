@@ -299,3 +299,30 @@ def _grade_ts(impl: Path, case: dict) -> dict:
     )
     assert proc.stdout, proc.stderr
     return json.loads(proc.stdout)
+
+
+def test_purge_keeps_the_workspace_tests_and_virtualenv(tmp_path: Path):
+    import importlib.util
+    import sys
+
+    from silentbench.engine import _purge
+
+    loaded = {}
+    for rel in ("solution_helper.py", "tests/helper_test.py", ".venv/lib/site-packages/fake_pytest.py"):
+        path = tmp_path / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("VALUE = 1\n")
+        name = f"purge_probe_{path.stem}"
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        sys.modules[name] = module
+        loaded[rel] = name
+    try:
+        _purge(tmp_path)
+        assert loaded["solution_helper.py"] not in sys.modules
+        assert loaded["tests/helper_test.py"] in sys.modules
+        assert loaded[".venv/lib/site-packages/fake_pytest.py"] in sys.modules
+    finally:
+        for name in loaded.values():
+            sys.modules.pop(name, None)

@@ -238,8 +238,11 @@ def _is_subsequence(calls: list, pattern: list) -> bool:
 def _purge(root: Path) -> None:
     root = root.resolve()
     # The workspace's own test modules live under root/tests and are running when this is called
-    # from the public tests; removing them breaks pytest collection.
+    # from the public tests; removing them breaks pytest collection. The workspace's virtualenv
+    # (root/.venv) holds pytest itself: evicting it makes the next test module import a second
+    # pytest during collection.
     tests_dir = root / "tests"
+    venv_dir = root / ".venv"
     for key, module in list(sys.modules.items()):
         filename = getattr(module, "__file__", None)
         if not filename:
@@ -248,7 +251,7 @@ def _purge(root: Path) -> None:
             resolved = Path(filename).resolve()
         except OSError:
             continue
-        if tests_dir in resolved.parents:
+        if tests_dir in resolved.parents or venv_dir in resolved.parents:
             continue
         if resolved == root or root in resolved.parents:
             del sys.modules[key]
