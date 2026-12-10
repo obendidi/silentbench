@@ -10,3 +10,5 @@ src/silentbench/conditions/contract/append.md   # appended to the prompt
 ```
 
 `files/` is copied after the starter and before the public tests are written, so a condition can add source files but should not try to own `tests/`. The harness still grades with the original hidden cases from outside the workspace.
+
+`realistic`, `realistic-clarify`, `realistic-writ-noq`, and `realistic-writ` run through `src/silentbench/arms.py`, which reads the request from `realistic/tasks/<id>.md` and runs one or more agent phases; the last three have no directory here. See "Unstated-intent arms" in the top-level README.

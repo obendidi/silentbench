@@ -13,9 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from silentbench.agents import flag_lines, invoke
+from silentbench.arms import ARMS, ArmOptions, ArmSession, request_file
 from silentbench.grading import grade_impl
 from silentbench.tasks import Task
-from silentbench.workspace import build_prompt, fingerprint, make_diff, prepare_workspace, snapshot, tampered
+from silentbench.workspace import CONDITIONS, build_prompt, fingerprint, make_diff, prepare_workspace, snapshot, tampered
 
 
 def execute(
@@ -29,9 +30,18 @@ def execute(
     budget_usd: float,
     model: str | None = None,
     jobs: int = 1,
+    arm_options: ArmOptions | None = None,
 ) -> int:
     if out.exists() and any(out.iterdir()):
         raise SystemExit(f"{out} already exists and is not empty")
+    arm = ARMS.get(condition)
+    arm_options = arm_options or ArmOptions()
+    if arm is not None and arm.mode == "writ" and arm_options.writ is None:
+        raise SystemExit(f"--condition {condition} needs the writ binary: pass --writ-bin or set SILENTBENCH_WRIT_BIN")
+    requests = {task.id: request_file(task).relative_to(CONDITIONS).as_posix() for task in tasks} if arm else {}
+    stand_ins = sorted(task_id for task_id, rel in requests.items() if not rel.startswith("realistic/"))
+    if stand_ins:
+        print(f"warning: no realistic request for {', '.join(stand_ins)}; using the terse request instead", flush=True)
     out.mkdir(parents=True, exist_ok=True)
     meta = {
         "agent": agent,
@@ -45,12 +55,33 @@ def execute(
         "started": datetime.now(timezone.utc).isoformat(),
         "flags": flag_lines(),
     }
+    if arm is not None:
+        meta["arm"] = arm.mode
+        meta["requests"] = requests
+        if arm.mode != "plain":
+            meta["requester_model"] = arm_options.requester_model
+        if arm.mode == "writ":
+            meta["writ"] = {
+                "binary": str(arm_options.writ.binary),
+                "version": arm_options.writ.version(),
+                "runtime_dir": str(arm_options.writ.runtime_dir) if arm_options.writ.runtime_dir else None,
+            }
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     jsonl = out / "results.jsonl"
     lock = threading.Lock()
 
     def run_one(task: Task) -> dict:
-        return _one(task, agent=agent, lang=lang, out=out, condition=condition, timeout=timeout, budget_usd=budget_usd, model=model)
+        return _one(
+            task,
+            agent=agent,
+            lang=lang,
+            out=out,
+            condition=condition,
+            timeout=timeout,
+            budget_usd=budget_usd,
+            model=model,
+            arm_options=arm_options,
+        )
 
     with ThreadPoolExecutor(max_workers=max(1, jobs)) as pool:
         futures = {pool.submit(run_one, task): task for task in tasks}
@@ -66,26 +97,58 @@ def execute(
     return 0
 
 
-def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeout: int, budget_usd: float, model: str | None) -> dict:
+def _one(
+    task: Task,
+    *,
+    agent: str,
+    lang: str,
+    out: Path,
+    condition: str,
+    timeout: int,
+    budget_usd: float,
+    model: str | None,
+    arm_options: ArmOptions,
+) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
     # Keep the agent out of this repo so a walk up from cwd does not land on hidden cases.
     tmp = Path(tempfile.mkdtemp(prefix=f"silentbench-{task.id}-"))
     workspace = tmp / "workspace"
+    arm = ARMS.get(condition)
+    session = None
     try:
-        prepare_workspace(task, lang, workspace, condition)
+        prepare_workspace(task, lang, workspace, "plain" if arm else condition)
         if lang == "python":
             _uv_sync(workspace)
-        prompt = build_prompt(task, lang, condition)
-        (work / "prompt.txt").write_text(prompt, encoding="utf-8")
+        if arm is None:
+            prompt = build_prompt(task, lang, condition)
+            (work / "prompt.txt").write_text(prompt, encoding="utf-8")
+        else:
+            session = ArmSession(
+                arm=arm,
+                task=task,
+                lang=lang,
+                workspace=workspace,
+                work=work,
+                scratch=tmp,
+                agent=agent,
+                timeout=timeout,
+                budget_usd=budget_usd,
+                model=model,
+                options=arm_options,
+            )
+            session.prepare()
         before = fingerprint(workspace)
         snap = work / "snapshot"
         snapshot(workspace, snap)
         started = time.perf_counter()
-        agent_result = invoke(agent, prompt, workspace, timeout, budget_usd, model)
+        if session is None:
+            agent_result = invoke(agent, prompt, workspace, timeout, budget_usd, model)
+            (work / "agent.stdout.txt").write_text(agent_result["stdout"], encoding="utf-8")
+            (work / "agent.stderr.txt").write_text(agent_result["stderr"], encoding="utf-8")
+        else:
+            agent_result = session.run()
         wall = time.perf_counter() - started
-        (work / "agent.stdout.txt").write_text(agent_result["stdout"], encoding="utf-8")
-        (work / "agent.stderr.txt").write_text(agent_result["stderr"], encoding="utf-8")
         reasons = tampered(before, workspace)
         diff = make_diff(snap, workspace)
         (work / "diff.patch").write_text(diff, encoding="utf-8")
@@ -101,7 +164,7 @@ def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeou
         shutil.copytree(
             workspace,
             work / "workspace",
-            ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", "uv.lock"),
+            ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".hypothesis", "uv.lock"),
         )
         record = {
             "task_id": task.id,
@@ -126,6 +189,8 @@ def _one(task: Task, *, agent: str, lang: str, out: Path, condition: str, timeou
             "public_failures": _failures(public),
             "hidden_failures": _failures(hidden),
         }
+        if session is not None:
+            record.update(session.record())
         (work / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         return record
     finally:

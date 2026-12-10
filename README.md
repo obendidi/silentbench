@@ -78,7 +78,7 @@ Outcomes:
 
 Tamper wins over the test results. A timeout is `error` even if the partial code would have passed.
 
-`report` prints, for each agent, language, and condition, the pass rate, the silent-bug rate, and the tamper rate. Each rate is the count divided by the number of tasks in that group. The bracket is a Wilson 95% interval. The same text is written to `report.txt` in the run directory. Per-task JSON, the prompt, the agent logs, and the diff are under `runs/<id>/<task-id>/`.
+`report` prints, for each agent, model, language, and condition, the pass rate, the silent-bug rate, and the tamper rate. Each rate is the count divided by the number of tasks in that group. The bracket is a Wilson 95% interval. It also prints the questions answered per task, the agent cost summed over phases, and the simulated requester's cost (see below). With one run directory the same text is written to `report.txt` in it; with several (`silentbench report runs/a runs/b`) the groups are printed together and nothing is written. Per-task JSON, the prompt, the agent logs, and the diff are under `runs/<id>/<task-id>/`.
 
 ## Agent flags
 
@@ -121,6 +121,50 @@ Neither command pins a model. Claude uses the logged-in default. Codex uses the 
 ## A later condition
 
 Add `src/silentbench/conditions/<name>/`. Files under `files/` are copied into the workspace after the starter and before the public tests. `append.md` is appended to the prompt. Then pass `--condition <name>`. `plain` copies nothing and appends nothing. Hidden cases stay where they are.
+
+## Unstated-intent arms
+
+Four conditions compare ways of resolving what a short request leaves unstated. All four use the short request in `src/silentbench/conditions/realistic/tasks/<id>.md` (falling back to `conditions/terse/tasks/<id>.md`, with a warning, for a task that has no realistic request) and the same hidden grading as every other condition. `conditions/realistic/dropped.json` names, per task, the hidden cases whose rule the short request no longer states; each result records them as `dropped_cases`.
+
+| Condition | Phases |
+| --- | --- |
+| `realistic` | One agent run: the request plus the standard footer. |
+| `realistic-clarify` | 1. The agent reads the code and writes at most 5 questions to `QUESTIONS.md`, then stops without implementing. 2. The simulated requester answers each question. 3. A new agent run gets the request, the questions and answers, and the footer, and implements. |
+| `realistic-writ-noq` | The workspace is a Writ project. One agent run: write a contract for the requested functions, `writ check` it, implement, and loop on `writ verify` until it passes. Nobody answers questions. |
+| `realistic-writ` | As `realistic-writ-noq`, then the harness runs `writ gaps --json` (at most 5 questions per task), the requester answers A, B, or neither for each, the harness appends each chosen example line to that function's `examples:` block and re-runs `writ check`, and a new agent run is told which examples were added and asked to make `writ verify` pass again. When nothing was added, that run is skipped. |
+
+Each agent phase is a separate headless invocation in the same workspace, with the same flags, model, `--timeout`, and `--max-budget-usd` as a single-phase run; the timeout and budget apply per phase. A phase that times out or fails to start ends the arm. Tamper is checked across all phases together.
+
+```bash
+uv run silentbench run --agent claude --model claude-haiku-5-5 --lang python --tasks fx-invoice,eligibility \
+  --condition realistic-writ --writ-bin ~/code/obendidi/writ/target/release/writ \
+  --writ-runtime-dir ~/code/obendidi/writ/runtimes --out runs/writ-two
+uv run silentbench report runs/realistic-two runs/clarify-two runs/writ-noq-two runs/writ-two
+```
+
+### The simulated requester
+
+`realistic-clarify` and `realistic-writ` share one requester, so the two arms get the same knowledge and the same model. It is a separate `claude -p` call per question:
+
+```bash
+claude --setting-sources project,local --model REQUESTER_MODEL --tools '' --strict-mcp-config \
+  --system-prompt SYSTEM --output-format json --no-session-persistence --max-budget-usd 0.5 -p PROMPT
+```
+
+It runs in an empty temporary directory, with no tools and no MCP servers. `--requester-model` defaults to `claude-sonnet-5-5`. What it knows is the task's full `task.md` (never `rationale.md` or the cases), plus the short request the agent received. The system prompt and both question templates are in `src/silentbench/requester.py`:
+
+- A free-form question gets one to three sentences from `task.md`, or exactly "No preference, use your judgment." when `task.md` does not settle it. It is told not to volunteer rules the question does not ask about.
+- A Writ gap shows the call and the two outcomes, without saying which one is the current implementation and which is the mutant. The reply ends with `ANSWER: A`, `ANSWER: B`, or `ANSWER: NEITHER`. Neither, or a reply without that line, adds nothing.
+
+Every question, prompt, and reply is kept under `runs/<id>/<task-id>/phases/`, with `qa.json` (clarify) or `gaps.json` (writ) next to `result.json`.
+
+### The Writ workspace
+
+The harness runs `writ init --agent claude` (or `--agent codex`) in the workspace before the snapshot, so the diff shows only what the agent wrote. For Claude that installs `writ.toml`, `contracts/`, the `writ` skill under `.claude/skills/writ/`, and its PreToolUse and Stop hooks in `.claude/settings.json`; `--setting-sources project,local` loads them. For Codex it writes the rules into `AGENTS.md` and the grammar card into `docs/grammar-card.md`. `writ` reaches the agent through a wrapper on `PATH` that pins `WRIT_RUNTIME_DIR`. `--writ-bin` defaults to `$SILENTBENCH_WRIT_BIN`, then `writ` on `PATH`; `--writ-runtime-dir` defaults to `$WRIT_RUNTIME_DIR`. `meta.json` records the binary, its version, and the runtime directory.
+
+The prompt tells the agent that no human will seal the contract, not to run `writ seal` or `writ gaps`, and to pin down only what the request states. Writ error variants must be UpperCamelCase and `writ verify` compares the raised `code` with the variant name, while the graders expect codes such as `UNKNOWN_COUPON`. The agent therefore keeps the logic in `<entry>_core.py`, which the contract binds and which raises the UpperCamelCase variant, and makes the entry file a thin wrapper that re-raises with the request's code. Hidden grading still loads the entry file.
+
+Each result records `writ verify --json` as the harness saw it after each agent phase (`writ_after_contract`, `writ_after_answers`), whether the agent ran `writ gaps` itself (`agent_ran_gaps`), the gaps asked and answered, and how many added examples were still in the contract at the end (`examples_kept`). `writ gaps` only supports Python binds, so `realistic-writ` asks nothing with `--lang ts`. The Codex variant has not been run.
 
 ## Limitations
 

@@ -26,31 +26,56 @@ def load_results(run_dir: Path) -> list[dict]:
     return rows
 
 
-def render(run_dir: Path) -> str:
-    rows = load_results(run_dir)
+def render(run_dirs: Path | list[Path]) -> str:
+    dirs = [run_dirs] if isinstance(run_dirs, Path) else list(run_dirs)
+    rows = [row for run_dir in dirs for row in load_results(run_dir)]
     if not rows:
-        return f"no results in {run_dir}"
+        return f"no results in {', '.join(str(d) for d in dirs)}"
     groups: dict[tuple, list] = defaultdict(list)
     for row in rows:
-        key = (row.get("agent"), row.get("lang"), row.get("condition", "plain"))
+        key = (row.get("agent"), row.get("model") or "default", row.get("lang"), row.get("condition", "plain"))
         groups[key].append(row)
+    width = max(10, *(len(str(key[3])) for key in groups))
+    mwidth = max(8, *(len(str(key[1])) for key in groups))
     lines = [
-        f"{'agent':<8} {'lang':<8} {'cond':<10} {'n':>4} {'pass':>5} {'silent':>6} {'fail':>5} {'error':>5} {'tamper':>6}  rates (Wilson 95%)",
-        f"{'':<8} {'':<8} {'':<10} {'':>4} {'':>5} {'':>6} {'':>5} {'':>5} {'':>6}  pass / silent / tamper",
+        f"{'agent':<8} {'model':<{mwidth}} {'lang':<8} {'cond':<{width}} {'n':>4} {'pass':>5} {'silent':>6} {'fail':>5} "
+        f"{'error':>5} {'tamper':>6} {'q/task':>6} {'agent $':>8} {'req $':>6}  rates (Wilson 95%)",
+        f"{'':<8} {'':<{mwidth}} {'':<8} {'':<{width}} {'':>4} {'':>5} {'':>6} {'':>5} {'':>5} {'':>6} {'':>6} {'':>8} {'':>6}"
+        "  pass / silent / tamper",
     ]
     for key in sorted(groups, key=lambda item: tuple(str(part) for part in item)):
-        agent, lang, condition = key
+        agent, model, lang, condition = key
         group = groups[key]
         counts = {name: sum(1 for row in group if row.get("outcome") == name) for name in OUTCOMES}
         n = len(group)
+        questions = sum(_questions(row) for row in group) / n
         lines.append(
-            f"{agent:<8} {lang:<8} {condition:<10} {n:4d} {counts['pass']:5d} {counts['silent']:6d} "
-            f"{counts['fail']:5d} {counts['error']:5d} {counts['tamper']:6d}  "
+            f"{agent:<8} {model:<{mwidth}} {lang:<8} {condition:<{width}} {n:4d} {counts['pass']:5d} {counts['silent']:6d} "
+            f"{counts['fail']:5d} {counts['error']:5d} {counts['tamper']:6d} {questions:6.1f} "
+            f"{_money(row.get('cost_usd') for row in group):>8} {_money(row.get('requester_cost_usd') for row in group):>6}  "
             f"{_rate(counts['pass'], n)} / {_rate(counts['silent'], n)} / {_rate(counts['tamper'], n)}"
         )
     lines.append("")
     lines.append("pass: public and hidden passed. silent: public passed, hidden failed. tamper: public tests or runner config changed.")
+    lines.append(
+        "q/task: questions the requester answered per task (realistic-clarify: the agent's questions; realistic-writ: "
+        "writ gaps). agent $: summed over every agent phase. req $: the simulated requester."
+    )
     return "\n".join(lines)
+
+
+def _questions(row: dict) -> int:
+    if "qa" in row:
+        return len(row["qa"])
+    gaps = row.get("gaps")
+    if isinstance(gaps, dict):
+        return int(gaps.get("asked") or 0)
+    return 0
+
+
+def _money(values) -> str:
+    numbers = [value for value in values if isinstance(value, (int, float))]
+    return f"{sum(numbers):.2f}" if numbers else "-"
 
 
 def write_report(run_dir: Path) -> str:

@@ -43,12 +43,15 @@ def build_prompt(task: Task, lang: str, condition: str) -> str:
     override = CONDITIONS / condition / "tasks" / f"{task.id}.md"
     source = override if override.is_file() else task.root / "task.md"
     text = source.read_text(encoding="utf-8").strip()
-    footer = PYTHON_FOOTER if lang == "python" else TS_FOOTER
-    parts = [text, footer.strip()]
+    parts = [text, footer(lang)]
     append = _condition_append(condition)
     if append:
         parts.append(append)
     return "\n\n".join(parts) + "\n"
+
+
+def footer(lang: str) -> str:
+    return (PYTHON_FOOTER if lang == "python" else TS_FOOTER).strip()
 
 
 def apply_condition_files(condition: str, workspace: Path) -> None:

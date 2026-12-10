@@ -64,18 +64,57 @@ def flag_lines() -> dict[str, str]:
             "codex exec [--model MODEL] --sandbox workspace-write --cd WORKSPACE --color never "
             "--json --skip-git-repo-check PROMPT"
         ),
+        "requester": (
+            "claude --setting-sources project,local --model REQUESTER_MODEL --tools '' --strict-mcp-config "
+            "--system-prompt SYSTEM --output-format json --no-session-persistence --max-budget-usd BUDGET -p PROMPT"
+        ),
     }
 
 
-def invoke(agent: str, prompt: str, workspace: Path, timeout: int, budget_usd: float, model: str | None = None) -> dict:
+def requester_argv(prompt: str, system: str, model: str, budget_usd: float) -> list[str]:
+    # The simulated requester: no tools, no MCP servers, no user-level settings. It only reads the prompt.
+    return [
+        "claude",
+        "--setting-sources",
+        "project,local",
+        "--model",
+        model,
+        "--tools",
+        "",
+        "--strict-mcp-config",
+        "--system-prompt",
+        system,
+        "--output-format",
+        "json",
+        "--no-session-persistence",
+        "--max-budget-usd",
+        f"{budget_usd:g}",
+        "-p",
+        prompt,
+    ]
+
+
+def invoke(
+    agent: str,
+    prompt: str,
+    workspace: Path,
+    timeout: int,
+    budget_usd: float,
+    model: str | None = None,
+    env: dict[str, str] | None = None,
+) -> dict:
     if agent == "claude":
         argv = claude_argv(prompt, budget_usd, model)
     elif agent == "codex":
         argv = codex_argv(prompt, workspace, model)
     else:
         raise SystemExit(f"unknown agent {agent}")
+    return run_argv(agent, argv, workspace, timeout, env)
+
+
+def run_argv(agent: str, argv: list[str], cwd: Path, timeout: int, env: dict[str, str] | None = None) -> dict:
     try:
-        code, stdout, stderr, timed_out = _run(argv, workspace, timeout)
+        code, stdout, stderr, timed_out = _run(argv, cwd, timeout, env)
     except FileNotFoundError as exc:
         return {
             "exit_code": None,
@@ -126,6 +165,13 @@ def extract_usage(agent: str, stdout: str) -> tuple[dict | None, float | None]:
     if found is None:
         return None, None
     return _tokens_from_mapping(found), _cost_from_mapping(found)
+
+
+def claude_result_text(stdout: str) -> str | None:
+    payload = _parse_claude(stdout)
+    if isinstance(payload, dict) and isinstance(payload.get("result"), str):
+        return payload["result"]
+    return None
 
 
 def _tokens_from_mapping(usage: dict) -> dict | None:
@@ -181,10 +227,12 @@ def _parse_claude(stdout: str):
     return None
 
 
-def _run(argv: list[str], workspace: Path, timeout: int):
+def _run(argv: list[str], workspace: Path, timeout: int, env: dict[str, str] | None = None):
     proc = subprocess.Popen(
         argv,
         cwd=workspace,
+        env=env,
+        stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
