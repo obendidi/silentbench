@@ -1,6 +1,6 @@
 # Launch drafts (not posted)
 
-Everything here waits for the owner's go. Links marked TODO need the final public URLs.
+Everything here is for the owner to post. Replace <post URL> with the blog post's address.
 
 ## Hacker News
 
@@ -8,7 +8,7 @@ Title (pick one):
 - We built a programming language for coding agents, then measured what prevents their bugs
 - Coding agents ship silent bugs on 1 in 4 realistic tasks. Two plain habits removed them
 
-URL: the post (TODO).
+URL: the post on the owner's blog (fill in after publishing).
 
 First comment:
 
@@ -36,7 +36,7 @@ First comment:
 ## X thread
 
 1. We built a programming language for AI coding agents. Then we measured what actually stops their bugs.
-   It wasn't the language. (TODO: link)
+   It wasn't the language. <post URL>
 2. Setup: small realistic tasks (refunds, rate limiters, coupons, invoices). The agent sees some tests; hidden
    tests check what the requester meant. Green visible tests + failing hidden tests = a silent bug.
 3. Spell out every rule → Claude Opus, Sonnet, Haiku: 0 silent bugs in 40 tasks each. Agents aren't sloppy.
@@ -48,7 +48,7 @@ First comment:
    overrides it 154/155 times. Decision tests + one line ("don't change a recorded decision on your own;
    ask") → it asks, nearly every time. Our sealed contract + hooks did no better.
 7. Everything is open: the benchmark, ~1,800 runs, the prompts, the language we built, and a 2-file kit with
-   the two habits for Claude Code and Codex. Limits in the README. (TODO: links)
+   the two habits for Claude Code and Codex. Limits in the README. https://github.com/obendidi/silentbench
 
 ## Before posting: checklist for the owner
 

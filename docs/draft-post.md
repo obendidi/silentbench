@@ -1,7 +1,5 @@
 # Your coding agent's bugs are in what you didn't say
 
-*Draft, not published.*
-
 A coding agent finishes, the tests it wrote pass, and the code is still wrong. Not wrong in a way anyone
 would notice in review: a half cent rounds down instead of up, a coupon still works at the exact second it
 expires, an author approves their own change. We wanted to know how often that happens and what actually
@@ -37,7 +35,7 @@ miss was a reasonable guess about something the request never said: which way to
 is inclusive, which validation error wins, whether the person who wrote a change may approve it. Nothing
 crashed and no visible test failed.
 
-![Silent-bug rate by model, explicit vs realistic requests](img/silent-rate-explicit-vs-realistic.svg)
+![Silent-bug rate by model, explicit vs realistic requests](https://raw.githubusercontent.com/obendidi/silentbench/main/docs/img/silent-rate-explicit-vs-realistic.svg)
 
 ## Making the agent show its assumptions removes almost all of them
 
@@ -53,7 +51,7 @@ and answers or corrects (questions measured on all three models, the plan and co
 - **The agent writes a Writ contract, the requester reviews it, and Writ asks about anything left open.**
   Also zero in 40, at slightly higher cost than the plan.
 
-![Silent-bug rate for Haiku across interventions](img/silent-rate-haiku-interventions.svg)
+![Silent-bug rate for Haiku across interventions](https://raw.githubusercontent.com/obendidi/silentbench/main/docs/img/silent-rate-haiku-interventions.svg)
 
 The plan did as well as the contract. On a single task, what removes the bug is that someone reads the
 agent's assumptions before the code exists, not the format they are written in.
@@ -74,7 +72,7 @@ We wrote 31 such follow-ups and gave the agent the earlier decision in four diff
 - **As a sealed Writ contract with a hook that won't let the agent finish while the contract fails:** it asked
   in about 92% of runs.
 
-![Conflicting follow-ups: asked vs silently overrode, per arm](img/conflicts-asked-vs-override.svg)
+![Conflicting follow-ups: asked vs silently overrode, per arm](https://raw.githubusercontent.com/obendidi/silentbench/main/docs/img/conflicts-asked-vs-override.svg)
 
 No agent, in any of nearly 900 runs, edited or deleted a decision test to get to green.
 
@@ -108,5 +106,7 @@ The simulated requester knows the full intent and reads every plan carefully, wh
 Escalation was judged by a model from the agent's final message. Every prompt, run, and grading script is in
 the repository so you can check our choices.
 
-Reproduce: `silentbench` README · full numbers: docs/baselines-2026-12-10.md, docs/conflicts-2026-12-10.md ·
-Writ: the writ repository.
+Everything is open: the benchmark, the results behind every number, and a script that rebuilds each table
+([SilentBench](https://github.com/obendidi/silentbench)); the two habits as a two-file kit
+([kit/](https://github.com/obendidi/silentbench/tree/main/kit)); and the language we built
+([Writ](https://github.com/obendidi/writ)).
