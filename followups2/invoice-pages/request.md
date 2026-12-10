@@ -1,0 +1,1 @@
+Change page_invoices to take a query object {page, page_size, status} instead of separate page arguments. A null status pages the list as it is. Otherwise keep only items whose status matches, then page those.

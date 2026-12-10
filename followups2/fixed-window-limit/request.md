@@ -1,0 +1,1 @@
+Change allow to take one call object {key, limit, window_ms, cost} instead of separate key, limit, and window arguments. cost is a positive integer added to the window count when the call fits, and the count stays put when it does not. cost below 1 is INVALID_LIMIT, and remaining is 0 when the call does not fit.

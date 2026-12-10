@@ -1,0 +1,148 @@
+{
+  "cases": [
+    {
+      "id": "length",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "shift_length",
+          "args": [
+            {
+              "start": 540,
+              "end": 720
+            }
+          ],
+          "expect": {
+            "return": 180
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 780,
+              "end": 1020
+            },
+            0
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "real_overlap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 660,
+              "end": 900
+            },
+            0
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_window",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [],
+            {
+              "start": 540,
+              "end": 540
+            },
+            0
+          ],
+          "expect": {
+            "error": "INVALID_WINDOW"
+          }
+        }
+      ]
+    },
+    {
+      "id": "touches_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 720,
+              "end": 900
+            },
+            0
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "touches_start",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 480,
+              "end": 540
+            },
+            0
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

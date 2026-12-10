@@ -1,0 +1,215 @@
+{
+  "cases": [
+    {
+      "id": "total",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 3
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "pen",
+                  "total_cents": 300
+                }
+              ],
+              "total_cents": 300
+            }
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bad_qty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 0
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_QTY"
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_ledger",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 3
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "pen",
+                  "total_cents": 300
+                }
+              ],
+              "total_cents": 300
+            },
+            "forbidden": [
+              "ledger.post",
+              "ledger.get"
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "nope",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "error": "UNKNOWN_SKU",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

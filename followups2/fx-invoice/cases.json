@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "id": "fu_mark",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 10000
+              }
+            ],
+            {
+              "rate_bps": 20000,
+              "mark_bps": 1000
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 22000
+                }
+              ],
+              "cents": 22000,
+              "markup_cents": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [],
+            {
+              "rate_bps": 10000,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [],
+              "cents": 0,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [],
+            {
+              "rate_bps": 10000,
+              "mark_bps": 10001
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              },
+              {
+                "id": "n2",
+                "account_id": "acme",
+                "cents": 40
+              }
+            ],
+            "acme",
+            "q1"
+          ],
+          "expect": {
+            "return": {
+              "applied": 2,
+              "cents": 140,
+              "memo": "q1"
+            },
+            "include": [
+              {
+                "port": "ledger",
+                "method": "apply",
+                "args": [
+                  "n1",
+                  100,
+                  "q1"
+                ]
+              },
+              {
+                "port": "ledger",
+                "method": "apply",
+                "args": [
+                  "n2",
+                  40,
+                  "q1"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [],
+            "acme",
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_AMOUNT",
+            "forbidden": [
+              "ledger.apply"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [],
+            "acme",
+            "q1"
+          ],
+          "expect": {
+            "return": {
+              "applied": 0,
+              "cents": 0,
+              "memo": "q1"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

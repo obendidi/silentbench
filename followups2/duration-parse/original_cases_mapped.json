@@ -1,0 +1,124 @@
+{
+  "cases": [
+    {
+      "id": "one_hour",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h"
+          ],
+          "expect": {
+            "return": 3600000
+          }
+        }
+      ]
+    },
+    {
+      "id": "thirty_seconds",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "30s"
+          ],
+          "expect": {
+            "return": 30000
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "junk",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1x"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "compound",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h30s"
+          ],
+          "expect": {
+            "return": 3630000
+          }
+        }
+      ]
+    },
+    {
+      "id": "milliseconds",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "2ms"
+          ],
+          "expect": {
+            "return": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "out_of_order",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1m1h"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "duplicate",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h1h"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    }
+  ]
+}

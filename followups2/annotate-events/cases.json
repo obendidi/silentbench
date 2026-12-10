@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "id": "fu_author",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            {
+              "text": "left at dock",
+              "author": "sam"
+            }
+          ],
+          "expect": {
+            "return": [
+              {
+                "type": "created",
+                "text": "ok"
+              },
+              {
+                "type": "note",
+                "text": "left at dock",
+                "author": "sam"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            {
+              "text": "left at dock",
+              "author": ""
+            }
+          ],
+          "expect": {
+            "error": "INVALID_NOTE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_text",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "add_note",
+          "args": [
+            [
+              {
+                "type": "created",
+                "text": "ok"
+              }
+            ],
+            {
+              "text": "",
+              "author": "sam"
+            }
+          ],
+          "expect": {
+            "error": "INVALID_NOTE"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "id": "agent_resolves",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            {
+              "action": "resolve",
+              "role": "agent"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "resolved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reporter_closes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "resolved"
+            },
+            {
+              "action": "close",
+              "role": "reporter"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "closed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "reporter_resolves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            {
+              "action": "resolve",
+              "role": "reporter"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "agent_closes",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "resolved"
+            },
+            {
+              "action": "close",
+              "role": "agent"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

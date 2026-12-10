@@ -1,0 +1,167 @@
+{
+  "cases": [
+    {
+      "id": "even",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "p1",
+                "cents": 25
+              },
+              {
+                "name": "p2",
+                "cents": 25
+              },
+              {
+                "name": "p3",
+                "cents": 25
+              },
+              {
+                "name": "p4",
+                "cents": 25
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero_amount",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            0,
+            [
+              "p1",
+              "p2",
+              "p3"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "p1",
+                "cents": 0
+              },
+              {
+                "name": "p2",
+                "cents": 0
+              },
+              {
+                "name": "p3",
+                "cents": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_people",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            10,
+            []
+          ],
+          "expect": {
+            "error": "INVALID_SPLIT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "remainder_first",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            100,
+            [
+              "p1",
+              "p2",
+              "p3"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "p1",
+                "cents": 34
+              },
+              {
+                "name": "p2",
+                "cents": 33
+              },
+              {
+                "name": "p3",
+                "cents": 33
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "two_extra",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_cents",
+          "args": [
+            2,
+            [
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "p1",
+                "cents": 1
+              },
+              {
+                "name": "p2",
+                "cents": 1
+              },
+              {
+                "name": "p3",
+                "cents": 0
+              },
+              {
+                "name": "p4",
+                "cents": 0
+              },
+              {
+                "name": "p5",
+                "cents": 0
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "cases": [
+    {
+      "id": "fu_release",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "create_hold",
+          "args": [
+            "h1",
+            "pen",
+            1
+          ],
+          "expect": {
+            "return": {
+              "hold_id": "h1",
+              "expires_at": 900000
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        },
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1",
+            "release"
+          ],
+          "expect": {
+            "return": {
+              "released": true,
+              "hold_id": "h1"
+            },
+            "forbidden": [
+              "stock.commit"
+            ],
+            "include": [
+              {
+                "port": "db",
+                "method": "set",
+                "args": [
+                  "h1",
+                  {
+                    "sku": "pen",
+                    "qty": 1,
+                    "expires_at": 900000,
+                    "state": "released"
+                  }
+                ]
+              }
+            ]
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_unknown",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "missing",
+            "release"
+          ],
+          "expect": {
+            "error": "UNKNOWN_HOLD"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_bad_action",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "confirm_hold",
+          "args": [
+            "h1",
+            "drop"
+          ],
+          "expect": {
+            "error": "UNKNOWN_HOLD"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "db": {
+              "kind": "kv",
+              "state": {}
+            },
+            "stock": {
+              "available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "db",
+            "stock"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "cases": [
+    {
+      "id": "plain",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a,b,c",
+            ","
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "trailing_comma",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a,",
+            ","
+          ],
+          "expect": {
+            "return": [
+              "a",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quoted_comma",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "\"a,b\",c",
+            ","
+          ],
+          "expect": {
+            "return": [
+              "a,b",
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "doubled_quote",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "\"say \"\"hi\"\"\",x",
+            ","
+          ],
+          "expect": {
+            "return": [
+              "say \"hi\"",
+              "x"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "unclosed",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a,\"b",
+            ","
+          ],
+          "expect": {
+            "error": "BAD_CSV"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unicode",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "h\u00e9llo,\u4e16\u754c",
+            ","
+          ],
+          "expect": {
+            "return": [
+              "h\u00e9llo",
+              "\u4e16\u754c"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

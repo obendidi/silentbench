@@ -1,0 +1,1 @@
+Change slice_logs to take a window object {from_seq, to_seq, level} instead of two separate bounds. A null level keeps every line in the window. Otherwise keep only lines whose level equals level, and a line with no level field does not match.

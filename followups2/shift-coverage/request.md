@@ -1,0 +1,1 @@
+Change overlaps to overlaps(a, b, gap_minutes) and change assignable to take that same gap and pass it through. gap_minutes is a non-negative integer; a negative gap is INVALID_WINDOW. Shifts also conflict when the free minutes between them are fewer than the gap.

@@ -1,0 +1,1 @@
+Change transition to take a command object {action, role} instead of separate action and role arguments. Add a deliver action that moves a shipped order to delivered for a clerk. Another role is FORBIDDEN, and deliver from any other status is ILLEGAL_TRANSITION.

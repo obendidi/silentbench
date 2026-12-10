@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "id": "fu_changes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "request_changes",
+              "role": "reviewer",
+              "actor_id": "u2"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "draft"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_own",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "request_changes",
+              "role": "reviewer",
+              "actor_id": "u1"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "draft"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_role",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "request_changes",
+              "role": "author",
+              "actor_id": "u2"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_live",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "live",
+              "author_id": "u1"
+            },
+            {
+              "action": "request_changes",
+              "role": "reviewer",
+              "actor_id": "u2"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

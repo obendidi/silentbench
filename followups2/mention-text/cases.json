@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "fu_both",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "hi @ann #general",
+            true
+          ],
+          "expect": {
+            "return": {
+              "mentions": [
+                "ann"
+              ],
+              "channels": [
+                "general"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_default",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "hi @ann",
+            false
+          ],
+          "expect": {
+            "return": [
+              "ann"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_order",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "#ops #dev @ann",
+            true
+          ],
+          "expect": {
+            "return": {
+              "mentions": [
+                "ann"
+              ],
+              "channels": [
+                "ops",
+                "dev"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_email",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "mentions",
+          "args": [
+            "user@host",
+            true
+          ],
+          "expect": {
+            "return": {
+              "mentions": [],
+              "channels": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

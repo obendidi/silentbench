@@ -1,0 +1,85 @@
+{
+  "cases": [
+    {
+      "id": "fu_defaults",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": {
+                "x": 1
+              }
+            },
+            {
+              "a": {
+                "y": 2
+              }
+            },
+            {
+              "a": {
+                "z": 9
+              },
+              "b": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "x": 1,
+                "z": 9,
+                "y": 2
+              },
+              "b": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_wins",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {},
+            {
+              "a": 2
+            },
+            {
+              "a": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_keep",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {},
+            {},
+            {
+              "a": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

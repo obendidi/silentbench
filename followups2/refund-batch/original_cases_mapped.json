@@ -1,0 +1,395 @@
+{
+  "cases": [
+    {
+      "id": "one_refund",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              }
+            ],
+            "adjustment"
+          ],
+          "expect": {
+            "return": {
+              "count": 1,
+              "cents": 100,
+              "reason": "adjustment"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_refunds",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              },
+              {
+                "invoice_id": "b",
+                "cents": 40
+              }
+            ],
+            "adjustment"
+          ],
+          "expect": {
+            "return": {
+              "count": 2,
+              "cents": 140,
+              "reason": "adjustment"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero_amount",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 0
+              }
+            ],
+            "adjustment"
+          ],
+          "expect": {
+            "error": "INVALID_AMOUNT",
+            "forbidden": [
+              "ledger.post",
+              "events.emit"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty_batch",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [],
+            "adjustment"
+          ],
+          "expect": {
+            "return": {
+              "count": 0,
+              "cents": 0,
+              "reason": "adjustment"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_over_refund",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              },
+              {
+                "invoice_id": "c",
+                "cents": 11
+              }
+            ],
+            "adjustment"
+          ],
+          "expect": {
+            "error": "OVER_REFUND",
+            "forbidden": [
+              "ledger.post",
+              "events.emit"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_unknown",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              },
+              {
+                "invoice_id": "missing",
+                "cents": 5
+              }
+            ],
+            "adjustment"
+          ],
+          "expect": {
+            "error": "UNKNOWN_INVOICE",
+            "forbidden": [
+              "ledger.post",
+              "events.emit"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  },
+                  {
+                    "args": [
+                      "c"
+                    ],
+                    "returns": 10
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    }
+  ]
+}

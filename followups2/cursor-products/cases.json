@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "fu_prefix",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Alpha"
+              },
+              {
+                "id": "b",
+                "name": "Beta"
+              },
+              {
+                "id": "c",
+                "name": "Alpine"
+              }
+            ],
+            {
+              "cursor": null,
+              "limit": 10,
+              "name_prefix": "Al"
+            }
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "a",
+                  "name": "Alpha"
+                },
+                {
+                  "id": "c",
+                  "name": "Alpine"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_none",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Alpha"
+              }
+            ],
+            {
+              "cursor": null,
+              "limit": 10,
+              "name_prefix": "Z"
+            }
+          ],
+          "expect": {
+            "return": {
+              "items": [],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_limit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products",
+          "args": [
+            [],
+            {
+              "cursor": null,
+              "limit": 0,
+              "name_prefix": ""
+            }
+          ],
+          "expect": {
+            "error": "INVALID_LIMIT"
+          }
+        }
+      ]
+    }
+  ]
+}

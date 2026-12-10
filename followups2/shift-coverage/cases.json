@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "id": "fu_gap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 780,
+              "end": 900
+            },
+            30
+          ],
+          "expect": {
+            "return": {
+              "ok": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_tight",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 780,
+              "end": 900
+            },
+            90
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable",
+          "args": [
+            [],
+            {
+              "start": 780,
+              "end": 900
+            },
+            -1
+          ],
+          "expect": {
+            "error": "INVALID_WINDOW"
+          }
+        }
+      ]
+    }
+  ]
+}

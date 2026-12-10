@@ -1,0 +1,191 @@
+{
+  "cases": [
+    {
+      "id": "fu_one",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              },
+              {
+                "invoice_id": "b",
+                "cents": 40
+              }
+            ],
+            "duplicate"
+          ],
+          "expect": {
+            "return": {
+              "count": 2,
+              "cents": 140,
+              "reason": "duplicate"
+            },
+            "include": [
+              {
+                "port": "events",
+                "method": "emit",
+                "args": [
+                  "refunded",
+                  {
+                    "invoice_id": "a",
+                    "cents": 100,
+                    "reason": "duplicate"
+                  }
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [
+              {
+                "invoice_id": "a",
+                "cents": 100
+              }
+            ],
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_AMOUNT",
+            "forbidden": [
+              "ledger.post",
+              "events.emit"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "refund_batch",
+          "args": [
+            [],
+            "duplicate"
+          ],
+          "expect": {
+            "return": {
+              "count": 0,
+              "cents": 0,
+              "reason": "duplicate"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "refundable": {
+                "by_args": [
+                  {
+                    "args": [
+                      "a"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "b"
+                    ],
+                    "returns": 40
+                  }
+                ],
+                "default": null
+              },
+              "post": {
+                "returns": null
+              }
+            },
+            "events": {
+              "emit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger",
+            "events"
+          ]
+        }
+      ]
+    }
+  ]
+}

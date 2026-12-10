@@ -1,0 +1,155 @@
+{
+  "cases": [
+    {
+      "id": "identity",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 50
+              }
+            ],
+            {
+              "rate_bps": 10000,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 50
+                }
+              ],
+              "cents": 50,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "double",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 50
+              }
+            ],
+            {
+              "rate_bps": 20000,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 100
+                }
+              ],
+              "cents": 100,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [],
+            {
+              "rate_bps": 0,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 1
+              }
+            ],
+            {
+              "rate_bps": 15000,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 2
+                }
+              ],
+              "cents": 2,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_credit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": -1
+              }
+            ],
+            {
+              "rate_bps": 15000,
+              "mark_bps": 0
+            }
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": -2
+                }
+              ],
+              "cents": -2,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

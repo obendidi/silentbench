@@ -1,0 +1,1 @@
+Change transition to take a command object {action, role} instead of separate action and role arguments. Add a write_off action that moves an issued invoice to written_off for a clerk. Another role is FORBIDDEN, and write_off from any other status is ILLEGAL_TRANSITION.

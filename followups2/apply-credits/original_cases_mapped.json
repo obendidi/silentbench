@@ -1,0 +1,228 @@
+{
+  "cases": [
+    {
+      "id": "one_note",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              }
+            ],
+            "acme",
+            "batch"
+          ],
+          "expect": {
+            "return": {
+              "applied": 1,
+              "cents": 100,
+              "memo": "batch"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "two_notes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              },
+              {
+                "id": "n2",
+                "account_id": "acme",
+                "cents": 80
+              }
+            ],
+            "acme",
+            "batch"
+          ],
+          "expect": {
+            "return": {
+              "applied": 2,
+              "cents": 180,
+              "memo": "batch"
+            }
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wrong_account_only",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "other",
+                "cents": 100
+              }
+            ],
+            "acme",
+            "batch"
+          ],
+          "expect": {
+            "error": "WRONG_ACCOUNT",
+            "forbidden": [
+              "ledger.apply"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second_wrong_account",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "apply_credits",
+          "args": [
+            [
+              {
+                "id": "n1",
+                "account_id": "acme",
+                "cents": 100
+              },
+              {
+                "id": "n2",
+                "account_id": "other",
+                "cents": 20
+              }
+            ],
+            "acme",
+            "batch"
+          ],
+          "expect": {
+            "error": "WRONG_ACCOUNT",
+            "forbidden": [
+              "ledger.apply"
+            ]
+          },
+          "ports": {
+            "ledger": {
+              "remaining": {
+                "by_args": [
+                  {
+                    "args": [
+                      "n1"
+                    ],
+                    "returns": 500
+                  },
+                  {
+                    "args": [
+                      "n2"
+                    ],
+                    "returns": 80
+                  }
+                ],
+                "default": null
+              },
+              "apply": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

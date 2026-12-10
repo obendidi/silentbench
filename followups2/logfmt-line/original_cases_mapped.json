@@ -1,0 +1,106 @@
+{
+  "cases": [
+    {
+      "id": "simple",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "level=info msg=hi"
+          ],
+          "expect": {
+            "return": {
+              "level": "info",
+              "msg": "hi"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            ""
+          ],
+          "expect": {
+            "return": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "quoted_space",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "msg=\"hello world\" level=info"
+          ],
+          "expect": {
+            "return": {
+              "msg": "hello world",
+              "level": "info"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "last_wins",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "a=1 a=2"
+          ],
+          "expect": {
+            "return": {
+              "a": "2"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "escaped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "msg=\"say \\\"hi\\\"\""
+          ],
+          "expect": {
+            "return": {
+              "msg": "say \"hi\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unicode_value",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "msg=\"caf\u00e9\""
+          ],
+          "expect": {
+            "return": {
+              "msg": "caf\u00e9"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

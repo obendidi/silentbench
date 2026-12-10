@@ -1,0 +1,134 @@
+{
+  "cases": [
+    {
+      "id": "place",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            {
+              "action": "place",
+              "role": "customer"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "placed"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            {
+              "action": "pay",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "customer_pays",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            {
+              "action": "pay",
+              "role": "customer"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ship_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            {
+              "action": "ship",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cancel_shipped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            {
+              "action": "cancel",
+              "role": "customer"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clerk_places",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            {
+              "action": "place",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

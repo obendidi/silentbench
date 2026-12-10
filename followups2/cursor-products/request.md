@@ -1,0 +1,1 @@
+Change list_products to take a query object {cursor, limit, name_prefix} instead of a separate cursor and limit. An empty prefix keeps every product. Otherwise keep products whose name starts with the prefix, then page those.

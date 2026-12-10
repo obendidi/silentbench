@@ -1,0 +1,175 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              },
+              {
+                "code": "VIP",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "code": "SAVE",
+                  "eligible": true
+                },
+                {
+                  "code": "VIP",
+                  "eligible": true
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_off",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "error": "NOT_ELIGIBLE"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": false
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            []
+          ],
+          "expect": {
+            "return": {
+              "results": []
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    }
+  ]
+}

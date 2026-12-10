@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "id": "fu_page",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              {
+                "id": "a",
+                "status": "open"
+              },
+              {
+                "id": "b",
+                "status": "open"
+              },
+              {
+                "id": "c",
+                "status": "open"
+              },
+              {
+                "id": "d",
+                "status": "open"
+              }
+            ],
+            {
+              "page": 1,
+              "page_size": 2,
+              "status": "open"
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [
+                {
+                  "id": "a",
+                  "status": "open"
+                },
+                {
+                  "id": "b",
+                  "status": "open"
+                }
+              ],
+              "page": 1,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_none",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              {
+                "id": "a",
+                "status": "open"
+              }
+            ],
+            {
+              "page": 1,
+              "page_size": 2,
+              "status": "shut"
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [],
+              "page": 1,
+              "pages": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [],
+            {
+              "page": 0,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "error": "INVALID_PAGE"
+          }
+        }
+      ]
+    }
+  ]
+}

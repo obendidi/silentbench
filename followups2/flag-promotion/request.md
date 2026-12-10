@@ -1,0 +1,1 @@
+Change promote to take a command object {action, role, actor_id} instead of three separate arguments. Add a request_changes action: a reviewer moves a flag from review back to draft, and the author may do this on their own flag. Any other role is FORBIDDEN, and request_changes from any other status is ILLEGAL_TRANSITION.

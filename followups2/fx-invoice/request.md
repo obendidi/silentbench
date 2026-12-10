@@ -1,0 +1,1 @@
+Change convert_invoice to take a quote object {rate_bps, mark_bps} instead of a bare rate. Add mark_bps on top of each converted line and return markup_cents along with lines and cents. mark_bps outside 0 to 10000 is INVALID_RATE.

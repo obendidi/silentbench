@@ -1,0 +1,291 @@
+{
+  "cases": [
+    {
+      "id": "yes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "code": "SAVE",
+                  "eligible": true
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_redeem",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "code": "SAVE",
+                  "eligible": true
+                }
+              ]
+            },
+            "forbidden": [
+              "redemptions.redeem"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flag_off",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "error": "NOT_ELIGIBLE",
+            "forbidden": [
+              "redemptions.redeem"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": false
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "window_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "error": "NOT_ELIGIBLE"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 200
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "used",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": [
+                  "u1"
+                ]
+              }
+            ]
+          ],
+          "expect": {
+            "error": "ALREADY_USED"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    }
+  ]
+}

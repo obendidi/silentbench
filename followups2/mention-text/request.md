@@ -1,0 +1,1 @@
+Change mentions to take a required with_channels flag. When it is false, keep returning the list of @names. When it is true, return {mentions, channels} and collect #names with the same character rules as @names.

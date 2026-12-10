@@ -1,0 +1,1 @@
+Change transition to take a command object {action, role} instead of separate action and role arguments. Add a reopen action that moves a rejected refund back to requested for finance. Another role is FORBIDDEN, and reopen from any other status is ILLEGAL_TRANSITION.

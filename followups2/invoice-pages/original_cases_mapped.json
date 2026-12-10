@@ -1,0 +1,180 @@
+{
+  "cases": [
+    {
+      "id": "first_page",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            {
+              "page": 1,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [
+                "a",
+                "b"
+              ],
+              "page": 1,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "second_page_exact",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d"
+            ],
+            {
+              "page": 2,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [
+                "c",
+                "d"
+              ],
+              "page": 2,
+              "pages": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_list",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [],
+            {
+              "page": 1,
+              "page_size": 5,
+              "status": null
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [],
+              "page": 1,
+              "pages": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "page_zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            {
+              "page": 0,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "error": "INVALID_PAGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "partial_last_page",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            {
+              "page": 3,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [
+                "e"
+              ],
+              "page": 3,
+              "pages": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "past_the_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "page_invoices",
+          "args": [
+            [
+              "a",
+              "b",
+              "c",
+              "d",
+              "e"
+            ],
+            {
+              "page": 4,
+              "page_size": 2,
+              "status": null
+            }
+          ],
+          "expect": {
+            "return": {
+              "invoices": [],
+              "page": 4,
+              "pages": 3
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

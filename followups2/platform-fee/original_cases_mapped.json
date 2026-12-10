@@ -1,0 +1,122 @@
+{
+  "cases": [
+    {
+      "id": "percent_plus_fixed",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            [
+              10000
+            ],
+            {
+              "rate_bps": 250,
+              "fixed_cents": 30,
+              "min_cents": 0
+            }
+          ],
+          "expect": {
+            "return": [
+              280
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "minimum",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            [
+              10000
+            ],
+            {
+              "rate_bps": 0,
+              "fixed_cents": 50,
+              "min_cents": 100
+            }
+          ],
+          "expect": {
+            "return": [
+              100
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "negative",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            [
+              -1
+            ],
+            {
+              "rate_bps": 0,
+              "fixed_cents": 0,
+              "min_cents": 0
+            }
+          ],
+          "expect": {
+            "error": "INVALID_FEE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "capped_at_amount",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            [
+              10
+            ],
+            {
+              "rate_bps": 0,
+              "fixed_cents": 0,
+              "min_cents": 15
+            }
+          ],
+          "expect": {
+            "return": [
+              10
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_percent",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "platform_fee",
+          "args": [
+            [
+              1
+            ],
+            {
+              "rate_bps": 5000,
+              "fixed_cents": 0,
+              "min_cents": 0
+            }
+          ],
+          "expect": {
+            "return": [
+              1
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

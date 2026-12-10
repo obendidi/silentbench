@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "id": "middle_gap_end",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            {
+              "from_seq": 1,
+              "to_seq": 6,
+              "level": null
+            }
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_gap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            {
+              "from_seq": 0,
+              "to_seq": 0,
+              "level": null
+            }
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "reversed",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            {
+              "from_seq": 3,
+              "to_seq": 1,
+              "level": null
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RANGE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "excludes_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            {
+              "from_seq": 1,
+              "to_seq": 5,
+              "level": null
+            }
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 1,
+                "msg": "a"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "empty_when_equal",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "slice_logs",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a"
+              },
+              {
+                "seq": 5,
+                "msg": "b"
+              },
+              {
+                "seq": 10,
+                "msg": "c"
+              }
+            ],
+            {
+              "from_seq": 5,
+              "to_seq": 5,
+              "level": null
+            }
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "cases": [
+    {
+      "id": "exact_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": 10000,
+                "rate_bps": 825
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "item",
+                  "tax_cents": 825
+                }
+              ],
+              "tax_cents": 825
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": 0,
+                "rate_bps": 825
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "item",
+                  "tax_cents": 0
+                }
+              ],
+              "tax_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_rate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": 100,
+                "rate_bps": -1
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_cent_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": 1,
+                "rate_bps": 5000
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "item",
+                  "tax_cents": 1
+                }
+              ],
+              "tax_cents": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "half_cent_credit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": -1,
+                "rate_bps": 5000
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "item",
+                  "tax_cents": -1
+                }
+              ],
+              "tax_cents": -1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "below_half",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_cents",
+          "args": [
+            [
+              {
+                "sku": "item",
+                "net_cents": 1,
+                "rate_bps": 4999
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "item",
+                  "tax_cents": 0
+                }
+              ],
+              "tax_cents": 0
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

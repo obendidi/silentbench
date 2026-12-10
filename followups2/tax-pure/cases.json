@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "id": "fu_lines",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            [
+              {
+                "amount_cents": 10000,
+                "rate_bps": 1000
+              },
+              {
+                "amount_cents": 20000,
+                "rate_bps": 500
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "taxes": [
+                1000,
+                1000
+              ],
+              "total": 2000
+            }
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            []
+          ],
+          "expect": {
+            "return": {
+              "taxes": [],
+              "total": 0
+            }
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "estimate_tax",
+          "args": [
+            [
+              {
+                "amount_cents": -1,
+                "rate_bps": 100
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_TAX"
+          },
+          "ports": {
+            "audit": {
+              "record": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "audit"
+          ]
+        }
+      ]
+    }
+  ]
+}

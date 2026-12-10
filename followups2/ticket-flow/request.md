@@ -1,0 +1,1 @@
+Change transition to take a command object {action, role} instead of separate action and role arguments. Add an escalate action that moves an open ticket to escalated for an agent, and let an agent resolve an escalated ticket. A reporter who escalates is FORBIDDEN, and nobody can close an escalated ticket.

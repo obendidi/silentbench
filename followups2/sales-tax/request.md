@@ -1,0 +1,1 @@
+Change tax_cents so it takes a list of lines {sku, net_cents, rate_bps} and returns {lines: [{sku, tax_cents}], tax_cents}. An empty list returns no lines and tax 0. A bad rate on any line is INVALID_RATE.

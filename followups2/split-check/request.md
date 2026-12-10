@@ -1,0 +1,1 @@
+Change split_cents so the second argument is the list of names, in the order the shares should come back. Return [{name, cents}, ...] in that order. An empty names list is INVALID_SPLIT, and a repeated name stays as its own share.

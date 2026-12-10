@@ -1,0 +1,149 @@
+{
+  "cases": [
+    {
+      "id": "top_level",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": 1
+            },
+            {
+              "b": 2
+            },
+            {}
+          ],
+          "expect": {
+            "return": {
+              "a": 1,
+              "b": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": {
+                "x": 1
+              }
+            },
+            {
+              "a": {
+                "y": 2
+              }
+            },
+            {}
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "x": 1,
+                "y": 2
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "copy_helper",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "deep_copy",
+          "args": [
+            {
+              "a": {
+                "b": 1
+              }
+            }
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "b": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "base_unchanged",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": {
+                "x": 1
+              }
+            },
+            {
+              "a": {
+                "y": 2
+              }
+            },
+            {}
+          ],
+          "expect": {
+            "return": {
+              "a": {
+                "x": 1,
+                "y": 2
+              }
+            },
+            "unchanged": [
+              0,
+              1
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list_replaces",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "resolve_config",
+          "args": [
+            {
+              "a": [
+                1
+              ]
+            },
+            {
+              "a": [
+                2,
+                3
+              ]
+            },
+            {}
+          ],
+          "expect": {
+            "return": {
+              "a": [
+                2,
+                3
+              ]
+            },
+            "unchanged": [
+              0
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Extend parse_logfmt to skip one leading token that contains no equals sign, such as 2020-01-01T00:00:00Z level=info. Lines that already start with a key stay as they are. A second bare token is still BAD_LOG.

@@ -1,0 +1,167 @@
+{
+  "cases": [
+    {
+      "id": "first",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "attempt": 1,
+                  "retry_at": 6000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            [
+              2
+            ]
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "attempt": 2,
+                  "retry_at": 7000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_ATTEMPT"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "capped",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            [
+              12
+            ]
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "attempt": 12,
+                  "retry_at": 305000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "just_under_cap",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "next_retry",
+          "args": [
+            [
+              9
+            ]
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "attempt": 9,
+                  "retry_at": 261000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    }
+  ]
+}

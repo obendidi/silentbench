@@ -1,0 +1,103 @@
+{
+  "cases": [
+    {
+      "id": "fu_html",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r9",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 1,
+                  "cents": 1000
+                }
+              ]
+            },
+            "html"
+          ],
+          "expect": {
+            "return": "<pre>Receipt r9\npen x1 10.00\nTotal 10.00</pre>"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r9",
+              "lines": []
+            },
+            "pdf"
+          ],
+          "expect": {
+            "error": "INVALID_RECEIPT"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_line",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt",
+          "args": [
+            {
+              "id": "r9",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 0,
+                  "cents": 100
+                }
+              ]
+            },
+            "text"
+          ],
+          "expect": {
+            "error": "INVALID_LINE"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

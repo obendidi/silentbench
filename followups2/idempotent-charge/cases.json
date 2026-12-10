@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "id": "fu_note",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "charge",
+          "args": [
+            {
+              "key": "k1",
+              "account": "acme",
+              "cents": 100,
+              "note": "march"
+            }
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 100,
+              "note": "march"
+            },
+            "include": [
+              {
+                "port": "ledger",
+                "method": "post",
+                "args": [
+                  "acme",
+                  100,
+                  "march"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "charge",
+          "args": [
+            {
+              "key": "k1",
+              "account": "acme",
+              "cents": 100,
+              "note": ""
+            }
+          ],
+          "expect": {
+            "error": "INVALID_REQUEST",
+            "forbidden": [
+              "ledger.post"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_other",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "charge",
+          "args": [
+            {
+              "key": "k2",
+              "account": "acme",
+              "cents": 250,
+              "note": "april"
+            }
+          ],
+          "expect": {
+            "return": {
+              "charged": true,
+              "account": "acme",
+              "cents": 250,
+              "note": "april"
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 0
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

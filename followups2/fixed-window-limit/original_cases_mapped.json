@@ -1,0 +1,211 @@
+{
+  "cases": [
+    {
+      "id": "inside_window",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 2,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 1
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        },
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 2,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 0
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1500
+              }
+            }
+          }
+        },
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 2,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": false,
+              "remaining": 0
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1600
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_limit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 0,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "error": "INVALID_LIMIT"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exact_boundary",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 1,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 0
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        },
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 1,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": false,
+              "remaining": 0
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1500
+              }
+            }
+          }
+        },
+        {
+          "fn": "allow",
+          "args": [
+            {
+              "key": "ip",
+              "limit": 1,
+              "window_ms": 1000,
+              "cost": 1
+            }
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 0
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 2000
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "cases": [
+    {
+      "id": "ok",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "validate_cart",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "ok": true,
+              "units": 1
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "inventory": {
+              "exists": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "window": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            },
+            "reservations": {
+              "hold": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "inventory",
+            "reservations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "validate_cart",
+          "args": [
+            []
+          ],
+          "expect": {
+            "error": "EMPTY_CART"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "inventory": {
+              "exists": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "window": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            },
+            "reservations": {
+              "hold": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "inventory",
+            "reservations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "no_hold",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "validate_cart",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "ok": true,
+              "units": 1
+            },
+            "forbidden": [
+              "reservations.hold"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "inventory": {
+              "exists": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "window": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            },
+            "reservations": {
+              "hold": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "inventory",
+            "reservations"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "at_end",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "validate_cart",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "error": "OUTSIDE_WINDOW",
+            "forbidden": [
+              "reservations.hold"
+            ]
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 200
+              }
+            },
+            "inventory": {
+              "exists": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "window": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200
+                    }
+                  }
+                ],
+                "default": null
+              }
+            },
+            "reservations": {
+              "hold": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "inventory",
+            "reservations"
+          ]
+        }
+      ]
+    }
+  ]
+}

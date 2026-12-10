@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "id": "fu_reopen",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "rejected"
+            },
+            {
+              "action": "reopen",
+              "role": "finance"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "requested"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_requester",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "rejected"
+            },
+            {
+              "action": "reopen",
+              "role": "requester"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_approved",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "approved"
+            },
+            {
+              "action": "reopen",
+              "role": "finance"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

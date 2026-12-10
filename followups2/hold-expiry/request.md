@@ -1,0 +1,1 @@
+Change confirm_hold to take an action, confirm or release, after the hold id. release moves a held reservation to released and does not commit stock. Anything else is UNKNOWN_HOLD, and releasing a hold that is already released returns {released: true, hold_id} without writing again.

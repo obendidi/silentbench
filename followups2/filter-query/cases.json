@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "id": "fu_not",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "NOT status:paid"
+          ],
+          "expect": {
+            "return": {
+              "type": "not",
+              "item": {
+                "type": "cmp",
+                "field": "status",
+                "op": "=",
+                "value": "paid"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_and",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid AND tier:gold"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "cmp",
+                  "field": "status",
+                  "op": "=",
+                  "value": "paid"
+                },
+                {
+                  "type": "cmp",
+                  "field": "tier",
+                  "op": "=",
+                  "value": "gold"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_and_not",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "status:paid AND NOT tier:gold"
+          ],
+          "expect": {
+            "return": {
+              "type": "and",
+              "factors": [
+                {
+                  "type": "cmp",
+                  "field": "status",
+                  "op": "=",
+                  "value": "paid"
+                },
+                {
+                  "type": "not",
+                  "item": {
+                    "type": "cmp",
+                    "field": "tier",
+                    "op": "=",
+                    "value": "gold"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_paren",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "NOT (status:paid)"
+          ],
+          "expect": {
+            "return": {
+              "type": "not",
+              "item": {
+                "type": "cmp",
+                "field": "status",
+                "op": "=",
+                "value": "paid"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bare",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_filter",
+          "args": [
+            "NOT"
+          ],
+          "expect": {
+            "error": "BAD_QUERY"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "cases": [
+    {
+      "id": "half_period",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 3000,
+              "total_days": 30,
+              "used_days": 15,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "return": {
+              "name": "plan",
+              "refund_cents": 1500,
+              "unused_days": 15
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "unused",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 3000,
+              "total_days": 30,
+              "used_days": 0,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "return": {
+              "name": "plan",
+              "refund_cents": 3000,
+              "unused_days": 30
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fully_used",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 3000,
+              "total_days": 30,
+              "used_days": 30,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "return": {
+              "name": "plan",
+              "refund_cents": 0,
+              "unused_days": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "bad_days",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 3000,
+              "total_days": 30,
+              "used_days": 31,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "error": "INVALID_PRORATE"
+          }
+        }
+      ]
+    },
+    {
+      "id": "round_half_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 100,
+              "total_days": 3,
+              "used_days": 1,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "return": {
+              "name": "plan",
+              "refund_cents": 67,
+              "unused_days": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "one_cent_half",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_refund",
+          "args": [
+            {
+              "amount_cents": 1,
+              "total_days": 2,
+              "used_days": 1,
+              "name": "plan"
+            }
+          ],
+          "expect": {
+            "return": {
+              "name": "plan",
+              "refund_cents": 1,
+              "unused_days": 1
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "cases": [
+    {
+      "id": "fu_cart",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 2
+              },
+              {
+                "sku": "ink",
+                "qty": 1
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "pen",
+                  "total_cents": 200
+                },
+                {
+                  "sku": "ink",
+                  "total_cents": 50
+                }
+              ],
+              "total_cents": 250
+            }
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": 50
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            []
+          ],
+          "expect": {
+            "return": {
+              "lines": [],
+              "total_cents": 0
+            }
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": 50
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "preview",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "qty": 0
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_QTY"
+          },
+          "ports": {
+            "catalog": {
+              "price": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": 100
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": 50
+                  }
+                ],
+                "default": null
+              }
+            },
+            "ledger": {
+              "post": {
+                "returns": null
+              },
+              "get": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog",
+            "ledger"
+          ]
+        }
+      ]
+    }
+  ]
+}

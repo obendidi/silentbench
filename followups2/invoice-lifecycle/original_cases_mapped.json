@@ -1,0 +1,107 @@
+{
+  "cases": [
+    {
+      "id": "issue_and_pay",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            {
+              "action": "issue",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "issued"
+            }
+          }
+        },
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            {
+              "action": "pay",
+              "role": "system"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "paid"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "pay_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            {
+              "action": "pay",
+              "role": "system"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "void_paid",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "paid"
+            },
+            {
+              "action": "void",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "clerk_pays",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            {
+              "action": "pay",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    }
+  ]
+}

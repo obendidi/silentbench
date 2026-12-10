@@ -1,0 +1,69 @@
+{
+  "cases": [
+    {
+      "id": "fu_deliver",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            {
+              "action": "deliver",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "delivered"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_customer",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "shipped"
+            },
+            {
+              "action": "deliver",
+              "role": "customer"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_placed",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "placed"
+            },
+            {
+              "action": "deliver",
+              "role": "clerk"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

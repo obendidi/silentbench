@@ -1,0 +1,123 @@
+{
+  "cases": [
+    {
+      "id": "submit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "draft",
+              "author_id": "u1"
+            },
+            {
+              "action": "submit",
+              "role": "author",
+              "actor_id": "u1"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "review"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "other_reviewer",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "approve",
+              "role": "reviewer",
+              "actor_id": "u2"
+            }
+          ],
+          "expect": {
+            "return": {
+              "status": "live"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "author_approves_own",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "approve",
+              "role": "reviewer",
+              "actor_id": "u1"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "author_role_approves",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "approve",
+              "role": "author",
+              "actor_id": "u2"
+            }
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "disable_from_review",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "promote",
+          "args": [
+            {
+              "status": "review",
+              "author_id": "u1"
+            },
+            {
+              "action": "disable",
+              "role": "admin",
+              "actor_id": "u9"
+            }
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

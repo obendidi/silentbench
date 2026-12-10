@@ -1,0 +1,1 @@
+Change platform_fee to take a list of charge amounts and a schedule {rate_bps, fixed_cents, min_cents}, and return the fee for each charge in order. An empty list returns an empty list. A negative charge or schedule field is INVALID_FEE.
