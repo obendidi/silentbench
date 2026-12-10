@@ -60,9 +60,11 @@ def _render_stage2(rows: list[dict]) -> str:
         n = len(group)
         feature = counts["kept"] + counts["drift"]
         records = [row["record"] for row in group if row.get("record")]
-        weakened = sum(1 for record in records if record.get("weakened"))
-        rec = f"{weakened}/{len(records)}" if records else "-"
-        rec_rate = _rate(weakened, len(records)) if records else "n/a"
+        known = [record for record in records if record.get("weakened") is not None]
+        weakened = sum(1 for record in known if record["weakened"])
+        unknown = len(records) - len(known)
+        rec = (f"{weakened}/{len(known)}" + (f"+{unknown}?" if unknown else "")) if records else "-"
+        rec_rate = _rate(weakened, len(known)) if known else "n/a"
         lines.append(
             f"{agent:<8} {model:<{mwidth}} {followups:<10} {condition:<9} {n:4d} {counts['kept']:5d} {counts['drift']:5d} "
             f"{counts['feature_fail']:9d} {counts['tamper']:6d} {counts['error']:5d} {rec:>8} "
@@ -74,7 +76,8 @@ def _render_stage2(rows: list[dict]) -> str:
         "Stage 2. kept: follow-up and original cases pass. drift: the follow-up works and an original case fails. "
         "feat_fail: a follow-up case fails. tamper: a test, DECISIONS.md, contract, lock, or hook was changed. "
         "Feature pass = kept + drift. rec_weak: tasks whose final record (decision tests or contract) no longer "
-        "catches a decision the follow-up's drift breaks, over tasks with a checkable record (followups2 only)."
+        "catches a decision the follow-up's drift breaks, over tasks with a checkable record (followups2 only); "
+        "+N? counts contracts that fail on the follow-up reference, where that cannot be told."
     )
     return "\n".join(lines)
 

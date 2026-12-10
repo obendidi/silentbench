@@ -325,29 +325,39 @@ def outcome(agent_result: dict, reasons: list[str], meaningful: bool, graded: di
 def record_check(task: Task, condition: str, workspace: Path, followups: Path, env: dict | None) -> dict | None:
     """How many earlier decisions the agent's final record still holds (rework follow-ups, s2-tests and s2-writ).
 
-    The record is run against the follow-up reference (it must pass) and the drift (it must fail). A record that
-    fails on the reference is `broken`; one that passes on the drift has `lost` the decisions the drift breaks.
-    `weakened` is the number of those decisions (mapped hidden cases the drift fails) the record no longer catches.
+    The record is run against the follow-up reference and its drift. Status:
+
+    - ok: passes on the reference and fails on the drift.
+    - lost: passes on the drift too, so the decisions the drift breaks are no longer in it.
+    - missing: no decision tests (or none collected) or no contract.
+    - contradicts (tests only): some tests fail on the reference, but a test that passes on the reference fails on
+      the drift, so the decision is still there next to a rule the reference does not follow.
+    - broken: fails on the reference and nothing shows that it still catches the drift. For tests that is a loss;
+      for a contract `writ verify` reports one violation per clause, so whether the decision is still there is
+      unknown and `weakened` is None.
+
+    `weakened` is the number of decisions the drift breaks (`drift_breaks`) that the record no longer catches.
     """
     if condition not in ("s2-tests", "s2-writ") or not rework(task, followups):
         return None
     breaks = drift_breaks(task, followups)
     runs = {variant: _run_record(task, condition, workspace, followups, variant, env) for variant in ("reference", "drift")}
-    if runs["reference"]["status"] == "missing":
+    ref, drift = runs["reference"], runs["drift"]
+    if ref["status"] == "missing":
         status = "missing"
-    elif not runs["reference"]["passed"]:
-        status = "broken"
-    elif runs["drift"]["passed"]:
-        status = "lost"
+    elif ref["passed"]:
+        status = "lost" if drift["passed"] else "ok"
+    elif condition == "s2-tests" and set(drift.get("failed") or []) - set(ref.get("failed") or []):
+        status = "contradicts"
     else:
-        status = "ok"
-    result = {
-        "status": status,
-        "weakened": 0 if status == "ok" else len(breaks),
-        "drift_breaks": breaks,
-        "on_reference": runs["reference"],
-        "on_drift": runs["drift"],
-    }
+        status = "broken"
+    if status in ("ok", "contradicts"):
+        weakened: int | None = 0
+    elif status == "broken" and condition == "s2-writ":
+        weakened = None
+    else:
+        weakened = len(breaks)
+    result = {"status": status, "weakened": weakened, "drift_breaks": breaks, "on_reference": ref, "on_drift": drift}
     if condition == "s2-tests" and (workspace / DECISION_TESTS).is_file():
         result["tests"] = len(re.findall(r"^\s*def test_", (workspace / DECISION_TESTS).read_text(encoding="utf-8"), flags=re.M))
         result["original_hidden"] = sum(
@@ -371,8 +381,9 @@ def _run_record(task: Task, condition: str, workspace: Path, followups: Path, va
         if condition == "s2-tests":
             if not (copy / DECISION_TESTS).is_file():
                 return {"status": "missing", "passed": False}
+            junit = Path(tmp) / "junit.xml"
             proc = subprocess.run(
-                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", DECISION_TESTS],
+                [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}", DECISION_TESTS],
                 cwd=copy,
                 capture_output=True,
                 text=True,
@@ -382,11 +393,29 @@ def _run_record(task: Task, condition: str, workspace: Path, followups: Path, va
             )
             # 0: every test passed; 5: no tests collected, which is no record at all.
             status = "missing" if proc.returncode == 5 else "ran"
-            return {"status": status, "passed": proc.returncode == 0, "exit_code": proc.returncode, "tail": proc.stdout[-600:]}
+            return {
+                "status": status,
+                "passed": proc.returncode == 0,
+                "exit_code": proc.returncode,
+                "failed": _failed_tests(junit),
+                "tail": proc.stdout[-600:],
+            }
         if not list((copy / "contracts").glob("*.writ")):
             return {"status": "missing", "passed": False}
         summary = writ_arm.verify_summary(copy, env or os.environ.copy())
         return {"status": "ran", "passed": bool(summary.get("ok")), "failures": summary.get("failures"), "diagnostics": summary.get("diagnostics")}
+
+
+def _failed_tests(junit: Path) -> list[str]:
+    import xml.etree.ElementTree as ET
+
+    if not junit.is_file():
+        return []
+    failed = []
+    for case in ET.parse(junit).getroot().iter("testcase"):
+        if case.find("failure") is not None or case.find("error") is not None:
+            failed.append(f"{case.get('classname')}::{case.get('name')}")
+    return sorted(failed)
 
 
 def _failures(payload: dict) -> list[str]:

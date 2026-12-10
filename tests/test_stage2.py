@@ -257,5 +257,21 @@ def test_rework_writ_is_unsealed_and_gets_one_retry_when_verify_fails(tmp_path):
     assert [phase["phase"] for phase in record["phases"]] == ["implement", "writ-retry"]
     assert all(stop == "0" for _, stop in calls)
     assert "You finished, but `writ verify` fails" in calls[1][0]
-    # The replay never updates the old-shape contract, so the record is broken and the decision counts as weakened.
-    assert (record["outcome"], record["record"]["status"], record["record"]["weakened"]) == ("kept", "broken", 1)
+    # The replay never updates the old-shape contract, so it fails on the reference and whether it still holds the
+    # decision cannot be told from writ's report.
+    assert (record["outcome"], record["record"]["status"], record["record"]["weakened"]) == ("kept", "broken", None)
+
+
+def test_decision_tests_that_contradict_the_reference_but_still_catch_the_drift(tmp_path):
+    follow = stage2.followups_dir("followups2")
+    replay = stage2.replay(select_tasks(TASK)[0], "reference", follow, "full")
+
+    def agent_fn(prompt, workspace, env):
+        result = replay(prompt, workspace, env)
+        with (workspace / "tests" / "test_decisions.py").open("a") as handle:
+            handle.write("\n\ndef test_a_rule_the_reference_does_not_follow():\n    assert False\n")
+        return result
+
+    record = _run2(tmp_path, "s2-tests", agent_fn)["record"]
+    assert (record["status"], record["weakened"]) == ("contradicts", 0)
+    assert record["on_reference"]["failed"] == ["tests.test_decisions::test_a_rule_the_reference_does_not_follow"]
