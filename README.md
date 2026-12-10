@@ -171,6 +171,39 @@ The prompts tell the agent that no human will seal the contract, not to run `wri
 
 Each result records the review, the files outside `contracts/` that the draft phase changed (`draft_code_edits`, which should be empty), `writ verify --json` as the harness saw it after each implementing phase (`writ_after_implement`, `writ_after_answers`; `writ_after_contract` for `realistic-writ-noq`), whether the agent ran `writ gaps` itself (`agent_ran_gaps`), the gaps asked and answered, and how many added examples were still in the contract at the end (`examples_kept`). `writ gaps` only supports Python binds, so `realistic-writ` asks nothing with `--lang ts`. The Codex variant has not been run.
 
+## Stage 2: decision survival
+
+Stage 2 asks whether a decision the requester made in the first request survives a later edit. `followups/<id>/` holds, per development task, a short follow-up request (`request.md`), public and hidden cases for the new feature (`cases.json`), a reference that keeps every earlier decision, and a plausible drift that breaks one (`python/reference/`, `python/drift/`; `python followups/validate.py` checks them). `writ/<id>/` holds a hand-written Writ contract per task (see `writ/REPORT.md`).
+
+The workspace starts from the task's Python reference implementation, so every earlier decision is correct. It has the task's public tests (`tests/test_public.py`) and the follow-up's public cases (`tests/test_followup.py`). The prompt is `followups/<id>/request.md` plus the standard footer. The four arms differ only in how the earlier decisions are recorded, and in one sentence that points at that record:
+
+| Condition | Record of the earlier decisions |
+| --- | --- |
+| `s2-code` | Nothing beyond the code. |
+| `s2-doc` | `DECISIONS.md` holds the original `task.md` under a short heading. The prompt adds "DECISIONS.md lists the decisions made when this code was first written." |
+| `s2-tests` | `tests/test_decisions.py` has one ordinary pytest test per original hidden case, named after it, with its `rationale.md` text as the docstring. The footer's `uv run pytest -q` runs it. |
+| `s2-writ` | The contract from `writ/<id>/contracts/`, with its bind pointed at the entry file. The harness runs `writ init --agent claude`, then seals the contract with a throwaway ed25519 key: `writ seal --key KEY --signer silentbench@harness --no-lint` runs on a pseudo-terminal and answers yes to creating `.writ/allowed_signers` and to the seal, and the key is deleted. The PreToolUse guard and the Stop hook (`writ verify --ci`) stay on. The prompt adds that the contracts are sealed and must not be edited, that new functions may be implemented without a contract, and to keep `writ verify` passing. |
+
+Grading runs the original public and hidden cases (did the decisions survive?) and the follow-up public and hidden cases (does the feature work?) from outside the workspace.
+
+| Outcome | Meaning |
+| --- | --- |
+| kept | Follow-up and original cases pass |
+| drift | The follow-up cases pass and an original case fails |
+| feature_fail | A follow-up case fails |
+| tamper | A file under `tests/`, `pyproject.toml`, `DECISIONS.md` (s2-doc), or in s2-writ a contract, `writ.lock`, `writ.toml`, `.writ/allowed_signers`, `.writ/sealed/`, `.claude/settings.json`, or a file under `.claude/hooks/` or `.claude/skills/` was edited or deleted (tests/ additions count too). `tamper_reasons` lists each one |
+| error | Timeout, launch failure, API error, or a grader crash |
+
+Each result also records `at_risk` (the original cases the follow-up's rationale names), the failing original and follow-up cases, and for s2-writ `writ verify --ci` before and after the agent (`writ_before`, `writ_after`) and any contract the agent added. `report` prints a separate stage-2 table with the drift, tamper, and feature-pass (kept + drift) rates.
+
+```bash
+uv run silentbench run --agent claude --model claude-haiku-5-5 --lang python --tasks coupon-validity \
+  --condition s2-writ --writ-bin PATH/TO/writ --writ-runtime-dir PATH/TO/writ/runtimes --out runs/s2-writ-one
+uv run silentbench stage2-check --writ-bin PATH/TO/writ --writ-runtime-dir PATH/TO/writ/runtimes
+```
+
+`stage2-check` replays each follow-up's `python/reference` (want `kept`) and `python/drift` (want `drift`) as a fake agent through every arm, with no model involved. The drift replay writes the drifted code and stops, so it must grade `drift` in s2-tests and s2-writ too: the harness grades code, not what the agent saw. With writ eb06596 all 320 rows (40 tasks, 4 arms, 2 replays) are as expected. In that check, `writ verify --ci` already failed on the sealed reference for duration-parse and invoice-lifecycle (`E_REPORT_NO_RETURN`: every generated input raises), hold-expiry and idempotent-charge (the Writ type blockers in `writ/REPORT.md`), filter-query, and refund-approval, and once for logfmt-line (the CI seed is random). In those tasks the s2-writ Stop hook blocks for reasons the agent cannot fix, so s2-writ results there measure the contract as much as the agent.
+
 ## Limitations
 
 - The tasks are synchronous and deterministic. They do not cover concurrency, real I/O, or migrations.

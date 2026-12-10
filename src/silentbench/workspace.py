@@ -199,7 +199,7 @@ def _condition_append(condition: str) -> str:
     return ""
 
 
-def _py_test(entry: str) -> str:
+def _py_test(entry: str, cases: str = "public_cases.json", name: str = "test_public") -> str:
     return f'''import sys
 from pathlib import Path
 
@@ -210,11 +210,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from support import grade_case, load_cases, load_impl
 
 IMPL = load_impl(ROOT / "{entry}")
-CASES = load_cases(Path(__file__).resolve().parent / "public_cases.json")
+CASES = load_cases(Path(__file__).resolve().parent / "{cases}")
 
 
 @pytest.mark.parametrize("case", CASES["cases"], ids=[case["id"] for case in CASES["cases"]])
-def test_public(case):
+def {name}(case):
     result = grade_case(IMPL, case)
     assert result["ok"], result["message"]
 '''

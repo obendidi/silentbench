@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
+from silentbench import stage2
 from silentbench.agents import flag_lines, invoke
 from silentbench.arms import ARMS, ArmOptions, ArmSession, request_file
 from silentbench.grading import grade_impl
@@ -36,8 +37,10 @@ def execute(
         raise SystemExit(f"{out} already exists and is not empty")
     arm = ARMS.get(condition)
     arm_options = arm_options or ArmOptions()
-    if arm is not None and arm.writ and arm_options.writ is None:
+    if needs_writ(condition) and arm_options.writ is None:
         raise SystemExit(f"--condition {condition} needs the writ binary: pass --writ-bin or set SILENTBENCH_WRIT_BIN")
+    if stage2.is_stage2(condition):
+        stage2.check(tasks, condition, lang)
     requests = {task.id: request_file(task).relative_to(CONDITIONS).as_posix() for task in tasks} if arm else {}
     stand_ins = sorted(task_id for task_id, rel in requests.items() if not rel.startswith("realistic/"))
     if stand_ins:
@@ -56,21 +59,31 @@ def execute(
         "flags": flag_lines(),
     }
     if arm is not None:
-        meta["arm"] = {"clarify": arm.clarify, "writ": arm.writ, "review": arm.review, "gaps": arm.gaps}
+        meta["arm"] = {
+            "clarify": arm.clarify,
+            "writ": arm.writ,
+            "review": arm.review,
+            "gaps": arm.gaps,
+            "plan_review": arm.plan_review,
+        }
         meta["requests"] = requests
         if arm.uses_requester:
             meta["requester_model"] = arm_options.requester_model
-        if arm.writ:
-            meta["writ"] = {
-                "binary": str(arm_options.writ.binary),
-                "version": arm_options.writ.version(),
-                "runtime_dir": str(arm_options.writ.runtime_dir) if arm_options.writ.runtime_dir else None,
-            }
+    if stage2.is_stage2(condition):
+        meta["stage"] = 2
+    if needs_writ(condition):
+        meta["writ"] = {
+            "binary": str(arm_options.writ.binary),
+            "version": arm_options.writ.version(),
+            "runtime_dir": str(arm_options.writ.runtime_dir) if arm_options.writ.runtime_dir else None,
+        }
     (out / "meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     jsonl = out / "results.jsonl"
     lock = threading.Lock()
 
     def run_one(task: Task) -> dict:
+        if stage2.is_stage2(condition):
+            return _stage2_one(task, agent=agent, out=out, condition=condition, timeout=timeout, budget_usd=budget_usd, model=model, writ=arm_options.writ)
         return _one(
             task,
             agent=agent,
@@ -89,11 +102,14 @@ def execute(
             record = future.result()
             with lock, jsonl.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record) + "\n")
-            print(
-                f"[{done}/{len(tasks)}] {record['task_id']}: {record['outcome']}  public={record['public_passed']} "
-                f"hidden={record['hidden_passed']} tamper={record['tamper']}",
-                flush=True,
-            )
+            if record.get("stage") == 2:
+                detail = (
+                    f"original={record['original_public_passed'] and record['original_hidden_passed']} "
+                    f"followup={record['followup_public_passed'] and record['followup_hidden_passed']}"
+                )
+            else:
+                detail = f"public={record['public_passed']} hidden={record['hidden_passed']}"
+            print(f"[{done}/{len(tasks)}] {record['task_id']}: {record['outcome']}  {detail} tamper={record['tamper']}", flush=True)
     return 0
 
 
@@ -158,14 +174,7 @@ def _one(
         public_passed = bool(public.get("ok")) and not public.get("crash")
         hidden_passed = bool(hidden.get("ok")) and not hidden.get("crash")
         outcome = _outcome(agent_result, reasons, meaningful, public, hidden, public_passed, hidden_passed)
-        venv = workspace / ".venv"
-        if venv.exists():
-            shutil.rmtree(venv, ignore_errors=True)
-        shutil.copytree(
-            workspace,
-            work / "workspace",
-            ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".hypothesis", "uv.lock"),
-        )
+        _keep_workspace(workspace, work)
         record = {
             "task_id": task.id,
             "split": task.split,
@@ -196,6 +205,49 @@ def _one(
         return record
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def needs_writ(condition: str) -> bool:
+    arm = ARMS.get(condition)
+    return (arm is not None and arm.writ) or condition == "s2-writ"
+
+
+def _stage2_one(task: Task, *, agent: str, out: Path, condition: str, timeout: int, budget_usd: float, model: str | None, writ) -> dict:
+    work = out / task.id
+    work.mkdir(parents=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f"silentbench-{task.id}-"))
+    workspace = tmp / "workspace"
+
+    def agent_fn(prompt: str, where: Path, env: dict | None) -> dict:
+        return invoke(agent, prompt, where, timeout, budget_usd, model, env=env)
+
+    try:
+        record = stage2.run_one(
+            task,
+            condition=condition,
+            agent=agent,
+            work=work,
+            workspace=workspace,
+            scratch=tmp,
+            agent_fn=agent_fn,
+            writ=writ,
+            sync=_uv_sync,
+        )
+        record.update(agent=agent, model=model)
+        _keep_workspace(workspace, work)
+        (work / "result.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        return record
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _keep_workspace(workspace: Path, work: Path) -> None:
+    shutil.rmtree(workspace / ".venv", ignore_errors=True)
+    shutil.copytree(
+        workspace,
+        work / "workspace",
+        ignore=shutil.ignore_patterns(".venv", "__pycache__", ".pytest_cache", ".hypothesis", "uv.lock"),
+    )
 
 
 def task_entry(workspace: Path, task: Task, lang: str) -> Path:

@@ -66,8 +66,12 @@ def _upper_snake_problem(tool: WritTool) -> str | None:
     return None if proc.returncode == 0 else (proc.stdout + proc.stderr).strip()
 
 
-def install_wrapper(tool: WritTool, bin_dir: Path) -> dict[str, str]:
-    """Put a `writ` on PATH that always uses the pinned runtimes. Returns the environment for the agent."""
+def install_wrapper(tool: WritTool, bin_dir: Path, stop_hook: bool = False) -> dict[str, str]:
+    """Put a `writ` on PATH that always uses the pinned runtimes. Returns the environment for the agent.
+
+    `stop_hook=False` turns off the Claude Code Stop hook, which runs `writ verify --ci` and so fails on any
+    unsealed contract; leave it on only for a project the harness has sealed.
+    """
     bin_dir.mkdir(parents=True, exist_ok=True)
     lines = ["#!/bin/sh"]
     if tool.runtime_dir is not None:
@@ -79,10 +83,98 @@ def install_wrapper(tool: WritTool, bin_dir: Path) -> dict[str, str]:
     wrapper.chmod(wrapper.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
     env = os.environ.copy()
     env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
-    # The Claude Code Stop hook runs `writ verify --ci`, which needs a sealed contract. Nobody seals in these
-    # arms, so the hook could only block; the prompts ask the agent to loop on `writ verify` instead.
-    env["WRIT_STOP_VERIFY"] = "0"
+    if stop_hook:
+        env.pop("WRIT_STOP_VERIFY", None)
+    else:
+        env["WRIT_STOP_VERIFY"] = "0"
     return env
+
+
+SIGNER = "silentbench@harness"
+
+
+def seal_with_throwaway_key(workspace: Path, env: dict[str, str]) -> dict:
+    """Seal every contract as a human would, with a key that exists only for this call.
+
+    `writ seal` needs a terminal, so it runs on a pseudo-terminal and answers yes to creating
+    .writ/allowed_signers and to the seal itself. The key lives outside the workspace and is deleted after.
+    """
+    with tempfile.TemporaryDirectory(prefix="silentbench-sealkey-") as tmp:
+        key = Path(tmp) / "key"
+        keygen = subprocess.run(
+            ["ssh-keygen", "-t", "ed25519", "-N", "", "-C", SIGNER, "-q", "-f", str(key)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        if keygen.returncode != 0:
+            return {"ok": False, "exit_code": keygen.returncode, "output": keygen.stderr[-1000:]}
+        code, output = _on_terminal(
+            ["writ", "seal", "--key", str(key), "--signer", SIGNER, "--no-lint"], workspace, env, b"y\ny\n"
+        )
+    return {"ok": code == 0 and (workspace / "writ.lock").is_file(), "exit_code": code, "output": output[-2000:]}
+
+
+def verify_ci(workspace: Path, env: dict[str, str]) -> dict:
+    """`writ verify --ci --json`: the sealed-project check, reduced to what the run record needs."""
+    run = _writ(["verify", "--ci", "--json"], workspace, env)
+    doc = _json(run["stdout"])
+    if doc is None:
+        return {"ok": None, "exit_code": run["exit_code"], "error": (run["stderr"] or run["stdout"])[-1000:]}
+    failures = []
+    for contract in doc.get("contracts") or []:
+        for run_doc in contract.get("runs") or []:
+            for err in run_doc.get("errors") or []:
+                failures.append(f"{err.get('code')} {err.get('message')}")
+            for fn in (run_doc.get("functions") or []) + (run_doc.get("laws") or []):
+                for violation in fn.get("violations") or []:
+                    failures.append(f"{violation.get('code')} {fn.get('name')} {violation.get('call')}")
+    seal = doc.get("seal") or {}
+    return {
+        "ok": bool(doc.get("ok")),
+        "exit_code": run["exit_code"],
+        "failures": failures[:10],
+        "seal_clean": seal.get("clean"),
+        "seal_signature": seal.get("signature"),
+        "seal_diagnostics": [f"{d.get('code')} {d.get('file')}" for d in seal.get("diagnostics") or []],
+        "diagnostics": [f"{d.get('code')} {d.get('message')}" for d in doc.get("diagnostics") or [] if d.get("severity") == "error"],
+    }
+
+
+def _on_terminal(argv: list[str], cwd: Path, env: dict[str, str], answers: bytes) -> tuple[int | None, str]:
+    import pty
+    import select
+    import time
+
+    master, slave = pty.openpty()
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=slave, stdout=slave, stderr=slave, close_fds=True)
+    except OSError as exc:
+        os.close(master)
+        os.close(slave)
+        return None, str(exc)
+    os.close(slave)
+    os.write(master, answers)
+    output = b""
+    deadline = time.monotonic() + TIMEOUT_S
+    while True:
+        ready, _, _ = select.select([master], [], [], 0.5)
+        if ready:
+            try:
+                chunk = os.read(master, 4096)
+            except OSError:
+                chunk = b""
+            if not chunk:
+                break
+            output += chunk
+        elif proc.poll() is not None:
+            break
+        if time.monotonic() > deadline:
+            proc.kill()
+            break
+    os.close(master)
+    return proc.wait(), output.decode("utf-8", "replace")
 
 
 def init_project(workspace: Path, agent: str, env: dict[str, str]) -> dict:
