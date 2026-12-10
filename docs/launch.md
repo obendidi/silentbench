@@ -36,7 +36,7 @@ First comment:
 ## X thread
 
 1. We built a programming language for AI coding agents. Then we measured what actually stops their bugs.
-   It wasn't the language. 🧵 (TODO: link)
+   It wasn't the language. (TODO: link)
 2. Setup: small realistic tasks (refunds, rate limiters, coupons, invoices). The agent sees some tests; hidden
    tests check what the requester meant. Green visible tests + failing hidden tests = a silent bug.
 3. Spell out every rule → Claude Opus, Sonnet, Haiku: 0 silent bugs in 40 tasks each. Agents aren't sloppy.
