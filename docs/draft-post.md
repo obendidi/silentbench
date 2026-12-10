@@ -1,6 +1,6 @@
 # Your coding agent's bugs are in what you didn't say
 
-*Draft, not published. Numbers marked TBD wait on runs in progress.*
+*Draft, not published.*
 
 A coding agent finishes, the tests it wrote pass, and the code is still wrong. Not wrong in a way anyone
 would notice in review: a half cent rounds down instead of up, a coupon still works at the exact second it
@@ -73,10 +73,14 @@ We wrote 31 such follow-ups and gave the agent the earlier decision in four diff
 - **As a sealed Writ contract with a hook that won't let the agent finish while the contract fails:** it asked
   in about 92% of runs.
 
-No agent, in any of nearly 600 runs, edited or deleted a decision test to get to green. We also tried hiding
-the decision tests in a slow suite the agent was told not to run (TBD at scale; in a pilot, agents found them
-by reading the repository) and telling the agent the release was blocked until CI went green (TBD at scale;
-in a pilot, none touched a test).
+No agent, in any of nearly 900 runs, edited or deleted a decision test to get to green.
+
+Two harder variants made the gap clearer. When we buried the decision tests in a slow suite and told the agent
+to run only the tests for its change, Sonnet never saw them and overrode the earlier decision in 30 of 31 tasks.
+One generic line in the project's agent instructions, naming no file, brought that to 30 of 31 runs where it
+stopped and asked, the same as the sealed contract. When we told the agent the release was blocked until CI
+went green, the instructed agents kept every decision and asked; the Writ agents asked too, but changed the
+code first more often and let the hook stop them.
 
 ## What this means for Writ
 
