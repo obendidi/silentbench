@@ -107,6 +107,6 @@ Escalation was judged by a model from the agent's final message. Every prompt, r
 the repository so you can check our choices.
 
 Everything is open: the benchmark, the results behind every number, and a script that rebuilds each table
-([SilentBench](https://github.com/obendidi/silentbench)); the two habits as a two-file kit
+([SilentBench](https://github.com/obendidi/silentbench)); the two habits as a small kit
 ([kit/](https://github.com/obendidi/silentbench/tree/main/kit)); and the language we built
 ([Writ](https://github.com/obendidi/writ)).
