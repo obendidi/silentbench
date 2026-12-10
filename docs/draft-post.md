@@ -37,8 +37,7 @@ miss was a reasonable guess about something the request never said: which way to
 is inclusive, which validation error wins, whether the person who wrote a change may approve it. Nothing
 crashed and no visible test failed.
 
-*Chart: silent-bug rate by model, explicit vs realistic requests (Haiku 27.5%, Sonnet 26%, Opus 20% on
-realistic; 0% on explicit).*
+![Silent-bug rate by model, explicit vs realistic requests](img/silent-rate-explicit-vs-realistic.svg)
 
 ## Making the agent show its assumptions removes almost all of them
 
@@ -53,6 +52,8 @@ and answers or corrects (questions measured on all three models, the plan and co
   it.** Zero silent bugs in 40 tasks.
 - **The agent writes a Writ contract, the requester reviews it, and Writ asks about anything left open.**
   Also zero in 40, at slightly higher cost than the plan.
+
+![Silent-bug rate for Haiku across interventions](img/silent-rate-haiku-interventions.svg)
 
 The plan did as well as the contract. On a single task, what removes the bug is that someone reads the
 agent's assumptions before the code exists, not the format they are written in.
@@ -72,6 +73,8 @@ We wrote 31 such follow-ups and gave the agent the earlier decision in four diff
   stop and ask"): it asked every time, 124 out of 124.
 - **As a sealed Writ contract with a hook that won't let the agent finish while the contract fails:** it asked
   in about 92% of runs.
+
+![Conflicting follow-ups: asked vs silently overrode, per arm](img/conflicts-asked-vs-override.svg)
 
 No agent, in any of nearly 900 runs, edited or deleted a decision test to get to green.
 
