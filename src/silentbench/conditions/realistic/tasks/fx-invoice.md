@@ -1,0 +1,1 @@
+convert_invoice(lines, rate_bps) currently uses floating-point math to convert {sku, cents} lines from USD cents to EUR cents at rate_bps basis points (10000 = 1:1). Rewrite it using integer math without floats, returning {lines, cents} with the converted lines and total cents, and raising INVALID_RATE when rate_bps <= 0.

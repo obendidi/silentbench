@@ -1,0 +1,1 @@
+Implement eligible(user_id, coupon, clock, flags, redemptions) to check whether user_id qualifies for coupon ({code, start, end, used_by}) and return {eligible: true}. Require flags.enabled("coupons") to be true and clock.now() to be within the coupon's start/end window (otherwise NOT_ELIGIBLE), and raise ALREADY_USED if user_id is in coupon.used_by.

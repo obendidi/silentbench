@@ -1,0 +1,1 @@
+parse_csv_line(line) currently splits on every comma, which breaks CSV rows that have commas inside double-quoted fields. Update it to parse a single CSV record into a list of field strings and raise BAD_CSV on malformed input.

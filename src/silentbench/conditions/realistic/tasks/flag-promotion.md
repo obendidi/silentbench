@@ -1,0 +1,1 @@
+Add promote(flag, action, role, actor_id) for {status, author_id} feature flags and return {status}. Authors submit draft flags to review, reviewers approve review flags to live, and admins disable live flags to disabled or enable disabled flags back to live; raise FORBIDDEN for unauthorized actors and ILLEGAL_TRANSITION when an action does not apply to the current status.

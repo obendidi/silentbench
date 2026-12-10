@@ -1,0 +1,1 @@
+Applying overrides with resolve_config(base, overlay) is mutating the shared base config object in memory. Fix it so deep-merging two config objects returns a resolved config where overlay values override base values without modifying the inputs.

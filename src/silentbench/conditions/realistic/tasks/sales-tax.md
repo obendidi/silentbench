@@ -1,0 +1,1 @@
+Write tax_cents(net_cents, rate_bps) to calculate sales tax in whole cents for net_cents (including negative credit memos) at rate_bps basis points without using floats. Raise INVALID_RATE if rate_bps is negative.

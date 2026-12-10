@@ -1,0 +1,1 @@
+Clients paging through list_products(products, cursor, limit) get a duplicate item because passing the last seen product id as cursor returns that same product again at the top of the next page. Keep null starting from the beginning, return {items, next_cursor} (with next_cursor null at the end), and raise INVALID_LIMIT outside 1..100 or UNKNOWN_CURSOR for missing ids.

@@ -1,0 +1,1 @@
+Implement parse_address(value) to parse a single recipient mailbox header (either a bare email or a display name before <email>) into {name, email}, using "" for name on bare emails. Raise BAD_ADDRESS if the address is malformed.

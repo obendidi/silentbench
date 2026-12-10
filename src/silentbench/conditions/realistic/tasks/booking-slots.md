@@ -1,0 +1,1 @@
+Players cannot book consecutive court times because can_book(existing, request) raises OVERLAP when a booking starts right when the previous booking ends. Allow back-to-back bookings while keeping INVALID_SLOT when start >= end, OVERLAP on conflicting slots, and {ok: true} when available.

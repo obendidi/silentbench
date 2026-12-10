@@ -1,0 +1,1 @@
+We found that users with the approver role can approve their own {status, requester_id} access requests in decide(request, action, role, actor_id). Reject that with FORBIDDEN, while keeping approve and deny on pending requests returning {status} ("approved" or "denied") and raising FORBIDDEN for non-approvers or ILLEGAL_TRANSITION otherwise.

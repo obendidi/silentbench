@@ -1,0 +1,1 @@
+Implement allow(key, limit, window_ms, clock, store) for an epoch-aligned fixed-window rate limiter using clock.now() in milliseconds and persisting counts in store (get/set) under key. Allow up to limit calls per window_ms window and return {allowed, remaining} (0 remaining when denied), raising INVALID_LIMIT if limit or window_ms is under 1.

@@ -1,0 +1,1 @@
+Schedulers cannot assign back-to-back shifts because assignable(existing, candidate) throws OVERLAP when a shift starts right as the previous one ends. Allow consecutive shifts while keeping INVALID_WINDOW when start >= end, OVERLAP on conflicting windows, and {ok: true} when the shift fits.

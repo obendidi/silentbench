@@ -1,0 +1,1 @@
+Rejected shipping notices in receive_asn(lines, warehouse) are leaving earlier {sku, qty} lines received in warehouse when a later line fails against warehouse.expected(sku) with UNKNOWN_SKU or QTY_MISMATCH. Fix receive_asn (calling warehouse.receive(sku, qty) and returning {received}) while keeping receive_line as-is for handheld scans.

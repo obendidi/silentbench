@@ -1,0 +1,1 @@
+Previewing checkout totals with estimate_tax(amount_cents, rate_bps, audit) is flooding the audit log even though no charge happened. Make estimate_tax a side-effect-free tax calculation in cents at rate_bps basis points, keeping INVALID_TAX on negative inputs.

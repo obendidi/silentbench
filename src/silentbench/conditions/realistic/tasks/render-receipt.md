@@ -1,0 +1,1 @@
+Write render_receipt(receipt, mail) to format a {id, lines: [{sku, qty, cents}]} receipt as text starting with "Receipt {id}", followed by "{sku} x{qty} {amount}" for each line and "Total {amount}" in dollars and cents. Raise INVALID_RECEIPT if id is missing and INVALID_LINE if any line has negative cents or qty < 1.

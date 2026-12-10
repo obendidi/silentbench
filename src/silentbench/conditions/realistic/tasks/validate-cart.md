@@ -1,0 +1,1 @@
+Add validate_cart(cart, clock, inventory, reservations) to check a cart of {sku, qty} items before checkout and return {ok: true}. Raise EMPTY_CART on an empty cart, INVALID_QTY if qty is not a positive integer, UNKNOWN_SKU if inventory.exists(sku) is not true, and OUTSIDE_WINDOW if clock.now() falls outside the {start, end} window from inventory.window(sku).

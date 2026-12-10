@@ -1,0 +1,1 @@
+Please implement apply_credits(notes, account_id, ledger) to apply a list of {id, account_id, cents} credit notes to account_id and return {applied, cents}. Check each note's balance via ledger.remaining(id) (null if unknown) and post with ledger.apply(id, cents), raising WRONG_ACCOUNT, INVALID_AMOUNT, UNKNOWN_NOTE, or OVER_CREDIT when validation fails.

@@ -1,0 +1,1 @@
+Write parse_logfmt(line) to parse space-separated key=value pairs (with bare or double-quoted values) into a dict of strings, returning {} for empty or whitespace-only lines. Raise BAD_LOG when a line is malformed.

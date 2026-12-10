@@ -1,0 +1,1 @@
+Implement transition(order, action, role) for {status} orders and return {status}. Customers can place draft orders (to placed) or cancel orders (to cancelled), while clerks pay placed orders (to paid) and ship paid orders (to shipped); raise FORBIDDEN for disallowed roles and ILLEGAL_TRANSITION for invalid transitions.

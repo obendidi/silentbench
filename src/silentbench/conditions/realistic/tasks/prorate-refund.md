@@ -1,0 +1,1 @@
+Add prorate_refund(amount_cents, total_days, used_days) to compute the prorated refund in cents for the unused days of a prepaid plan without using floats. Raise INVALID_PRORATE if amount_cents is negative, total_days is under 1, or used_days is outside 0..total_days.

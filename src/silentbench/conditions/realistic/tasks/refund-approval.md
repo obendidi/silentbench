@@ -1,0 +1,1 @@
+In transition(refund, action, role), finance is currently able to pay a requested refund directly without approval. Refunds ({status}) must be approved (or rejected) by finance before system pays an approved refund; keep returning {status} and raising FORBIDDEN or ILLEGAL_TRANSITION.

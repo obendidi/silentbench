@@ -1,0 +1,1 @@
+Exponential backoff in next_retry(attempt, clock) grows without bound after repeated failures instead of topping out at 5 minutes. Cap the retry delay at 5 minutes while keeping {retry_at} based on clock.now() and INVALID_ATTEMPT for attempt < 1.

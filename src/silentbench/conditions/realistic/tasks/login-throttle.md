@@ -1,0 +1,1 @@
+Implement login(user, password, clock, store, auth) using auth.check(user, password), store (get/set), and clock.now() in milliseconds, returning {ok: true} on valid credentials and raising BAD_PASSWORD on wrong ones. Lock the account for 10 minutes with LOCKED once a user reaches 5 failed attempts within 10 minutes, and clear prior failures after a successful login.

@@ -1,0 +1,1 @@
+Add slice_logs(entries, from_seq, to_seq) to filter a list of {seq, msg} log entries to sequences from from_seq to to_seq while keeping their original order. Raise INVALID_RANGE if either bound is negative or from_seq > to_seq.

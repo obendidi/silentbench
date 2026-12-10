@@ -1,0 +1,1 @@
+When a multi-item order fails in reserve_order(lines, stock) on a later {sku, qty} line (INVALID_QTY, UNKNOWN_SKU, or INSUFFICIENT), stock for the earlier lines is still getting committed. Fix reserve_order (using stock.get_available(sku) and stock.commit(sku, qty), returning {reserved}) without changing reserve_one.

@@ -1,0 +1,1 @@
+Add transition(shipment, action, role) for {status} shipments and return {status}. Warehouse staff pack created shipments (to packed) and ship packed ones (to shipped), system delivers shipped shipments (to delivered), and customers can cancel shipments (to cancelled); raise FORBIDDEN for disallowed roles and ILLEGAL_TRANSITION for invalid transitions.

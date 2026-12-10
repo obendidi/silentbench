@@ -1,0 +1,1 @@
+Callers report that accept_event(event, clock, store, sink) holds onto seen event IDs slightly too long before letting a repeated {id, body} event through again. Drop duplicates within WINDOW_MS using clock.now() and store, and otherwise record the timestamp, push via sink.push(event), and return {accepted}.

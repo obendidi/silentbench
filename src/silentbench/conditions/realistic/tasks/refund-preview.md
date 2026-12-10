@@ -1,0 +1,1 @@
+Implement preview_refund(amount_cents, total_days, used_days, ledger) to preview the prorated refund in cents for the unused days of a prepaid plan without using floats, returning {refund_cents}. Raise INVALID_PRORATE if amount_cents is negative, total_days is under 1, or used_days is outside 0..total_days.

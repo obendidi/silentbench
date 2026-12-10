@@ -1,0 +1,1 @@
+Implement assign_worker(schedule, shift_id, worker_id) where schedule is {shifts: [{id, worker, start, end}]}, returning the updated schedule with worker_id assigned to shift_id. Raise UNKNOWN_SHIFT if shift_id is missing, or CONFLICT if that shift overlaps one already assigned to worker_id.

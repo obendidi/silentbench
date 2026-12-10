@@ -1,0 +1,1 @@
+Add preview(sku, qty, catalog, ledger) for the product page to return {total_cents} as unit price times qty from catalog.price(sku). Raise INVALID_QTY if qty is not a positive integer and UNKNOWN_SKU if catalog.price(sku) returns null.

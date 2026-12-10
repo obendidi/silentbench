@@ -1,0 +1,1 @@
+Add mentions(text) to extract @username handles from a markdown chat message in order (returning the names without @) while ignoring inline backtick code spans. Raise BAD_TEXT if text is not a string.

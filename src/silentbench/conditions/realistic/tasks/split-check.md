@@ -1,0 +1,1 @@
+Can you add split_cents(cents, people) to split a check of cents across people into a list of people integer cent amounts that add up to cents, without using floats? Raise INVALID_SPLIT when people <= 0 and INVALID_AMOUNT when cents is negative.

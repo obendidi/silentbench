@@ -1,0 +1,1 @@
+Implement late_fee(principal_cents, days_late, rate_bps, cap_cents) to charge rate_bps basis points of principal_cents per week late (0 when days_late is 0), capped at cap_cents and computed without floats. Raise INVALID_FEE if any argument is negative.

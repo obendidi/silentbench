@@ -1,0 +1,1 @@
+Add publish(store, bus) to process the "outbox" list of {id, created_at, status, body} records stored in store (get/set). Send pending messages with bus.send(id, body), mark them "sent" in store, and return {sent: [...]} with the sent message IDs.

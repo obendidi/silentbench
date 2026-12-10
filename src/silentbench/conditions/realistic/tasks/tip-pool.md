@@ -1,0 +1,1 @@
+Update split_tips(total_cents, weights) to split tips proportionally using the largest-remainder method instead of giving odd cents to the last person, without using floats. Keep raising INVALID_SPLIT when total_cents is negative, weights is empty, or any weight is non-positive.

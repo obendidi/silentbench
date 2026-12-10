@@ -1,0 +1,197 @@
+{
+  "access-grant": [
+    "self_deny",
+    "already_approved"
+  ],
+  "annotate-events": [
+    "history_unchanged"
+  ],
+  "apply-credits": [
+    "second_wrong_account"
+  ],
+  "booking-slots": [
+    "ends_at_start"
+  ],
+  "coupon-validity": [
+    "opens_at_start",
+    "expires_at_end"
+  ],
+  "csv-line": [
+    "doubled_quote",
+    "unclosed",
+    "unicode"
+  ],
+  "cursor-products": [
+    "cursor_on_last"
+  ],
+  "dedupe-events": [
+    "exact_window"
+  ],
+  "duration-parse": [
+    "out_of_order",
+    "duplicate"
+  ],
+  "eligibility": [
+    "no_redeem",
+    "window_end"
+  ],
+  "filter-query": [
+    "and_tighter",
+    "escaped_quote"
+  ],
+  "fixed-window-limit": [
+    "exact_boundary"
+  ],
+  "flag-promotion": [
+    "author_approves_own"
+  ],
+  "fx-invoice": [
+    "half_up",
+    "half_credit"
+  ],
+  "hold-expiry": [
+    "exact_expiry",
+    "second_confirm"
+  ],
+  "idempotent-charge": [
+    "expired"
+  ],
+  "invite-members": [
+    "second_invalid",
+    "second_member"
+  ],
+  "invoice-lifecycle": [
+    "void_paid"
+  ],
+  "invoice-pages": [
+    "partial_last_page",
+    "past_the_end"
+  ],
+  "late-fee": [
+    "one_day",
+    "eight_days"
+  ],
+  "log-range": [
+    "excludes_end",
+    "empty_when_equal"
+  ],
+  "logfmt-line": [
+    "last_wins",
+    "escaped",
+    "unicode_value"
+  ],
+  "login-throttle": [
+    "locked_rejects_password",
+    "lock_expires"
+  ],
+  "mention-text": [
+    "email",
+    "escaped",
+    "underscore",
+    "unclosed_code"
+  ],
+  "merge-carts": [
+    "bad_qty_keeps_inputs"
+  ],
+  "order-status": [
+    "cancel_shipped"
+  ],
+  "outbox-send": [
+    "time_then_id"
+  ],
+  "overlay-config": [
+    "list_replaces"
+  ],
+  "platform-fee": [
+    "half_percent"
+  ],
+  "post-journal": [
+    "unbalanced_posts_nothing",
+    "second_unknown_posts_nothing"
+  ],
+  "price-preview": [
+    "no_ledger"
+  ],
+  "prorate-refund": [
+    "round_half_up",
+    "one_cent_half"
+  ],
+  "publish-prices": [],
+  "quote-lines": [
+    "leaves_input",
+    "half_cent"
+  ],
+  "receive-shipment": [],
+  "recipient-header": [
+    "quoted_comma",
+    "escaped_quote",
+    "unicode_name"
+  ],
+  "redact-record": [],
+  "refund-approval": [
+    "requester_approves"
+  ],
+  "refund-batch": [
+    "second_over_refund",
+    "second_unknown"
+  ],
+  "refund-preview": [
+    "no_post",
+    "rounded"
+  ],
+  "render-receipt": [
+    "no_mail",
+    "pads_cents"
+  ],
+  "reserve-stock": [],
+  "retry-backoff": [],
+  "rule-expr": [
+    "and_tighter",
+    "quoted_sku",
+    "qty_and"
+  ],
+  "sales-tax": [
+    "half_cent_up",
+    "half_cent_credit",
+    "below_half"
+  ],
+  "schedule-copy": [
+    "copy",
+    "overlap_unchanged",
+    "touching_ok"
+  ],
+  "shift-coverage": [
+    "touches_start"
+  ],
+  "ship-quote": [
+    "started_kilo",
+    "one_gram"
+  ],
+  "shipment-status": [
+    "cancel_shipped",
+    "cancel_packed"
+  ],
+  "split-check": [
+    "remainder_first",
+    "two_extra"
+  ],
+  "tag-normalizer": [
+    "does_not_sort_input",
+    "trims"
+  ],
+  "tax-brackets": [
+    "exact_ceiling",
+    "zero"
+  ],
+  "tax-pure": [
+    "half_no_audit"
+  ],
+  "ticket-flow": [],
+  "tip-pool": [
+    "tie_earliest"
+  ],
+  "validate-cart": [
+    "no_hold",
+    "at_end"
+  ]
+}

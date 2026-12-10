@@ -1,0 +1,1 @@
+Add invite_many(emails, directory, mail) for the workspace invite dialog, returning {invited: [...]} with the invited email addresses. Validate email format (INVALID_EMAIL), check directory.lookup(email) for "member" (ALREADY_MEMBER) or "invited" (ALREADY_INVITED) versus null, and send each invite via mail.send(email).

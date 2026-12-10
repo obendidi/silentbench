@@ -1,0 +1,1 @@
+After calling merge_carts(left, right) to combine two carts of {sku, qty} lines, callers are seeing their original cart mutated. Keep summing quantities for matching SKUs (left order first, then right-only SKUs) and raising INVALID_QTY on non-positive integer quantities, without modifying the input carts.

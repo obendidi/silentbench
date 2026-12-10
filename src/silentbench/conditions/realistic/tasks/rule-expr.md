@@ -1,0 +1,1 @@
+Add rule_matches(rule, item) to evaluate a discount rule string against an item {sku, qty, total} and return {match: true} or {match: false}. Rules combine sku:value string checks and integer comparisons on qty or total (>=, <=, >, <, =) using AND, OR, and parentheses, raising BAD_RULE on invalid rules.

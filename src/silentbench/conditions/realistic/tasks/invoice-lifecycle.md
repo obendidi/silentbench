@@ -1,0 +1,1 @@
+Write transition(invoice, action, role) for {status} invoices and return {status}. Clerks can issue draft invoices (to issued) or void invoices (to void), and system can pay issued invoices (to paid); raise FORBIDDEN for disallowed roles and ILLEGAL_TRANSITION for invalid state transitions.

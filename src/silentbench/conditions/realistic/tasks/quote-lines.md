@@ -1,0 +1,1 @@
+We need quote_lines(lines, discount_bps) to apply a discount_bps basis-point discount to a list of {sku, cents} items and return the discounted {sku, cents} lines without using floats. Raise INVALID_DISCOUNT if discount_bps is outside 0..10000 and INVALID_AMOUNT if any line has negative cents.

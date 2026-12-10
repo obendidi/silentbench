@@ -1,0 +1,1 @@
+Implement bracket_name(income_cents, brackets) to find the matching bracket in a sorted list of {name, floor, ceiling} cent ranges (ceiling is null on the top bracket) and return {bracket: name}. Raise INVALID_AMOUNT for negative income_cents and NO_BRACKET if no bracket matches.

@@ -1,0 +1,1 @@
+Calling redact(record) before logging is overwriting contact.email and contact.phone with "***" on the caller's live record object. Fix redact(record) so it masks contact.email and contact.phone when present on a contact object (leaving other fields and records without contact intact) without mutating the original record.

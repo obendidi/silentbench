@@ -1,0 +1,1 @@
+Write page_invoices(invoices, page, page_size) for 1-based pagination over an invoice list, returning {invoices, page, pages} where pages is the total number of pages. Raise INVALID_PAGE when page or page_size is less than 1.

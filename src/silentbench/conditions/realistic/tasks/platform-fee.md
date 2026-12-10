@@ -1,0 +1,1 @@
+In platform_fee(amount_cents, rate_bps, fixed_cents, min_cents), small charges can get hit with a fee higher than amount_cents itself, and the rate_bps percentage piece truncates instead of rounding. Round the percentage fee without floats before adding fixed_cents and applying min_cents, cap the returned integer fee at amount_cents, and raise INVALID_FEE on any negative input.

@@ -1,0 +1,1 @@
+Support tickets ({status}) in transition(ticket, action, role) are currently ignoring the caller's role and allowing anyone to trigger any valid state change. Enforce the role rules so unauthorized roles raise FORBIDDEN while invalid transitions still raise ILLEGAL_TRANSITION, returning {status}.

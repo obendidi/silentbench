@@ -1,0 +1,1 @@
+Add check_coupon(code, now, catalog) to look up a coupon's {start, end} window in epoch milliseconds via catalog.get(code) and return {active: true} or {active: false} for timestamp now. Raise UNKNOWN_COUPON if code is empty or catalog.get(code) returns null.
