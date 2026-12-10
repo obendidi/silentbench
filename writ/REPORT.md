@@ -103,9 +103,9 @@ if i < n and text[i] in "<>=" or text[i] == ":":
 `and` binds tighter than `or`, so `text[i]` is read even when `i >= n`. `parse_filter("type")` and `parse_filter("A")` raise `IndexError` instead of `BAD_QUERY`. `task.md` says anything that does not fit, including a dangling colon, is `BAD_QUERY`. A bare identifier does not fit. The reference was not edited, and `requires:` was not tightened to exclude it.
 
 ```sh
-cd /Users/ouail/code/obendidi/silentbench/writ/filter-query
-WRIT_RUNTIME_DIR=/Users/ouail/code/obendidi/writ/runtimes \
-  /Users/ouail/code/obendidi/writ/target/release/writ verify --seed 1
+cd writ/filter-query
+WRIT_RUNTIME_DIR=<writ-runtime> \
+  <writ-bin> verify --seed 1
 ```
 
 ```text
@@ -152,9 +152,9 @@ That is why `filter-query` stops at string `field:value` comparisons, and why `o
 `V_INPUT_MUTATED` rejects a write to an argument. Returning the same object is allowed (`reference.md` §5.2). `overlay-config`'s `deep_copy` is therefore `WEAK`:
 
 ```sh
-cd /Users/ouail/code/obendidi/silentbench/writ/overlay-config
-WRIT_RUNTIME_DIR=/Users/ouail/code/obendidi/writ/runtimes \
-  /Users/ouail/code/obendidi/writ/target/release/writ lint
+cd writ/overlay-config
+WRIT_RUNTIME_DIR=<writ-runtime> \
+  <writ-bin> lint
 ```
 
 ```text
@@ -175,8 +175,8 @@ Normal integers stay within `2^16` of 0, but large mode still draws values near 
 ### #5 [P2] `bind` records one file
 
 ```sh
-cd /Users/ouail/code/obendidi/silentbench/writ/shift-coverage
-/Users/ouail/code/obendidi/writ/target/release/writ status
+cd writ/shift-coverage
+<writ-bin> status
 ```
 
 ```text

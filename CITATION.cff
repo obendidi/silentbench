@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: If you use SilentBench, please cite it.
+type: software
+title: SilentBench
+version: 0.1.0
+date-released: 2026-12-10
+license: Apache-2.0
+authors:
+  - family-names: Bendidi
+    given-names: Ouail
+abstract: >-
+  Measures silent bugs in agent-written code: a change that passes the tests
+  the agent can see and fails tests the agent never saw.
+# TODO: public repository URL

@@ -3,7 +3,7 @@
 One repetition of the 8 pilot tasks (one per archetype) with `claude-haiku-5-5`, Python, `--jobs 4`, budget cap
 $3 per phase, Claude Code 2.1.340 with `--setting-sources project,local`. Requests come from
 `conditions/realistic/tasks/` (commit 090586d). The simulated requester is `claude-sonnet-5-5`. Writ 0.1.0 is the
-release binary from `~/code/obendidi/writ` at f0e30aa. Hidden grading is unchanged. With n = 8 these are pilot
+release binary from a local writ checkout at f0e30aa. Hidden grading is unchanged. With n = 8 these are pilot
 numbers, not claims.
 
 ## Outcomes
