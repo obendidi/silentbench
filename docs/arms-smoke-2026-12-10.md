@@ -140,3 +140,27 @@ one stopped by the 5-hour usage limit ($0.14).
   count). 05f80c2 fixes it.
 - For a while, writ HEAD (917e381) deleted `runtimes/python/src/writ_runtime/trace.py` while `session.py`
   still imported it, so every Python `writ verify` failed with `E_RUNTIME`. That commit was rewritten as 1fc8c59.
+
+## Plan review: a control for the contract review
+
+`realistic-plan-review`: the agent writes PLAN.md (behavior, assumptions, error and edge cases) and stops. The same
+requester reviews it with the same instructions as a contract, and a second run implements with the corrections.
+There is no Writ. Same 8 tasks, `claude-haiku-5-5`, one repetition, silentbench 290ac91.
+
+| Arm | Silent | Review | Agent $ | Requester $ | Total $ |
+|---|---|---|---|---|---|
+| realistic (1st smoke) | 4/8 | - | 0.08 | - | 0.08 |
+| realistic-plan-review | **0/8** | 7 corrections, 1 approved | 0.19 | 0.15 | 0.35 |
+| realistic-writ (review + gaps) | 0/8 | 7 corrections, 1 approved | 0.28 | 0.12 | 0.41 |
+| realistic-clarify-writ | 0/8 | 3 corrections, 5 approved | 0.32 | 0.42 | 0.74 |
+
+All 8 plan-review tasks passed, with no errors. The requester's corrections settled the dropped conventions:
+- the inclusive end instant (coupon-validity, eligibility);
+- half away from zero for both signs (fx-invoice);
+- input immutability (annotate-events);
+- doubled quotes and strict quotes (csv-line);
+- write order (dedupe-events).
+
+On flag-promotion the plan already handled self-approval, and the one correction was about `submit`. At this n, a
+reviewed plain-English plan removed the same silent bugs as a reviewed contract, for less money. This sample does
+not show that the contract itself matters for the review step.
