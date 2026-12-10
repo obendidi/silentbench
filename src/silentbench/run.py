@@ -36,7 +36,7 @@ def execute(
         raise SystemExit(f"{out} already exists and is not empty")
     arm = ARMS.get(condition)
     arm_options = arm_options or ArmOptions()
-    if arm is not None and arm.mode == "writ" and arm_options.writ is None:
+    if arm is not None and arm.writ and arm_options.writ is None:
         raise SystemExit(f"--condition {condition} needs the writ binary: pass --writ-bin or set SILENTBENCH_WRIT_BIN")
     requests = {task.id: request_file(task).relative_to(CONDITIONS).as_posix() for task in tasks} if arm else {}
     stand_ins = sorted(task_id for task_id, rel in requests.items() if not rel.startswith("realistic/"))
@@ -56,11 +56,11 @@ def execute(
         "flags": flag_lines(),
     }
     if arm is not None:
-        meta["arm"] = arm.mode
+        meta["arm"] = {"clarify": arm.clarify, "writ": arm.writ, "review": arm.review, "gaps": arm.gaps}
         meta["requests"] = requests
-        if arm.mode != "plain":
+        if arm.uses_requester:
             meta["requester_model"] = arm_options.requester_model
-        if arm.mode == "writ":
+        if arm.writ:
             meta["writ"] = {
                 "binary": str(arm_options.writ.binary),
                 "version": arm_options.writ.version(),

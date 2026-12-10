@@ -124,14 +124,17 @@ Add `src/silentbench/conditions/<name>/`. Files under `files/` are copied into t
 
 ## Unstated-intent arms
 
-Four conditions compare ways of resolving what a short request leaves unstated. All four use the short request in `src/silentbench/conditions/realistic/tasks/<id>.md` (falling back to `conditions/terse/tasks/<id>.md`, with a warning, for a task that has no realistic request) and the same hidden grading as every other condition. `conditions/realistic/dropped.json` names, per task, the hidden cases whose rule the short request no longer states; each result records them as `dropped_cases`.
+These conditions compare ways of resolving what a short request leaves unstated. All of them use the short request in `src/silentbench/conditions/realistic/tasks/<id>.md` (falling back to `conditions/terse/tasks/<id>.md`, with a warning, for a task that has no realistic request) and the same hidden grading as every other condition. `conditions/realistic/dropped.json` names, per task, the hidden cases whose rule the short request no longer states; each result records them as `dropped_cases`.
 
 | Condition | Phases |
 | --- | --- |
 | `realistic` | One agent run: the request plus the standard footer. |
 | `realistic-clarify` | 1. The agent reads the code and writes at most 5 questions to `QUESTIONS.md`, then stops without implementing. 2. The simulated requester answers each question. 3. A new agent run gets the request, the questions and answers, and the footer, and implements. |
-| `realistic-writ-noq` | The workspace is a Writ project. One agent run: write a contract for the requested functions, `writ check` it, implement, and loop on `writ verify` until it passes. Nobody answers questions. |
-| `realistic-writ` | As `realistic-writ-noq`, then the harness runs `writ gaps --json` (at most 5 questions per task), the requester answers A, B, or neither for each, the harness appends each chosen example line to that function's `examples:` block and re-runs `writ check`, and a new agent run is told which examples were added and asked to make `writ verify` pass again. When nothing was added, that run is skipped. |
+| `realistic-writ` | The workspace is a Writ project. 1. Draft: the agent writes a contract for the requested functions, pinning down only what the request states, runs `writ check`, and stops without implementing. 2. Review: the harness runs `writ render` on each contract and the requester replies `APPROVED` or at most 5 one-line corrections. 3. Implement: a new agent run gets the review, revises the contract to match any corrections, implements, and loops on `writ verify`. 4. Gaps: the harness runs `writ gaps --json` (at most 5 questions per task), the requester answers A, B, or neither for each, and the harness appends each chosen example line to that function's `examples:` block and re-runs `writ check`. 5. A last agent run is told which examples were added and makes `writ verify` pass again; it is skipped when nothing was added. |
+| `realistic-clarify-writ` | The `realistic-clarify` questions and answers first, then the `realistic-writ` phases, with the answers included in every later prompt. |
+| `realistic-writ-noq` | One agent run in a Writ project: write a contract, `writ check` it, implement, and loop on `writ verify`. No review and no questions. Kept to separate "writing a contract" from "being asked", and not part of the default comparison. |
+
+The comparison for the claim is `realistic-clarify` against `realistic-clarify-writ`: the same questions, plus Writ's review and gap questions.
 
 Each agent phase is a separate headless invocation in the same workspace, with the same flags, model, `--timeout`, and `--max-budget-usd` as a single-phase run; the timeout and budget apply per phase. A phase that times out or fails to start ends the arm. Tamper is checked across all phases together.
 
@@ -144,7 +147,7 @@ uv run silentbench report runs/realistic-two runs/clarify-two runs/writ-noq-two 
 
 ### The simulated requester
 
-`realistic-clarify` and `realistic-writ` share one requester, so the two arms get the same knowledge and the same model. It is a separate `claude -p` call per question:
+Every arm that asks shares one requester, so the arms get the same knowledge and the same model. It is a separate `claude -p` call per question or review:
 
 ```bash
 claude --setting-sources project,local --model REQUESTER_MODEL --tools '' --strict-mcp-config \
@@ -154,17 +157,18 @@ claude --setting-sources project,local --model REQUESTER_MODEL --tools '' --stri
 It runs in an empty temporary directory, with no tools and no MCP servers. `--requester-model` defaults to `claude-sonnet-5-5`. What it knows is the task's full `task.md` (never `rationale.md` or the cases), plus the short request the agent received. The system prompt and both question templates are in `src/silentbench/requester.py`:
 
 - A free-form question gets one to three sentences from `task.md`, or exactly "No preference, use your judgment." when `task.md` does not settle it. It is told not to volunteer rules the question does not ask about.
+- A contract review shows the `writ render` text of every drafted contract. The reply is exactly `APPROVED`, or at most 5 one-sentence corrections, each starting with `- `, naming only what the contract states that `task.md` contradicts or leaves open that `task.md` decides.
 - A Writ gap shows the call and the two outcomes, without saying which one is the current implementation and which is the mutant. The reply ends with `ANSWER: A`, `ANSWER: B`, or `ANSWER: NEITHER`. Neither, or a reply without that line, adds nothing.
 
-Every question, prompt, and reply is kept under `runs/<id>/<task-id>/phases/`, with `qa.json` (clarify) or `gaps.json` (writ) next to `result.json`.
+Every question, prompt, and reply is kept under `runs/<id>/<task-id>/phases/`, with `qa.json` (clarify), `review.json` and `contract.rendered.md` (review), and `gaps.json` (gaps) next to `result.json`.
 
 ### The Writ workspace
 
 The harness runs `writ init --agent claude` (or `--agent codex`) in the workspace before the snapshot, so the diff shows only what the agent wrote. For Claude that installs `writ.toml`, `contracts/`, the `writ` skill under `.claude/skills/writ/`, and its PreToolUse and Stop hooks in `.claude/settings.json`; `--setting-sources project,local` loads them. For Codex it writes the rules into `AGENTS.md` and the grammar card into `docs/grammar-card.md`. `writ` reaches the agent through a wrapper on `PATH` that pins `WRIT_RUNTIME_DIR`. `--writ-bin` defaults to `$SILENTBENCH_WRIT_BIN`, then `writ` on `PATH`; `--writ-runtime-dir` defaults to `$WRIT_RUNTIME_DIR`. `meta.json` records the binary, its version, and the runtime directory.
 
-The prompt tells the agent that no human will seal the contract, not to run `writ seal` or `writ gaps`, and to pin down only what the request states. Writ error variants must be UpperCamelCase and `writ verify` compares the raised `code` with the variant name, while the graders expect codes such as `UNKNOWN_COUPON`. The agent therefore keeps the logic in `<entry>_core.py`, which the contract binds and which raises the UpperCamelCase variant, and makes the entry file a thin wrapper that re-raises with the request's code. Hidden grading still loads the entry file.
+The prompts tell the agent that no human will seal the contract, not to run `writ seal` or `writ gaps`, and to pin down only what the request (and, after clarify, the answers) states, leaving the rest open. Writ error variants must be UpperCamelCase and `writ verify` compares the raised `code` with the variant name, while the graders expect codes such as `UNKNOWN_COUPON`. The agent therefore keeps the logic in `<entry>_core.py`, which the contract binds and which raises the UpperCamelCase variant, and makes the entry file a thin wrapper that re-raises with the request's code. Hidden grading still loads the entry file.
 
-Each result records `writ verify --json` as the harness saw it after each agent phase (`writ_after_contract`, `writ_after_answers`), whether the agent ran `writ gaps` itself (`agent_ran_gaps`), the gaps asked and answered, and how many added examples were still in the contract at the end (`examples_kept`). `writ gaps` only supports Python binds, so `realistic-writ` asks nothing with `--lang ts`. The Codex variant has not been run.
+Each result records the review, the files outside `contracts/` that the draft phase changed (`draft_code_edits`, which should be empty), `writ verify --json` as the harness saw it after each implementing phase (`writ_after_implement`, `writ_after_answers`; `writ_after_contract` for `realistic-writ-noq`), whether the agent ran `writ gaps` itself (`agent_ran_gaps`), the gaps asked and answered, and how many added examples were still in the contract at the end (`examples_kept`). `writ gaps` only supports Python binds, so `realistic-writ` asks nothing with `--lang ts`. The Codex variant has not been run.
 
 ## Limitations
 

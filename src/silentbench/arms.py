@@ -5,11 +5,13 @@ Every arm uses the same short request (conditions/realistic/tasks/<id>.md) and t
 - realistic: the request plus the standard footer, one agent run.
 - realistic-clarify: the agent writes up to 5 questions to QUESTIONS.md and stops; the simulated requester
   answers each; a second agent run implements with the questions and answers.
-- realistic-writ-noq: the workspace is a Writ project; the agent writes a contract, checks it, implements,
-  and loops on `writ verify`. Nobody answers questions.
-- realistic-writ: as realistic-writ-noq, then the harness runs `writ gaps`, the requester picks A, B, or
-  neither for each gap, the chosen examples are appended to the contract, and a second agent run makes
-  `writ verify` pass again.
+- realistic-writ: the workspace is a Writ project. The agent drafts a contract and stops; the requester reviews
+  `writ render` of it and approves or lists corrections; the agent revises the contract, implements, and loops
+  on `writ verify`; the harness runs `writ gaps`, the requester picks A, B, or neither for each gap, the chosen
+  examples are appended to the contract, and a last agent run makes `writ verify` pass again.
+- realistic-clarify-writ: the clarify questions first, then the realistic-writ workflow with the answers.
+- realistic-writ-noq: one agent run that writes a contract, checks it, implements, and loops on `writ verify`,
+  with no review and no questions. Not part of the default comparison.
 
 Each agent phase is a separate headless invocation in the same workspace, with the same model, flags,
 timeout, and budget as a single-phase run.
@@ -38,17 +40,24 @@ MAX_QUESTIONS = 5
 @dataclass(frozen=True)
 class Arm:
     name: str
-    mode: str  # "plain", "clarify", or "writ"
-    gaps: bool = False
+    clarify: bool = False  # the agent asks up to MAX_QUESTIONS questions before anything else
+    writ: bool = False  # the workspace is a Writ project
+    review: bool = False  # the requester reviews the drafted contract before it is implemented
+    gaps: bool = False  # the requester answers `writ gaps` questions after the first implementation
+
+    @property
+    def uses_requester(self) -> bool:
+        return self.clarify or self.review or self.gaps
 
 
 ARMS = {
     arm.name: arm
     for arm in (
-        Arm("realistic", "plain"),
-        Arm("realistic-clarify", "clarify"),
-        Arm("realistic-writ-noq", "writ"),
-        Arm("realistic-writ", "writ", gaps=True),
+        Arm("realistic"),
+        Arm("realistic-clarify", clarify=True),
+        Arm("realistic-writ", writ=True, review=True, gaps=True),
+        Arm("realistic-clarify-writ", clarify=True, writ=True, review=True, gaps=True),
+        Arm("realistic-writ-noq", writ=True),
     )
 }
 
@@ -77,12 +86,15 @@ questions, write `No questions.` Then stop. Do not implement the request and do 
 this step. Stay inside this directory.
 """
 
+QA_BLOCK = """\
+Before starting, you asked the person who made this request some questions. Their answers:
+
+{qa}"""
+
 CLARIFY_IMPLEMENT = """\
 {request}
 
-Before starting, you asked the person who made this request some questions. Their answers:
-
-{qa}
+{qa_block}
 
 {footer}
 """
@@ -104,6 +116,11 @@ equals the variant name, but callers of this code expect the codes the request n
 the logic in {core}, raising the UpperCamelCase variant (NotFound for NOT_FOUND), and make {entry} a thin \
 wrapper that calls it and re-raises AppError with the request's code."""
 
+WRIT_SCOPE = """\
+Pin down what {source}. Where {they} not decide a behavior, leave it open in the contract instead of writing \
+down a guess."""
+
+# realistic-writ-noq: contract and implementation in one run, nobody reviews or answers.
 WRIT_CONTRACT = """\
 {request}
 
@@ -114,8 +131,7 @@ WRIT_CONTRACT = """\
 Work in this order:
 1. Before you write implementation code, write a contract in contracts/{module}.writ for the function(s) this \
 request asks for: types, errors, port effects, postconditions, and a few examples. Bind it to the file that \
-holds the logic: `bind {bind_lang} "{core}"`. Pin down what the request states. Where the request does not \
-decide a behavior, leave it open in the contract instead of writing down a guess.
+holds the logic: `bind {bind_lang} "{core}"`. {scope}
 2. Run `writ check` and fix every error.
 3. Implement, then run `writ verify` and fix the implementation until it passes. The public tests must pass too.
 
@@ -125,10 +141,57 @@ approval, and implement against the unsealed contract. Do not run `writ gaps`.
 {codes}
 """
 
+WRIT_DRAFT = """\
+{request}
+
+{qa_block}{intro}
+
+This step is the contract only. Read the code and the public tests in this directory. Then write a contract in \
+contracts/{module}.writ for the function(s) this request asks for: types, errors, port effects, postconditions, \
+and a few examples. Bind it to the file that will hold the logic: `bind {bind_lang} "{core}"`. {scope}
+
+Run `writ check` and fix every error. Then stop: do not write implementation code in this step. The person who \
+made this request will review the contract before it is implemented. Do not run `writ seal` or `writ gaps`. Do \
+not modify, delete, or add files under tests/, and do not change pyproject.toml or package.json. Stay inside \
+this directory.
+
+{codes}
+"""
+
+REVIEW_APPROVED = "The person who made this request reviewed it and approved it as written."
+
+REVIEW_CORRECTIONS = """\
+The person who made this request reviewed it and asked for these corrections:
+
+{corrections}
+
+Revise the contract to match them, and run `writ check`. Where a correction settles a behavior the contract left \
+open, state it in the contract. Keep leaving open what neither the request nor the requester decided."""
+
+REVIEW_SKIPPED = "It could not be reviewed ({why}). Fix the contract first and run `writ check`."
+
+REVIEW_NO_REPLY = "The person who made this request was asked to review it and did not reply."
+
+WRIT_IMPLEMENT = """\
+{request}
+
+{qa_block}{footer}
+
+{intro}
+
+In an earlier session you wrote a contract in contracts/. {review}
+
+Then implement it: run `writ verify` and fix the implementation until it passes. The public tests must pass too. \
+No human seals the contract during this run: do not run `writ seal`, and implement against the unsealed \
+contract. Do not run `writ gaps`.
+
+{codes}
+"""
+
 WRIT_ANSWERS = """\
 {request}
 
-{footer}
+{qa_block}{footer}
 
 {intro}
 
@@ -173,10 +236,11 @@ class ArmSession:
         self.entry = entry.as_posix()
         self.core = entry.with_name(f"{entry.stem}_core{entry.suffix}").as_posix()
         self.module = entry.stem
+        self.qa_block = ""
 
     # Setup happens before the snapshot, so the diff shows only what the agent changed.
     def prepare(self) -> None:
-        if self.arm.mode != "writ":
+        if not self.arm.writ:
             return
         tool = self.options.writ
         if tool is None:
@@ -188,10 +252,15 @@ class ArmSession:
             raise RuntimeError(f"writ init failed: {init['stderr'] or init['stdout']}")
 
     def run(self) -> dict:
-        if self.arm.mode == "plain":
-            self._agent("implement", f"{self.request}\n\n{self.footer}\n")
-        elif self.arm.mode == "clarify":
-            self._clarify()
+        if self.arm.clarify and not self._ask():
+            return self.combined()
+        if not self.arm.writ:
+            if self.arm.clarify:
+                self._agent("implement", CLARIFY_IMPLEMENT.format(request=self.request, qa_block=self.qa_block.strip(), footer=self.footer))
+            else:
+                self._agent("implement", f"{self.request}\n\n{self.footer}\n")
+        elif not self.arm.review:
+            self._writ_one_pass()
         else:
             self._writ()
         return self.combined()
@@ -201,7 +270,7 @@ class ArmSession:
         return {
             "request_file": self.request_path.relative_to(CONDITIONS).as_posix(),
             "dropped_cases": self._dropped(),
-            "requester_model": self.options.requester_model if self.arm.mode != "plain" else None,
+            "requester_model": self.options.requester_model if self.arm.uses_requester else None,
             "requester_calls": len(requester),
             "requester_cost_usd": _sum(p.get("cost_usd") for p in requester),
             "requester_tokens": _sum_tokens(p.get("tokens") for p in requester),
@@ -231,11 +300,12 @@ class ArmSession:
 
     # --- arms ---------------------------------------------------------------------------------
 
-    def _clarify(self) -> None:
+    def _ask(self) -> bool:
+        """The clarify questions. Fills self.qa_block; False when the ask phase did not finish."""
         before = _tree(self.workspace)
         ask = self._agent("ask", CLARIFY_ASK.format(request=self.request, max_questions=MAX_QUESTIONS))
         if _stopped(ask):
-            return
+            return False
         after = _tree(self.workspace)
         self.extra["ask_other_edits"] = sorted(
             rel for rel in set(before) | set(after) if rel != "QUESTIONS.md" and before.get(rel) != after.get(rel)
@@ -245,9 +315,8 @@ class ArmSession:
         questions = parse_questions(raw or "")
         self.extra["questions_file"] = raw is not None
         self.extra["questions_written"] = len(questions)
-        questions = questions[:MAX_QUESTIONS]
         qa = []
-        for question in questions:
+        for question in questions[:MAX_QUESTIONS]:
             reply = self._requester("answer", lambda q=question: requester_mod.answer_question(self.notes, self.request, q, self.options.requester_model))
             qa.append({"question": question, "answer": reply["answer"] or "(no answer)"})
         self.extra["qa"] = qa
@@ -256,24 +325,92 @@ class ArmSession:
             text = "\n\n".join(f"Q{i}: {item['question']}\nA{i}: {item['answer']}" for i, item in enumerate(qa, start=1))
         else:
             text = "(You had no questions.)"
-        self._agent("implement", CLARIFY_IMPLEMENT.format(request=self.request, qa=text, footer=self.footer))
+        self.qa_block = QA_BLOCK.format(qa=text) + "\n\n"
+        return True
 
-    def _writ(self) -> None:
-        fields = {
+    def _writ_fields(self) -> dict:
+        answers = bool(self.qa_block)
+        return {
             "request": self.request,
+            "qa_block": self.qa_block,
             "footer": self.footer,
             "intro": WRIT_INTRO[self.agent],
             "codes": WRIT_CODES.format(core=self.core, entry=self.entry),
+            "module": self.module,
+            "core": self.core,
+            "bind_lang": "python" if self.lang == "python" else "typescript",
+            "scope": WRIT_SCOPE.format(
+                source="the request and the answers state" if answers else "the request states",
+                they="they do" if answers else "it does",
+            ),
         }
-        contract = self._agent(
-            "contract",
-            WRIT_CONTRACT.format(**fields, module=self.module, core=self.core, bind_lang="python" if self.lang == "python" else "typescript"),
-        )
-        gaps_file = self.workspace / ".writ" / "gaps.json"
-        self.extra["agent_ran_gaps"] = gaps_file.is_file()
+
+    def _writ_one_pass(self) -> None:
+        fields = self._writ_fields()
+        self._agent("contract", WRIT_CONTRACT.format(**fields))
+        self.extra["agent_ran_gaps"] = (self.workspace / ".writ" / "gaps.json").is_file()
         self.extra["writ_after_contract"] = self._harness("verify", lambda: writ_arm.verify_summary(self.workspace, self.env))
-        if not self.arm.gaps or _stopped(contract):
+
+    def _writ(self) -> None:
+        fields = self._writ_fields()
+        before = _tree(self.workspace)
+        draft = self._agent("draft", WRIT_DRAFT.format(**fields))
+        if _stopped(draft):
             return
+        after = _tree(self.workspace)
+        self.extra["draft_code_edits"] = sorted(
+            rel
+            for rel in set(before) | set(after)
+            if before.get(rel) != after.get(rel) and not rel.startswith(("contracts/", ".writ/", ".hypothesis/"))
+        )
+        review_text = self._review()
+        implement = self._agent("implement", WRIT_IMPLEMENT.format(**fields, review=review_text))
+        self.extra["agent_ran_gaps"] = (self.workspace / ".writ" / "gaps.json").is_file()
+        self.extra["writ_after_implement"] = self._harness("verify", lambda: writ_arm.verify_summary(self.workspace, self.env))
+        if not self.arm.gaps or _stopped(implement):
+            return
+        added = self._gaps()
+        if not added:
+            self.extra["answers_phase"] = "skipped: no example added"
+            return
+        listing = "\n".join(f"- `{item['example']}`  ({item['file']}, fn {item['fn']})" for item in added)
+        self._agent("answers", WRIT_ANSWERS.format(**fields, examples=listing))
+        self.extra["writ_after_answers"] = self._harness("verify", lambda: writ_arm.verify_summary(self.workspace, self.env))
+        self.extra["examples_kept"] = sum(1 for item in added if _contains(self.workspace / item["file"], item["example"]))
+
+    def _review(self) -> str:
+        """The requester reads `writ render` of the drafted contract. Returns the text for the next agent phase."""
+        check = self._harness("check", lambda: writ_arm.check_contract(self.workspace, self.env))
+        review: dict = {"check_ok": check["ok"], "status": None, "corrections": [], "reply": None}
+        rendered = self._harness("render", lambda: writ_arm.render_contracts(self.workspace, self.env)) if check["ok"] else None
+        if not check["ok"]:
+            review["status"] = "skipped: writ check fails"
+            review["check_output"] = check["output"]
+        elif not rendered["modules"]:
+            review["status"] = "skipped: no contract"
+        elif rendered["errors"]:
+            review["status"] = "skipped: writ render failed"
+            review["render_errors"] = rendered["errors"]
+        if review["status"] is None:
+            (self.work / "contract.rendered.md").write_text(rendered["text"], encoding="utf-8")
+            review["modules"] = rendered["modules"]
+            reply = self._requester(
+                "review", lambda: requester_mod.review_contract(self.notes, self.request, rendered["text"], self.options.requester_model)
+            )
+            review["reply"] = reply["text"]
+            review["status"] = reply["status"]
+            review["corrections"] = reply["corrections"]
+        self.extra["review"] = review
+        (self.work / "review.json").write_text(json.dumps(review, indent=2) + "\n", encoding="utf-8")
+        if review["status"].startswith("skipped"):
+            return REVIEW_SKIPPED.format(why=review["status"].removeprefix("skipped: "))
+        if review["status"] == "no reply":
+            return REVIEW_NO_REPLY
+        if review["corrections"]:
+            return REVIEW_CORRECTIONS.format(corrections="\n".join(f"- {item}" for item in review["corrections"]))
+        return REVIEW_APPROVED
+
+    def _gaps(self) -> list[dict]:
         found = self._harness("gaps", lambda: writ_arm.find_gaps(self.workspace, self.env))
         asked = []
         added = []
@@ -307,13 +444,7 @@ class ArmSession:
             "added": added,
         }
         (self.work / "gaps.json").write_text(json.dumps(self.extra["gaps"], indent=2) + "\n", encoding="utf-8")
-        if not added:
-            self.extra["answers_phase"] = "skipped: no example added"
-            return
-        listing = "\n".join(f"- `{item['example']}`  ({item['file']}, fn {item['fn']})" for item in added)
-        self._agent("answers", WRIT_ANSWERS.format(**fields, examples=listing))
-        self.extra["writ_after_answers"] = self._harness("verify", lambda: writ_arm.verify_summary(self.workspace, self.env))
-        self.extra["examples_kept"] = sum(1 for item in added if _contains(self.workspace / item["file"], item["example"]))
+        return added
 
     def _add_example(self, gap: dict, example: str | None) -> str:
         if not example:

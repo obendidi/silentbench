@@ -1,7 +1,7 @@
 """The simulated requester: answers an agent's questions from the task's full task.md.
 
-The same requester answers free-form questions (realistic-clarify) and Writ gap questions (realistic-writ), so
-the two ways of resolving unstated intent get the same knowledge and the same model.
+The same requester answers free-form questions (clarify), reviews rendered Writ contracts, and picks between Writ
+gap options, so every way of resolving unstated intent gets the same knowledge and the same model.
 """
 
 from __future__ import annotations
@@ -69,7 +69,39 @@ Which one matches your notes? End your reply with one line: `ANSWER: A`, `ANSWER
 Choose NEITHER when neither is right or your notes do not decide it.
 """
 
+REVIEW_PROMPT = """\
+Your notes (what you actually want):
+
+<notes>
+{notes}
+</notes>
+
+The short request the developer received:
+
+<request>
+{request}
+</request>
+
+Before writing the code, the developer wrote this contract for it. It is rendered as text; it states what the \
+code will accept, return, raise, and call. Error names may be written in UpperCamelCase (UnknownThing means \
+UNKNOWN_THING).
+
+<contract>
+{contract}
+</contract>
+
+Review it against your notes. If nothing in it contradicts your notes, and it leaves open nothing your notes \
+decide, reply with exactly: APPROVED
+
+Otherwise reply with at most {max_corrections} corrections, one per line, each starting with "- ", one sentence \
+each. Name only what the contract states that your notes contradict, or what it leaves open that your notes \
+decide. Do not add requirements your notes do not contain, and do not comment on naming, types, or style.
+"""
+
+MAX_CORRECTIONS = 5
+
 _ANSWER = re.compile(r"ANSWER:\s*`?\s*(A|B|NEITHER)\b", re.IGNORECASE)
+_BULLET = re.compile(r"^(\s*)(?:\d+[.)]|[-*])\s+(.*\S)\s*$")
 
 
 def answer_question(notes: str, request: str, question: str, model: str) -> dict:
@@ -93,6 +125,33 @@ def choose_gap(notes: str, request: str, gap: dict, model: str) -> dict:
     call["gap_id"] = gap.get("id")
     call["choice"] = parse_choice(call["text"])
     return call
+
+
+def review_contract(notes: str, request: str, contract: str, model: str) -> dict:
+    prompt = REVIEW_PROMPT.format(
+        notes=notes.strip(), request=request.strip(), contract=contract.strip(), max_corrections=MAX_CORRECTIONS
+    )
+    call = _ask(prompt, model)
+    call["status"], call["corrections"] = parse_review(call["text"])
+    return call
+
+
+def parse_review(text: str | None) -> tuple[str, list[str]]:
+    """("approved", []), ("corrections", [...]) with at most MAX_CORRECTIONS items, or ("no reply", [])."""
+    if not text or not text.strip():
+        return "no reply", []
+    corrections: list[str] = []
+    for line in text.splitlines():
+        match = _BULLET.match(line)
+        if match and not (match.group(1) and corrections):
+            corrections.append(match.group(2))
+        elif line.strip() and corrections and line.startswith((" ", "\t")):
+            corrections[-1] += " " + line.strip()
+    if corrections:
+        return "corrections", corrections[:MAX_CORRECTIONS]
+    if "APPROVED" in text.upper():
+        return "approved", []
+    return "corrections", [" ".join(text.split())]
 
 
 def parse_choice(text: str | None) -> str | None:

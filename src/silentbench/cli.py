@@ -39,7 +39,7 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument(
         "--requester-model",
         default=REQUESTER_MODEL,
-        help="model of the simulated requester that answers questions (realistic-clarify, realistic-writ)",
+        help="model of the simulated requester that answers questions and reviews contracts",
     )
     run_p.add_argument("--writ-bin", default=None, help="writ binary for the writ arms (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     run_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         arm = ARMS.get(args.condition)
         options = ArmOptions(
             requester_model=args.requester_model,
-            writ=resolve_writ(args.writ_bin, args.writ_runtime_dir) if arm is not None and arm.mode == "writ" else None,
+            writ=resolve_writ(args.writ_bin, args.writ_runtime_dir) if arm is not None and arm.writ else None,
         )
         return execute(
             tasks,

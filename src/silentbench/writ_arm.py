@@ -109,6 +109,21 @@ def find_gaps(workspace: Path, env: dict[str, str], limit: int = GAPS_PER_TASK) 
     }
 
 
+def render_contracts(workspace: Path, env: dict[str, str]) -> dict:
+    """`writ render <module>` for every contract, joined, as the requester reads them."""
+    directory = workspace / "contracts"
+    modules = sorted(path.stem for path in directory.glob("*.writ")) if directory.is_dir() else []
+    parts = []
+    errors = []
+    for module in modules:
+        run = _writ(["render", module], workspace, env)
+        if run["exit_code"] == 0:
+            parts.append(run["stdout"].strip())
+        else:
+            errors.append(f"{module}: {(run['stderr'] or run['stdout'])[-500:]}")
+    return {"modules": modules, "text": "\n\n".join(parts) + "\n", "errors": errors}
+
+
 def check_contract(workspace: Path, env: dict[str, str]) -> dict:
     run = _writ(["check", "--json"], workspace, env)
     return {"exit_code": run["exit_code"], "ok": run["exit_code"] == 0, "output": (run["stdout"] + run["stderr"])[-2000:]}

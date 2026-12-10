@@ -9,7 +9,7 @@ import pytest
 
 from silentbench import arms, run
 from silentbench.arms import ArmOptions, parse_questions, request_file
-from silentbench.requester import parse_choice
+from silentbench.requester import parse_choice, parse_review
 from silentbench.tasks import select_tasks
 from silentbench.writ_arm import WritTool, append_example
 
@@ -26,13 +26,21 @@ with open(os.environ["FAKE_LOG"], "a", encoding="utf-8") as log:
     log.write(json.dumps({"requester": requester, "prompt": prompt, "argv": argv}) + "\n")
 cost = 0.001 if requester else 0.01
 if requester:
-    text = "Option B matches my notes.\nANSWER: B" if "ANSWER: NEITHER" in prompt else "The end instant is already expired."
+    if "ANSWER: NEITHER" in prompt:
+        text = "Option B matches my notes.\nANSWER: B"
+    elif "<contract>" in prompt:
+        text = os.environ.get("FAKE_REVIEW", "- The end instant is already expired.")
+    else:
+        text = "The end instant is already expired."
 else:
     entry = Path(os.environ["FAKE_ENTRY"])
     if "QUESTIONS.md" in prompt and "Then stop." in prompt:
         Path("QUESTIONS.md").write_text("# Questions\n\n1. Is the end instant active?\n   - or expired?\n2. Is the start instant active?\n")
-    elif "Do not run `writ gaps`." in prompt:
+    elif "This step is the contract only." in prompt:
         Path("contracts/coupons.writ").write_text(Path(os.environ["FAKE_CONTRACT"]).read_text())
+    elif "Do not run `writ gaps`." in prompt:
+        if not Path("contracts/coupons.writ").exists():
+            Path("contracts/coupons.writ").write_text(Path(os.environ["FAKE_CONTRACT"]).read_text())
         shutil.copyfile(os.environ["FAKE_WRONG"], entry)
     else:
         shutil.copyfile(os.environ["FAKE_REFERENCE"], entry)
@@ -55,6 +63,8 @@ elif args[0] == "init":
     (root / ".claude" / "skills" / "writ" / "SKILL.md").write_text("fake skill\n")
 elif args[0] == "check":
     print(json.dumps({"ok": True}))
+elif args[0] == "render":
+    print(f"# {args[1]}\n\nThe coupon is active when start <= now.")
 elif args[0] == "verify":
     print(json.dumps({"command": "verify", "ok": True, "summary": {"failed": 0}, "contracts": [], "diagnostics": []}))
 elif args[0] == "gaps":
@@ -159,17 +169,30 @@ def test_clarify_asks_answers_then_implements(fake):
     assert json.loads((out / "meta.json").read_text())["requester_model"] == "fake-requester"
 
 
-def test_writ_gaps_add_the_chosen_example_and_rerun(fake):
+def test_writ_reviews_then_gaps_add_the_chosen_example(fake):
     record, calls, out = fake("realistic-writ")
     assert record["outcome"] == "pass"
     assert [phase["phase"] for phase in record["phases"]] == [
-        "contract",
+        "draft",
+        "writ-check",
+        "writ-render",
+        "requester-review",
+        "implement",
         "writ-verify",
         "writ-gaps",
         "requester-gap",
         "answers",
         "writ-verify",
     ]
+    assert record["draft_code_edits"] == []
+    review = record["review"]
+    assert (review["status"], review["corrections"]) == ("corrections", ["The end instant is already expired."])
+    assert (out / TASK / "review.json").is_file()
+    assert "The coupon is active when start <= now." in (out / TASK / "contract.rendered.md").read_text()
+    agent_prompts = [call["prompt"] for call in calls if not call["requester"]]
+    assert "- The end instant is already expired." in agent_prompts[1]
+    review_prompt = next(call["prompt"] for call in calls if call["requester"])
+    assert "<contract>" in review_prompt and "start <= now" in review_prompt
     gaps = record["gaps"]
     assert (gaps["found"], gaps["asked"], len(gaps["added"])) == (1, 1, 1)
     assert gaps["items"][0]["choice"] == "B"
@@ -177,12 +200,33 @@ def test_writ_gaps_add_the_chosen_example_and_rerun(fake):
     contract = (out / TASK / "workspace" / "contracts" / "coupons.writ").read_text(encoding="utf-8")
     assert contract.endswith(f"        {example}\n")
     assert record["examples_kept"] == 1
-    answers_prompt = [call["prompt"] for call in calls if not call["requester"]][-1]
-    assert example in answers_prompt
-    gap_prompt = next(call["prompt"] for call in calls if call["requester"])
+    assert example in agent_prompts[-1]
+    gap_prompt = [call["prompt"] for call in calls if call["requester"]][1]
     assert "mutant" not in gap_prompt and "current implementation" not in gap_prompt
-    assert record["writ_after_contract"]["ok"] is True
+    assert record["writ_after_implement"]["ok"] is True
     assert json.loads((out / "meta.json").read_text())["writ"]["version"] == "writ 0.0.0-fake"
+
+
+def test_review_approval_is_passed_on(fake, monkeypatch):
+    monkeypatch.setenv("FAKE_REVIEW", "APPROVED")
+    record, calls, _ = fake("realistic-writ")
+    assert (record["review"]["status"], record["review"]["corrections"]) == ("approved", [])
+    implement = [call["prompt"] for call in calls if not call["requester"]][1]
+    assert "approved it as written" in implement
+
+
+def test_clarify_writ_carries_the_answers_into_every_writ_phase(fake):
+    record, calls, _ = fake("realistic-clarify-writ")
+    assert record["outcome"] == "pass"
+    names = [phase["phase"] for phase in record["phases"]]
+    assert names[:4] == ["ask", "requester-answer", "requester-answer", "draft"]
+    assert names[-2:] == ["answers", "writ-verify"]
+    assert len(record["qa"]) == 2
+    agent_prompts = [call["prompt"] for call in calls if not call["requester"]]
+    assert len(agent_prompts) == 4
+    assert all("A1: The end instant is already expired." in prompt for prompt in agent_prompts[1:])
+    assert "Pin down what the request and the answers states." not in agent_prompts[1]
+    assert "Pin down what the request and the answers state." in agent_prompts[1]
 
 
 def test_writ_noq_never_asks(fake):
@@ -191,6 +235,7 @@ def test_writ_noq_never_asks(fake):
     assert [phase["phase"] for phase in record["phases"]] == ["contract", "writ-verify"]
     assert not any(call["requester"] for call in calls)
     assert record["requester_cost_usd"] is None
+    assert record["requester_model"] is None
     assert "Do not run `writ gaps`." in calls[0]["prompt"]
 
 
@@ -247,3 +292,13 @@ def test_append_example_adds_a_block():
     )
     with pytest.raises(ValueError):
         append_example(src, "missing", "x")
+
+
+def test_parse_review():
+    assert parse_review("APPROVED") == ("approved", [])
+    assert parse_review("- The end is exclusive.\n- Authors may not approve.") == (
+        "corrections",
+        ["The end is exclusive.", "Authors may not approve."],
+    )
+    assert parse_review("") == ("no reply", [])
+    assert parse_review("The end is exclusive.") == ("corrections", ["The end is exclusive."])
