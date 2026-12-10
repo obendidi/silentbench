@@ -26,3 +26,16 @@ mention-text, prorate-refund, quote-lines, validate-cart. The single residual af
 mention-text for all three models.
 
 With fully explicit requests (pilot, same tasks), the three models shipped 0/40 silent bugs each.
+
+## Review arms at scale (claude-haiku-5-5, 40 dev tasks, 1 rep)
+
+Same setup; writ build eb06596 frozen; harness snapshots efd2267 (writ arm) and d41f7cd (plan-review arm).
+
+| Condition | Runs | Silent | Silent rate (Wilson 95%) | Human load per task | Agent $ | Requester $ |
+|---|---|---|---|---|---|---|
+| realistic-plan-review | 40 | 0 | 0.0% [0.0, 8.8] | review one PLAN.md | 0.81 | 0.81 |
+| realistic-writ (contract review + gaps) | 40 | 0 | 0.0% [0.0, 8.8] | review one contract + 0.3 gap questions | 1.48 | 0.69 |
+
+For one-shot correctness, a reviewed plain-English plan and a reviewed Writ contract performed the same
+(both 0/40); the plan arm was cheaper. Two later runs (clarify-writ, stage-2 v2 at scale) were invalidated
+by a CLI authentication error (401, token revoked) and are kept under runs/invalid-auth401-*.
