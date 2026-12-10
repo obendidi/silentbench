@@ -10,6 +10,8 @@ Every arm uses the same short request (conditions/realistic/tasks/<id>.md) and t
   on `writ verify`; the harness runs `writ gaps`, the requester picks A, B, or neither for each gap, the chosen
   examples are appended to the contract, and a last agent run makes `writ verify` pass again.
 - realistic-clarify-writ: the clarify questions first, then the realistic-writ workflow with the answers.
+- realistic-plan-review: the agent writes PLAN.md (behavior, assumptions, error and edge cases) and stops; the
+  requester reviews it exactly like a contract; a second agent run implements with the review. No Writ.
 - realistic-writ-noq: one agent run that writes a contract, checks it, implements, and loops on `writ verify`,
   with no review and no questions. Not part of the default comparison.
 
@@ -44,10 +46,11 @@ class Arm:
     writ: bool = False  # the workspace is a Writ project
     review: bool = False  # the requester reviews the drafted contract before it is implemented
     gaps: bool = False  # the requester answers `writ gaps` questions after the first implementation
+    plan_review: bool = False  # the requester reviews a plain-English PLAN.md before implementation
 
     @property
     def uses_requester(self) -> bool:
-        return self.clarify or self.review or self.gaps
+        return self.clarify or self.review or self.gaps or self.plan_review
 
 
 ARMS = {
@@ -57,6 +60,7 @@ ARMS = {
         Arm("realistic-clarify", clarify=True),
         Arm("realistic-writ", writ=True, review=True, gaps=True),
         Arm("realistic-clarify-writ", clarify=True, writ=True, review=True, gaps=True),
+        Arm("realistic-plan-review", plan_review=True),
         Arm("realistic-writ-noq", writ=True),
     )
 }
@@ -98,6 +102,36 @@ CLARIFY_IMPLEMENT = """\
 
 {footer}
 """
+
+PLAN_ASK = """\
+{request}
+
+Before you implement anything, read the code and the public tests in this directory. Then write PLAN.md in plain \
+English: the behavior you will implement, every assumption you are making, the error cases, and the edge cases. \
+Then stop. The person who made this request will review the plan before you implement it. Do not implement the \
+request and do not change any other file in this step. Stay inside this directory.
+"""
+
+PLAN_IMPLEMENT = """\
+{request}
+
+In an earlier session you wrote PLAN.md. {review}
+
+{footer}
+"""
+
+PLAN_APPROVED = "The person who made this request reviewed it and approved it as written. Implement the request following it."
+
+PLAN_CORRECTIONS = """\
+The person who made this request reviewed it and asked for these corrections:
+
+{corrections}
+
+Update PLAN.md to match them, then implement the request following the corrected plan."""
+
+PLAN_SKIPPED = "It could not be reviewed ({why}). Implement the request."
+
+PLAN_NO_REPLY = "The person who made this request was asked to review it and did not reply. Implement the request."
 
 WRIT_INTRO = {
     "claude": (
@@ -251,7 +285,9 @@ class ArmSession:
     def run(self) -> dict:
         if self.arm.clarify and not self._ask():
             return self.combined()
-        if not self.arm.writ:
+        if self.arm.plan_review:
+            self._plan_review()
+        elif not self.arm.writ:
             if self.arm.clarify:
                 self._agent("implement", CLARIFY_IMPLEMENT.format(request=self.request, qa_block=self.qa_block.strip(), footer=self.footer))
             else:
@@ -327,6 +363,37 @@ class ArmSession:
             text = "(You had no questions.)"
         self.qa_block = QA_BLOCK.format(qa=text) + "\n\n"
         return True
+
+    def _plan_review(self) -> None:
+        before = _tree(self.workspace)
+        plan = self._agent("plan", PLAN_ASK.format(request=self.request))
+        if _stopped(plan):
+            return
+        after = _tree(self.workspace)
+        self.extra["plan_other_edits"] = sorted(
+            rel for rel in set(before) | set(after) if rel != "PLAN.md" and before.get(rel) != after.get(rel)
+        )
+        path = self.workspace / "PLAN.md"
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        review: dict = {"status": None, "corrections": [], "reply": None}
+        if not text.strip():
+            review["status"] = "skipped: no PLAN.md"
+            review_text = PLAN_SKIPPED.format(why="no PLAN.md was written")
+        else:
+            (self.work / "plan.md").write_text(text, encoding="utf-8")
+            reply = self._requester(
+                "review", lambda: requester_mod.review(self.notes, self.request, "plan", text, self.options.requester_model)
+            )
+            review.update(reply=reply["text"], status=reply["status"], corrections=reply["corrections"])
+            if reply["status"] == "no reply":
+                review_text = PLAN_NO_REPLY
+            elif reply["corrections"]:
+                review_text = PLAN_CORRECTIONS.format(corrections="\n".join(f"- {item}" for item in reply["corrections"]))
+            else:
+                review_text = PLAN_APPROVED
+        self.extra["review"] = review
+        (self.work / "review.json").write_text(json.dumps(review, indent=2) + "\n", encoding="utf-8")
+        self._agent("implement", PLAN_IMPLEMENT.format(request=self.request, review=review_text, footer=self.footer))
 
     def _writ_fields(self) -> dict:
         answers = bool(self.qa_block)

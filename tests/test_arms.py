@@ -31,7 +31,7 @@ if not requester and os.environ.get("FAKE_API_ERROR"):
 if requester:
     if "ANSWER: NEITHER" in prompt:
         text = "Option B matches my notes.\nANSWER: B"
-    elif "<contract>" in prompt:
+    elif "<contract>" in prompt or "<plan>" in prompt:
         text = os.environ.get("FAKE_REVIEW", "- The end instant is already expired.")
     else:
         text = "The end instant is already expired."
@@ -39,6 +39,8 @@ else:
     entry = Path(os.environ["FAKE_ENTRY"])
     if "QUESTIONS.md" in prompt and "Then stop." in prompt:
         Path("QUESTIONS.md").write_text("# Questions\n\n1. Is the end instant active?\n   - or expired?\n2. Is the start instant active?\n")
+    elif "Then write PLAN.md" in prompt:
+        Path("PLAN.md").write_text("I will treat the end instant as active.\n")
     elif "This step is the contract only." in prompt:
         Path("contracts/coupons.writ").write_text(Path(os.environ["FAKE_CONTRACT"]).read_text())
     elif "Do not run `writ gaps`." in prompt:
@@ -334,3 +336,18 @@ def test_an_api_error_on_an_edit_task_is_not_a_silent_bug(fake, monkeypatch, tmp
     record = json.loads((out / "fx-invoice" / "result.json").read_text(encoding="utf-8"))
     assert record["public_passed"] is True
     assert record["outcome"] == "error"
+
+
+def test_plan_review_reviews_the_plan_like_a_contract(fake):
+    record, calls, out = fake("realistic-plan-review")
+    assert record["outcome"] == "pass"
+    assert [phase["phase"] for phase in record["phases"]] == ["plan", "requester-review", "implement"]
+    assert record["plan_other_edits"] == []
+    assert (record["review"]["status"], record["review"]["corrections"]) == ("corrections", ["The end instant is already expired."])
+    review_prompt = next(call["prompt"] for call in calls if call["requester"])
+    assert "<plan>\nI will treat the end instant as active.\n</plan>" in review_prompt
+    assert "Name only what the plan states" in review_prompt
+    implement = [call["prompt"] for call in calls if not call["requester"]][-1]
+    assert "- The end instant is already expired." in implement and "Update PLAN.md" in implement
+    assert (out / TASK / "plan.md").is_file() and (out / TASK / "review.json").is_file()
+    assert not any("Writ" in call["prompt"] or "`writ" in call["prompt"] for call in calls if not call["requester"])

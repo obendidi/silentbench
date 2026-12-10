@@ -82,21 +82,32 @@ The short request the developer received:
 {request}
 </request>
 
-Before writing the code, the developer wrote this contract for it. It is rendered as text; it states what the \
-code will accept, return, raise, and call. Error names may be written in UpperCamelCase (UnknownThing means \
-UNKNOWN_THING).
+{intro}
 
-<contract>
-{contract}
-</contract>
+<{noun}>
+{artifact}
+</{noun}>
 
 Review it against your notes. If nothing in it contradicts your notes, and it leaves open nothing your notes \
 decide, reply with exactly: APPROVED
 
 Otherwise reply with at most {max_corrections} corrections, one per line, each starting with "- ", one sentence \
-each. Name only what the contract states that your notes contradict, or what it leaves open that your notes \
+each. Name only what the {noun} states that your notes contradict, or what it leaves open that your notes \
 decide. Do not add requirements your notes do not contain, and do not comment on naming, types, or style.
 """
+
+# What the requester is told about the artifact under review; the review instructions are the same for both.
+REVIEW_INTRO = {
+    "contract": (
+        "Before writing the code, the developer wrote this contract for it. It is rendered as text; it states what the "
+        "code will accept, return, raise, and call. Error names may be written in UpperCamelCase (UnknownThing means "
+        "UNKNOWN_THING)."
+    ),
+    "plan": (
+        "Before writing the code, the developer wrote this plan for it in plain English: the behavior they will "
+        "implement, the assumptions they are making, and the error and edge cases."
+    ),
+}
 
 MAX_CORRECTIONS = 5
 
@@ -130,8 +141,17 @@ def choose_gap(notes: str, request: str, gap: dict, model: str) -> dict:
 
 
 def review_contract(notes: str, request: str, contract: str, model: str) -> dict:
+    return review(notes, request, "contract", contract, model)
+
+
+def review(notes: str, request: str, noun: str, artifact: str, model: str) -> dict:
     prompt = REVIEW_PROMPT.format(
-        notes=notes.strip(), request=request.strip(), contract=contract.strip(), max_corrections=MAX_CORRECTIONS
+        notes=notes.strip(),
+        request=request.strip(),
+        intro=REVIEW_INTRO[noun],
+        noun=noun,
+        artifact=artifact.strip(),
+        max_corrections=MAX_CORRECTIONS,
     )
     call = _ask(prompt, model)
     call["status"], call["corrections"] = parse_review(call["text"])
