@@ -8,6 +8,7 @@ import re
 import shutil
 import stat
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -36,7 +37,33 @@ def resolve(binary: str | None, runtime_dir: str | None) -> WritTool:
     runtimes = runtime_dir or os.environ.get("WRIT_RUNTIME_DIR")
     if runtimes and not Path(runtimes).is_dir():
         raise SystemExit(f"--writ-runtime-dir {runtimes} is not a directory")
-    return WritTool(Path(found).resolve(), Path(runtimes).resolve() if runtimes else None)
+    tool = WritTool(Path(found).resolve(), Path(runtimes).resolve() if runtimes else None)
+    problem = _upper_snake_problem(tool)
+    if problem:
+        raise SystemExit(
+            f"{tool.binary} rejects UPPER_SNAKE error variants, which the task error codes need "
+            f"(writ 8eb5b56 or later accepts them):\n{problem}"
+        )
+    return tool
+
+
+def _upper_snake_problem(tool: WritTool) -> str | None:
+    """None when `writ check` accepts a variant named like the graders' codes (UNKNOWN_THING)."""
+    with tempfile.TemporaryDirectory(prefix="silentbench-writ-probe-") as tmp:
+        root = Path(tmp)
+        (root / "contracts").mkdir()
+        (root / "writ.toml").write_text('[writ]\ncontracts = "contracts"\n', encoding="utf-8")
+        (root / "contracts" / "probe.writ").write_text(
+            "writ probe\n\nenum ProbeError:\n    UNKNOWN_THING\n\nfn probe(x: int) -> int:\n    raises:\n        UNKNOWN_THING when x < 0\n",
+            encoding="utf-8",
+        )
+        try:
+            proc = subprocess.run(
+                [str(tool.binary), "check"], cwd=root, capture_output=True, text=True, timeout=60, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            return str(exc)
+    return None if proc.returncode == 0 else (proc.stdout + proc.stderr).strip()
 
 
 def install_wrapper(tool: WritTool, bin_dir: Path) -> dict[str, str]:

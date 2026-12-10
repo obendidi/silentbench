@@ -85,7 +85,7 @@ else:
 
 CONTRACT = """\
 writ coupons
-bind python "coupons_core.py"
+bind python "coupons.py"
 
 type Window:
     start: int

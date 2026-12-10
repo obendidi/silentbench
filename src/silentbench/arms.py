@@ -111,10 +111,8 @@ WRIT_INTRO = {
 }
 
 WRIT_CODES = """\
-Error codes: Writ error variants are UpperCamelCase, and `writ verify` checks that a raised exception's `code` \
-equals the variant name, but callers of this code expect the codes the request names (such as NOT_FOUND). Keep \
-the logic in {core}, raising the UpperCamelCase variant (NotFound for NOT_FOUND), and make {entry} a thin \
-wrapper that calls it and re-raises AppError with the request's code."""
+Error codes: name each error variant exactly as the code the request uses (for example NOT_FOUND). `writ verify` \
+checks that a raised exception's `code` equals the variant name."""
 
 WRIT_SCOPE = """\
 Pin down what {source}. Where {they} not decide a behavior, leave it open in the contract instead of writing \
@@ -131,7 +129,7 @@ WRIT_CONTRACT = """\
 Work in this order:
 1. Before you write implementation code, write a contract in contracts/{module}.writ for the function(s) this \
 request asks for: types, errors, port effects, postconditions, and a few examples. Bind it to the file that \
-holds the logic: `bind {bind_lang} "{core}"`. {scope}
+implements them: `bind {bind_lang} "{entry}"`. {scope}
 2. Run `writ check` and fix every error.
 3. Implement, then run `writ verify` and fix the implementation until it passes. The public tests must pass too.
 
@@ -148,7 +146,7 @@ WRIT_DRAFT = """\
 
 This step is the contract only. Read the code and the public tests in this directory. Then write a contract in \
 contracts/{module}.writ for the function(s) this request asks for: types, errors, port effects, postconditions, \
-and a few examples. Bind it to the file that will hold the logic: `bind {bind_lang} "{core}"`. {scope}
+and a few examples. Bind it to the file that will implement them: `bind {bind_lang} "{entry}"`. {scope}
 
 Run `writ check` and fix every error. Then stop: do not write implementation code in this step. The person who \
 made this request will review the contract before it is implemented. Do not run `writ seal` or `writ gaps`. Do \
@@ -234,7 +232,6 @@ class ArmSession:
         self.footer = footer(self.lang)
         entry = Path(self.task.entry(self.lang))
         self.entry = entry.as_posix()
-        self.core = entry.with_name(f"{entry.stem}_core{entry.suffix}").as_posix()
         self.module = entry.stem
         self.qa_block = ""
 
@@ -335,9 +332,9 @@ class ArmSession:
             "qa_block": self.qa_block,
             "footer": self.footer,
             "intro": WRIT_INTRO[self.agent],
-            "codes": WRIT_CODES.format(core=self.core, entry=self.entry),
+            "codes": WRIT_CODES,
             "module": self.module,
-            "core": self.core,
+            "entry": self.entry,
             "bind_lang": "python" if self.lang == "python" else "typescript",
             "scope": WRIT_SCOPE.format(
                 source="the request and the answers state" if answers else "the request states",
