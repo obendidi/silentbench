@@ -1,0 +1,33 @@
+writ coupons
+bind python "src/coupons.py"
+
+type CouponCode = str
+type EpochMs = int
+
+type CouponWindow:
+    start: EpochMs
+    end: EpochMs
+
+type CouponStatus:
+    active: bool
+
+enum CouponError:
+    UNKNOWN_COUPON
+
+port Catalog:
+    state coupons: map[CouponCode, CouponWindow]
+    fn get(code: str) -> CouponWindow?:
+        return coupons.get(code)
+
+fn check_coupon(code: CouponCode, now: EpochMs, catalog: Catalog) -> CouponStatus:
+    effects: catalog
+    raises:
+        UNKNOWN_COUPON when code == "" or code not in catalog.coupons
+    ensures:
+        result == CouponStatus(active=catalog.coupons[code].start <= now < catalog.coupons[code].end)
+    examples:
+        check_coupon("SAVE10", 150, catalog=Catalog(coupons={"SAVE10": CouponWindow(start=100, end=200)})) == CouponStatus(active=true)
+        check_coupon("NOPE", 150, catalog=Catalog(coupons={"SAVE10": CouponWindow(start=100, end=200)})) raises UNKNOWN_COUPON
+        check_coupon("", 150, catalog=Catalog(coupons={"": CouponWindow(start=100, end=200)})) raises UNKNOWN_COUPON
+        check_coupon("SAVE10", 100, catalog=Catalog(coupons={"SAVE10": CouponWindow(start=100, end=200)})) == CouponStatus(active=true)
+        check_coupon("SAVE10", 200, catalog=Catalog(coupons={"SAVE10": CouponWindow(start=100, end=200)})) == CouponStatus(active=false)

@@ -1,0 +1,24 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/catalog.writ",
+      "lint": {
+        "requires_acceptance": {
+          "list_products": 0.44
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "catalog"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "weak": 0,
+  "writ": "0.1.0"
+}

@@ -1,0 +1,17 @@
+writ events
+bind python "src/events.py"
+
+type EventKey = str where it in {"type", "text"}
+type Event = map[EventKey, str] where len(it) == 2
+
+enum NoteError:
+    INVALID_NOTE
+
+fn add_note(events: list[Event], text: str) -> list[Event]:
+    raises:
+        INVALID_NOTE when text == ""
+    ensures:
+        result == events + [{"type": "note", "text": text}]
+    examples:
+        add_note([{"type": "created", "text": "ok"}], "left at dock") == [{"type": "created", "text": "ok"}, {"type": "note", "text": "left at dock"}]
+        add_note([{"type": "created", "text": "ok"}], "") raises INVALID_NOTE

@@ -1,0 +1,2 @@
+tags: generated inputs satisfying `requires`: normalize_tags 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

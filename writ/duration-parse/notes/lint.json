@@ -1,0 +1,55 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/duration.writ",
+      "lint": {
+        "requires_acceptance": {
+          "parse_duration": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value 0",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value 0 satisfies this contract"
+          },
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3600000 from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3600000 from an example satisfies this contract"
+          },
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 30000 from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 30000 from an example satisfies this contract"
+          },
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3630000 from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 3630000 from an example satisfies this contract"
+          },
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 2 from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant 2 from an example satisfies this contract"
+          },
+          {
+            "fn": "parse_duration",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns none",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns none satisfies this contract"
+          }
+        ]
+      },
+      "module": "duration"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 6,
+  "writ": "0.1.0"
+}

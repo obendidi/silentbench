@@ -1,0 +1,58 @@
+writ catalog_pub
+bind python "src/catalog_pub.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type PriceUpdate:
+    sku: Sku
+    cents: int
+
+type PublishResult:
+    updated: int
+
+enum PriceError:
+    INVALID_PRICE
+    UNKNOWN_SKU
+
+port Catalog:
+    state skus: set[Sku]
+    fn get_sku(sku: Sku) -> bool:
+        return sku in skus
+    fn set_price(sku: Sku, cents: int)
+
+def item_error(u: PriceUpdate, skus: set[Sku]) -> str:
+    return "INVALID_PRICE" if u.cents < 0 else "UNKNOWN_SKU" if u.sku not in skus else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def batch_error(updates: list[PriceUpdate], skus: set[Sku]) -> str:
+    return fold(first_err, "", [item_error(u, skus) for u in updates])
+
+fn price_one(sku: Sku, cents: int, catalog: Catalog) -> PriceUpdate:
+    effects: catalog
+    raises:
+        INVALID_PRICE when cents < 0
+        UNKNOWN_SKU when cents >= 0 and sku not in old(catalog.skus)
+    ensures:
+        result == PriceUpdate(sku=sku, cents=cents)
+        catalog.set_price.calls == [(sku, cents)]
+    on raise:
+        catalog.set_price.calls == []
+    examples:
+        price_one("pen", 250, catalog=Catalog(skus={"pen", "ink"})) == PriceUpdate(sku="pen", cents=250)
+        price_one("pen", -1, catalog=Catalog(skus={"pen", "ink"})) raises INVALID_PRICE
+
+fn publish_list(updates: list[PriceUpdate], catalog: Catalog) -> PublishResult:
+    effects: catalog
+    raises:
+        INVALID_PRICE when batch_error(updates, old(catalog.skus)) == "INVALID_PRICE"
+        UNKNOWN_SKU when batch_error(updates, old(catalog.skus)) == "UNKNOWN_SKU"
+    ensures:
+        result == PublishResult(updated=len(updates))
+        catalog.set_price.calls == [(u.sku, u.cents) for u in updates]
+    on raise:
+        catalog.set_price.calls == []
+    examples:
+        publish_list([PriceUpdate(sku="pen", cents=250), PriceUpdate(sku="ink", cents=0)], catalog=Catalog(skus={"pen", "ink"})) == PublishResult(updated=2)
+        publish_list([PriceUpdate(sku="pen", cents=250), PriceUpdate(sku="nope", cents=10)], catalog=Catalog(skus={"pen", "ink"})) raises UNKNOWN_SKU

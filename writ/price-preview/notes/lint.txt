@@ -1,0 +1,3 @@
+ERROR preview  E_EVAL  contracts/preview.writ:26 failed to evaluate: old(...) is only available after a call
+preview: generated inputs satisfying `requires`: preview 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

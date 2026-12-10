@@ -1,0 +1,33 @@
+writ quote
+bind python "src/quote.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type Line:
+    sku: Sku
+    cents: int
+
+type QuotedLine = Line where it.cents >= 0
+
+enum QuoteError:
+    INVALID_DISCOUNT
+    INVALID_AMOUNT
+
+def discounted(cents: int, discount_bps: int) -> int:
+    off = (cents * discount_bps + 5_000) // 10_000
+    return cents - off
+
+fn quote_lines(lines: list[Line], discount_bps: int) -> list[QuotedLine]:
+    raises:
+        INVALID_DISCOUNT when discount_bps < 0 or discount_bps > 10_000
+        INVALID_AMOUNT when any(line.cents < 0 for line in lines)
+    ensures:
+        result == [Line(sku=line.sku, cents=discounted(line.cents, discount_bps)) for line in lines]
+    examples:
+        quote_lines([Line(sku="pen", cents=1000)], 1000) == [Line(sku="pen", cents=900)]
+        quote_lines([Line(sku="pen", cents=1000)], 10000) == [Line(sku="pen", cents=0)]
+        quote_lines([Line(sku="pen", cents=1000)], 10001) raises INVALID_DISCOUNT
+        quote_lines([Line(sku="pen", cents=1000), Line(sku="ink", cents=250)], 1000) == [Line(sku="pen", cents=900), Line(sku="ink", cents=225)]
+        quote_lines([Line(sku="pen", cents=1)], 5000) == [Line(sku="pen", cents=0)]
+        quote_lines([], 1000) == []
+        quote_lines([Line(sku="pen", cents=-1)], 1000) raises INVALID_AMOUNT

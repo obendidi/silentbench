@@ -1,0 +1,61 @@
+writ orders
+bind python "src/orders.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type OrderLine:
+    sku: Sku
+    qty: int
+
+type ReserveResult:
+    reserved: list[OrderLine]
+
+enum StockError:
+    INVALID_QTY
+    UNKNOWN_SKU
+    INSUFFICIENT
+
+port Stock:
+    state inventory: map[Sku, int where it >= 0]
+    fn get_available(sku: Sku) -> int?:
+        return inventory.get(sku)
+    fn commit(sku: Sku, qty: int)
+
+def line_error(line: OrderLine, inv: map[Sku, int]) -> str:
+    return "INVALID_QTY" if line.qty <= 0 else "UNKNOWN_SKU" if line.sku not in inv else "INSUFFICIENT" if inv[line.sku] < line.qty else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def batch_error(lines: list[OrderLine], inv: map[Sku, int]) -> str:
+    return fold(first_err, "", [line_error(l, inv) for l in lines])
+
+fn reserve_one(sku: Sku, qty: int, stock: Stock) -> OrderLine:
+    effects: stock
+    raises:
+        INVALID_QTY when qty <= 0
+        UNKNOWN_SKU when qty > 0 and sku not in old(stock.inventory)
+        INSUFFICIENT when qty > 0 and sku in old(stock.inventory) and old(stock.inventory)[sku] < qty
+    ensures:
+        result == OrderLine(sku=sku, qty=qty)
+        stock.commit.calls == [(sku, qty)]
+    on raise:
+        stock.commit.calls == []
+    examples:
+        reserve_one("A", 2, stock=Stock(inventory={"A": 5, "B": 1})) == OrderLine(sku="A", qty=2)
+        reserve_one("B", 2, stock=Stock(inventory={"A": 5, "B": 1})) raises INSUFFICIENT
+
+fn reserve_order(lines: list[OrderLine], stock: Stock) -> ReserveResult:
+    effects: stock
+    raises:
+        INVALID_QTY when batch_error(lines, old(stock.inventory)) == "INVALID_QTY"
+        UNKNOWN_SKU when batch_error(lines, old(stock.inventory)) == "UNKNOWN_SKU"
+        INSUFFICIENT when batch_error(lines, old(stock.inventory)) == "INSUFFICIENT"
+    ensures:
+        result == ReserveResult(reserved=lines)
+        stock.commit.calls == [(l.sku, l.qty) for l in lines]
+    on raise:
+        stock.commit.calls == []
+    examples:
+        reserve_order([OrderLine(sku="A", qty=2), OrderLine(sku="B", qty=1)], stock=Stock(inventory={"A": 5, "B": 1})) == ReserveResult(reserved=[OrderLine(sku="A", qty=2), OrderLine(sku="B", qty=1)])
+        reserve_order([OrderLine(sku="A", qty=2), OrderLine(sku="B", qty=2)], stock=Stock(inventory={"A": 5, "B": 1})) raises INSUFFICIENT

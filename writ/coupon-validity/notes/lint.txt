@@ -1,0 +1,2 @@
+coupons: generated inputs satisfying `requires`: check_coupon 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

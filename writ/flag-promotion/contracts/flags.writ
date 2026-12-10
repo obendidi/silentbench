@@ -1,0 +1,42 @@
+writ flags
+bind python "src/flags.py"
+
+type UserId = str where 1 <= len(it) <= 4
+type FlagStatus = str where it in {"draft", "review", "live", "disabled"}
+type Action = str where it in {"submit", "approve", "disable", "enable", "other"}
+type Role = str where it in {"author", "reviewer", "admin", "other"}
+
+type Flag:
+    status: FlagStatus
+    author_id: UserId
+
+type FlagState:
+    status: FlagStatus
+
+enum PromoteError:
+    FORBIDDEN
+    ILLEGAL_TRANSITION
+
+def action_applies(status: str, action: str) -> bool:
+    return status == "draft" and action == "submit" or status == "review" and action == "approve" or status == "live" and action == "disable" or status == "disabled" and action == "enable"
+
+def actor_allowed(flag: Flag, action: str, role: str, actor_id: UserId) -> bool:
+    return action == "submit" and role == "author" or action == "approve" and role == "reviewer" and actor_id != flag.author_id or action in {"disable", "enable"} and role == "admin"
+
+def next_status(action: str) -> FlagStatus:
+    return "review" if action == "submit" else "live" if action in {"approve", "enable"} else "disabled"
+
+fn promote(flag: Flag, action: Action, role: Role, actor_id: UserId) -> FlagState:
+    raises:
+        ILLEGAL_TRANSITION when not action_applies(flag.status, action)
+        FORBIDDEN when action_applies(flag.status, action) and not actor_allowed(flag, action, role, actor_id)
+    ensures:
+        result == FlagState(status=next_status(action))
+    examples:
+        promote(Flag(status="draft", author_id="u1"), "submit", "author", "u1") == FlagState(status="review")
+        promote(Flag(status="review", author_id="u1"), "approve", "reviewer", "u2") == FlagState(status="live")
+        promote(Flag(status="live", author_id="u1"), "disable", "admin", "u9") == FlagState(status="disabled")
+        promote(Flag(status="disabled", author_id="u1"), "enable", "admin", "u9") == FlagState(status="live")
+        promote(Flag(status="review", author_id="u1"), "approve", "reviewer", "u1") raises FORBIDDEN
+        promote(Flag(status="review", author_id="u1"), "approve", "author", "u2") raises FORBIDDEN
+        promote(Flag(status="review", author_id="u1"), "disable", "admin", "u9") raises ILLEGAL_TRANSITION

@@ -1,0 +1,26 @@
+writ tax
+bind python "src/tax.py"
+
+enum TaxError:
+    INVALID_RATE
+
+def div_half_away(numer: int, denom: int) -> int:
+    sign = 1 if numer >= 0 else -1
+    mag = abs(numer)
+    q = mag // denom
+    r = mag % denom
+    rounded = q + 1 if r * 2 >= denom else q
+    return sign * rounded
+
+fn tax_cents(net_cents: int, rate_bps: int) -> int:
+    raises:
+        INVALID_RATE when rate_bps < 0
+    ensures:
+        result == div_half_away(net_cents * rate_bps, 10_000)
+    examples:
+        tax_cents(10000, 825) == 825
+        tax_cents(0, 825) == 0
+        tax_cents(100, -1) raises INVALID_RATE
+        tax_cents(1, 5000) == 1
+        tax_cents(-1, 5000) == -1
+        tax_cents(1, 4999) == 0

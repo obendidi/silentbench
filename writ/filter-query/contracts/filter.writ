@@ -1,0 +1,90 @@
+writ filter
+bind python "src/filter.py"
+
+# Note: Writ v0.1 cannot type compound (`{"type": "and", "factors": [...]}` / `{"type": "or", "terms": [...]}`)
+# or numeric (`{"type": "cmp", ..., "value": 100}`) AST dicts: `type` is reserved (E_RESERVED on records),
+# enums hardcode `"tag"`, and maps require homogeneous values. Scoped to string `field:value` comparisons.
+type CmpKey = str where it in {"type", "field", "op", "value"}
+type CmpNode = map[CmpKey, str] where len(it) == 4
+
+type SingleState:
+    mode: str
+    field: str
+    val: str
+
+enum FilterError:
+    EMPTY_QUERY
+    BAD_QUERY
+
+def ascii_alpha() -> str:
+    return "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
+
+def ascii_ident() -> str:
+    return ascii_alpha() + "0123456789"
+
+def is_ws(ch: str) -> bool:
+    return ch != "" and ch.strip() == ""
+
+def chars(s: str) -> list[str]:
+    return [s[i] for i in range(len(s))]
+
+def bad_cmp() -> SingleState:
+    return SingleState(mode="err", field="", val="")
+
+def step_pre(st: SingleState, ch: str) -> SingleState:
+    start = SingleState(mode="field", field=ch, val="") if ch in ascii_alpha() else bad_cmp()
+    return st if is_ws(ch) else start
+
+def step_field(st: SingleState, ch: str) -> SingleState:
+    more = SingleState(mode="field", field=st.field + ch, val="")
+    colon = SingleState(mode="after_colon", field=st.field, val="") if ch == ":" else bad_cmp()
+    after = SingleState(mode="after_field", field=st.field, val="") if is_ws(ch) else colon
+    return more if ch in ascii_ident() else after
+
+def step_after_colon(st: SingleState, ch: str) -> SingleState:
+    bare = SingleState(mode="bare", field=st.field, val=ch) if ch in ascii_alpha() else bad_cmp()
+    val = SingleState(mode="quoted", field=st.field, val="") if ch == "\"" else bare
+    return st if is_ws(ch) else val
+
+def step_bare(st: SingleState, ch: str) -> SingleState:
+    more = SingleState(mode="bare", field=st.field, val=st.val + ch)
+    end = SingleState(mode="done", field=st.field, val=st.val) if is_ws(ch) else bad_cmp()
+    return more if ch in ascii_ident() else end
+
+def step_quoted(st: SingleState, ch: str) -> SingleState:
+    esc = SingleState(mode="esc", field=st.field, val=st.val)
+    close = SingleState(mode="done", field=st.field, val=st.val)
+    body = close if ch == "\"" else SingleState(mode="quoted", field=st.field, val=st.val + ch)
+    return esc if ch == "\\" else body
+
+def cmp_step(st: SingleState, ch: str) -> SingleState:
+    on_esc = SingleState(mode="quoted", field=st.field, val=st.val + ch) if ch in {"\\", "\""} else bad_cmp()
+    on_done = st if is_ws(ch) else bad_cmp()
+    on_af = st if is_ws(ch) else SingleState(mode="after_colon", field=st.field, val="") if ch == ":" else bad_cmp()
+    tail = step_quoted(st, ch) if st.mode == "quoted" else on_esc if st.mode == "esc" else on_done
+    mid = step_after_colon(st, ch) if st.mode == "after_colon" else step_bare(st, ch) if st.mode == "bare" else tail
+    low = step_field(st, ch) if st.mode == "field" else on_af if st.mode == "after_field" else mid
+    top = step_pre(st, ch) if st.mode == "pre" else low
+    return st if st.mode == "err" else top
+
+def run_cmp(text: str) -> SingleState:
+    return fold(cmp_step, SingleState(mode="pre", field="", val=""), chars(text))
+
+def non_compound(text: str) -> bool:
+    words = text.split(" ")
+    return all(ch not in "<>=()" for ch in chars(text)) and "AND" not in words and "OR" not in words
+
+fn parse_filter(text: str) -> CmpNode:
+    requires:
+        non_compound(text)
+    raises:
+        EMPTY_QUERY when text.strip() == ""
+        BAD_QUERY when text.strip() != "" and run_cmp(text).mode not in {"bare", "done"}
+    ensures:
+        result == {"type": "cmp", "field": run_cmp(text).field, "op": "=", "value": run_cmp(text).val}
+    examples:
+        parse_filter("status:paid") == {"type": "cmp", "field": "status", "op": "=", "value": "paid"}
+        parse_filter("   ") raises EMPTY_QUERY
+        parse_filter("status:") raises BAD_QUERY
+        parse_filter("name:\"a AND b\"") == {"type": "cmp", "field": "name", "op": "=", "value": "a AND b"}
+        parse_filter("name:\"say \\\"hi\\\"\"") == {"type": "cmp", "field": "name", "op": "=", "value": "say \"hi\""}

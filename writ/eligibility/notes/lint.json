@@ -1,0 +1,39 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/eligible.writ",
+          "line": 36,
+          "message": "contracts/eligible.writ:36 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/eligible.writ",
+          "line": 37,
+          "message": "contracts/eligible.writ:37 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/eligible.writ",
+      "lint": {
+        "requires_acceptance": {
+          "eligible": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "eligible"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

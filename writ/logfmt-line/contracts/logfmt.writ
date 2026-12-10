@@ -1,0 +1,78 @@
+writ logfmt
+bind python "src/logfmt.py"
+
+type LogfmtState:
+    mode: str
+    out: map[str, str]
+    key: str
+    val: str
+
+enum LogfmtError:
+    BAD_LOG
+
+def key_start() -> str:
+    return "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"
+
+def key_chars() -> str:
+    return key_start() + "0123456789"
+
+def is_ws(ch: str) -> bool:
+    return ch != "" and ch.strip() == ""
+
+def chars(s: str) -> list[str]:
+    return [s[i] for i in range(len(s))]
+
+def bad_log(st: LogfmtState) -> LogfmtState:
+    return LogfmtState(mode="err", out=st.out, key="", val="")
+
+def step_ws(st: LogfmtState, ch: str) -> LogfmtState:
+    start = LogfmtState(mode="key", out=st.out, key=ch, val="") if ch in key_start() else bad_log(st)
+    return st if is_ws(ch) else start
+
+def step_key(st: LogfmtState, ch: str) -> LogfmtState:
+    more = LogfmtState(mode="key", out=st.out, key=st.key + ch, val="")
+    eq = LogfmtState(mode="val_start", out=st.out, key=st.key, val="") if ch == "=" else bad_log(st)
+    return more if ch in key_chars() else eq
+
+def step_val_start(st: LogfmtState, ch: str) -> LogfmtState:
+    empty_val = LogfmtState(mode="ws", out=st.out | {st.key: ""}, key="", val="")
+    unq = empty_val if is_ws(ch) else LogfmtState(mode="bare", out=st.out, key=st.key, val=ch)
+    return LogfmtState(mode="quoted", out=st.out, key=st.key, val="") if ch == "\"" else unq
+
+def step_bare(st: LogfmtState, ch: str) -> LogfmtState:
+    done = LogfmtState(mode="ws", out=st.out | {st.key: st.val}, key="", val="")
+    return done if is_ws(ch) else LogfmtState(mode="bare", out=st.out, key=st.key, val=st.val + ch)
+
+def step_quoted(st: LogfmtState, ch: str) -> LogfmtState:
+    esc = LogfmtState(mode="esc", out=st.out, key=st.key, val=st.val)
+    done = LogfmtState(mode="ws", out=st.out | {st.key: st.val}, key="", val="")
+    body = done if ch == "\"" else LogfmtState(mode="quoted", out=st.out, key=st.key, val=st.val + ch)
+    return esc if ch == "\\" else body
+
+def logfmt_step(st: LogfmtState, ch: str) -> LogfmtState:
+    on_esc = LogfmtState(mode="quoted", out=st.out, key=st.key, val=st.val + ch) if ch in {"\\", "\""} else bad_log(st)
+    tail = step_quoted(st, ch) if st.mode == "quoted" else on_esc
+    mid = step_val_start(st, ch) if st.mode == "val_start" else step_bare(st, ch) if st.mode == "bare" else tail
+    top = step_ws(st, ch) if st.mode == "ws" else step_key(st, ch) if st.mode == "key" else mid
+    return st if st.mode == "err" else top
+
+def run_logfmt(line: str) -> LogfmtState:
+    return fold(logfmt_step, LogfmtState(mode="ws", out={}, key="", val=""), chars(line))
+
+def final_map(st: LogfmtState) -> map[str, str]:
+    on_val = st.out | {st.key: ""} if st.mode == "val_start" else st.out | {st.key: st.val}
+    return st.out if st.mode == "ws" else on_val
+
+fn parse_logfmt(line: str) -> map[str, str]:
+    raises:
+        BAD_LOG when run_logfmt(line).mode not in {"ws", "val_start", "bare"}
+    ensures:
+        result == final_map(run_logfmt(line))
+    examples:
+        parse_logfmt("level=info msg=hi") == {"level": "info", "msg": "hi"}
+        parse_logfmt("") == {}
+        parse_logfmt("msg=\"hello world\" level=info") == {"msg": "hello world", "level": "info"}
+        parse_logfmt("a=1 a=2") == {"a": "2"}
+        parse_logfmt("msg=\"say \\\"hi\\\"\"") == {"msg": "say \"hi\""}
+        parse_logfmt("msg=\"café\"") == {"msg": "café"}
+        parse_logfmt("broken") raises BAD_LOG

@@ -1,0 +1,11 @@
+{
+  "command": "gaps",
+  "exit_code": 0,
+  "failures": [],
+  "gaps": [],
+  "notes": [],
+  "ok": true,
+  "skipped": [],
+  "unrecordable": [],
+  "writ": "0.1.0"
+}

@@ -1,0 +1,24 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/receipt.writ",
+      "lint": {
+        "requires_acceptance": {
+          "render_receipt": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "receipt"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "weak": 0,
+  "writ": "0.1.0"
+}

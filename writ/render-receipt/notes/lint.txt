@@ -1,0 +1,2 @@
+receipt: generated inputs satisfying `requires`: render_receipt 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

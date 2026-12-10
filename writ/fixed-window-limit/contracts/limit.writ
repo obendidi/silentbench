@@ -1,0 +1,58 @@
+writ limit
+bind python "src/limit.py"
+
+type RateKey = str where 1 <= len(it) <= 6
+
+type BucketState:
+    window_start: int
+    count: int where it >= 0
+
+type AllowResult:
+    allowed: bool
+    remaining: int
+
+enum LimitError:
+    INVALID_LIMIT
+
+port Clock:
+    state time: int
+    fn now() -> int:
+        return time
+
+port Store:
+    state buckets: map[RateKey, BucketState]
+    fn get(key: RateKey) -> BucketState?:
+        return buckets.get(key)
+    fn set(key: RateKey, bucket: BucketState):
+        buckets = buckets | {key: bucket}
+
+def win_start(now: int, window_ms: int) -> int:
+    return now - now % window_ms
+
+def current_count(key: RateKey, start: int, buckets: map[RateKey, BucketState]) -> int:
+    return buckets[key].count if key in buckets and buckets[key].window_start == start else 0
+
+def expected_allow(key: RateKey, limit: int, window_ms: int, now: int, buckets: map[RateKey, BucketState]) -> AllowResult:
+    used = current_count(key, win_start(now, window_ms), buckets)
+    return AllowResult(allowed=true, remaining=limit - (used + 1)) if used < limit else AllowResult(allowed=false, remaining=0)
+
+def expected_buckets(key: RateKey, limit: int, window_ms: int, now: int, buckets: map[RateKey, BucketState]) -> map[RateKey, BucketState]:
+    start = win_start(now, window_ms)
+    used = current_count(key, start, buckets)
+    next_count = used + 1 if used < limit else used
+    return buckets | {key: BucketState(window_start=start, count=next_count)}
+
+fn allow(key: RateKey, limit: int, window_ms: int, clock: Clock, store: Store) -> AllowResult:
+    effects: clock, store
+    raises:
+        INVALID_LIMIT when limit < 1 or window_ms < 1
+    ensures:
+        result == expected_allow(key, limit, window_ms, old(clock.time), old(store.buckets))
+        store.buckets == expected_buckets(key, limit, window_ms, old(clock.time), old(store.buckets))
+    examples:
+        allow("ip", 2, 1000, clock=Clock(time=1000), store=Store(buckets={})) == AllowResult(allowed=true, remaining=1)
+        allow("ip", 2, 1000, clock=Clock(time=1500), store=Store(buckets={"ip": BucketState(window_start=1000, count=1)})) == AllowResult(allowed=true, remaining=0)
+        allow("ip", 2, 1000, clock=Clock(time=1600), store=Store(buckets={"ip": BucketState(window_start=1000, count=2)})) == AllowResult(allowed=false, remaining=0)
+        allow("ip", 0, 1000, clock=Clock(time=1000), store=Store(buckets={})) raises INVALID_LIMIT
+        allow("ip", 1, 1000, clock=Clock(time=1500), store=Store(buckets={"ip": BucketState(window_start=1000, count=1)})) == AllowResult(allowed=false, remaining=0)
+        allow("ip", 1, 1000, clock=Clock(time=2000), store=Store(buckets={"ip": BucketState(window_start=1000, count=1)})) == AllowResult(allowed=true, remaining=0)

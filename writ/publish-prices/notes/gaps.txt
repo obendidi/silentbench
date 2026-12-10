@@ -1,0 +1,7 @@
+1 behavior your contract leaves open that can't be recorded as examples yet:
+  catalog_pub.publish_list
+     call: publish_list([PriceUpdate(sku="a", cents=-1)], catalog=Catalog(skus={"a", "b", "c", "pen"}))
+     where: src/catalog_pub.py:10 lines 12-13 run before lines 10-11
+     why: the behaviors differ only in port calls, which an example cannot state
+
+writ gaps: no question to answer.

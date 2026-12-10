@@ -1,0 +1,24 @@
+writ split
+bind python "src/split.py"
+
+type PartySize = int where it <= 100
+
+enum SplitError:
+    INVALID_SPLIT
+    INVALID_AMOUNT
+
+fn split_cents(cents: int, people: PartySize) -> list[int]:
+    raises:
+        INVALID_SPLIT when people <= 0
+        INVALID_AMOUNT when cents < 0
+    ensures:
+        len(result) == people
+        sum(result) == cents
+        result == [cents // people + 1 if i < cents % people else cents // people for i in range(people)]
+    examples:
+        split_cents(100, 4) == [25, 25, 25, 25]
+        split_cents(0, 3) == [0, 0, 0]
+        split_cents(10, 0) raises INVALID_SPLIT
+        split_cents(100, 3) == [34, 33, 33]
+        split_cents(2, 5) == [1, 1, 0, 0, 0]
+        split_cents(-5, 2) raises INVALID_AMOUNT

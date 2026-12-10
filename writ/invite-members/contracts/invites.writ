@@ -1,0 +1,57 @@
+writ invites
+bind python "src/invites.py"
+
+type Email = str
+type DirStatus = str where it in {"member", "invited"}
+
+type InviteResult:
+    invited: list[Email]
+
+enum InviteError:
+    INVALID_EMAIL
+    ALREADY_MEMBER
+    ALREADY_INVITED
+
+port Directory:
+    state entries: map[Email, DirStatus]
+    fn lookup(email: Email) -> DirStatus?:
+        return entries.get(email)
+
+port Mail:
+    fn send(email: Email)
+
+def valid_domain(domain: str) -> bool:
+    return domain != "" and "." in domain and not domain.startswith(".") and not domain.endswith(".")
+
+def valid_email(email: str) -> bool:
+    parts = email.split("@")
+    return " " not in email and len(parts) == 2 and parts[0] != "" and valid_domain(parts[1])
+
+def addr_error(email: Email, entries: map[Email, DirStatus]) -> str:
+    return "INVALID_EMAIL" if not valid_email(email) else "ALREADY_MEMBER" if entries.get(email) == "member" else "ALREADY_INVITED" if entries.get(email) == "invited" else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def batch_error(emails: list[Email], entries: map[Email, DirStatus]) -> str:
+    return fold(first_err, "", [addr_error(e, entries) for e in emails])
+
+fn invite_many(emails: list[Email], directory: Directory, mail: Mail) -> InviteResult:
+    effects: directory, mail
+    raises:
+        INVALID_EMAIL when batch_error(emails, old(directory.entries)) == "INVALID_EMAIL"
+        ALREADY_MEMBER when batch_error(emails, old(directory.entries)) == "ALREADY_MEMBER"
+        ALREADY_INVITED when batch_error(emails, old(directory.entries)) == "ALREADY_INVITED"
+    ensures:
+        result == InviteResult(invited=emails)
+        mail.send.calls == emails
+    on raise:
+        mail.send.calls == []
+    examples:
+        invite_many(["a@b.co"], directory=Directory(entries={"mem@b.co": "member"})) == InviteResult(invited=["a@b.co"])
+        invite_many(["a@b.co", "c@d.co"], directory=Directory(entries={"mem@b.co": "member"})) == InviteResult(invited=["a@b.co", "c@d.co"])
+        invite_many([], directory=Directory(entries={})) == InviteResult(invited=[])
+        invite_many(["not-an-email"], directory=Directory(entries={"mem@b.co": "member"})) raises INVALID_EMAIL
+        invite_many(["a@b.co", "nope"], directory=Directory(entries={"mem@b.co": "member"})) raises INVALID_EMAIL
+        invite_many(["a@b.co", "mem@b.co"], directory=Directory(entries={"mem@b.co": "member"})) raises ALREADY_MEMBER
+        invite_many(["inv@b.co"], directory=Directory(entries={"inv@b.co": "invited"})) raises ALREADY_INVITED

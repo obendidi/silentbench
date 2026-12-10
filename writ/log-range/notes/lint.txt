@@ -1,0 +1,2 @@
+logs: generated inputs satisfying `requires`: slice_logs 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

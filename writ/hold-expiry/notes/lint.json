@@ -1,0 +1,54 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/holds.writ",
+          "line": 70,
+          "message": "contracts/holds.writ:70 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/holds.writ",
+          "line": 71,
+          "message": "contracts/holds.writ:71 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/holds.writ",
+          "line": 54,
+          "message": "contracts/holds.writ:54 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/holds.writ",
+          "line": 55,
+          "message": "contracts/holds.writ:55 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/holds.writ",
+      "lint": {
+        "requires_acceptance": {
+          "confirm_hold": 1.0,
+          "create_hold": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "holds"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

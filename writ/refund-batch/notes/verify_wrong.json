@@ -1,0 +1,310 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/refunds.writ",
+      "module": "refunds",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/refunds.py:refund_batch",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 1507,
+              "name": "refund_batch",
+              "returned": 91,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "refund_batch([RefundItem(invoice_id=\"a\", cents=1), RefundItem(invoice_id=\"a\", cents=0)], ledger=Ledger(balances={\"a\": 1}))",
+                  "clause": {
+                    "index": 0,
+                    "kind": "on_raise",
+                    "line": 48,
+                    "text": "ledger.post.calls == []"
+                  },
+                  "code": "V_ON_RAISE",
+                  "contract": "refunds",
+                  "detail": {
+                    "left": "[(\"a\", 1)]",
+                    "op": "==",
+                    "right": "[]"
+                  },
+                  "file": "contracts/refunds.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 48,
+                  "message": "`on raise` condition does not hold after raising INVALID_AMOUNT",
+                  "name": "refund_batch",
+                  "observed": {
+                    "port_calls": [
+                      "ledger.refundable(\"a\")",
+                      "ledger.post(\"a\", 1)",
+                      "events.emit(\"refunded\", RefundItem(invoice_id=\"a\", cents=1))"
+                    ],
+                    "raised": "INVALID_AMOUNT",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if cents > refundable:",
+                      "file": "wrong/refunds.py",
+                      "line": 18,
+                      "locals": {}
+                    },
+                    {
+                      "code": "ledger.post(invoice_id, cents)",
+                      "file": "wrong/refunds.py",
+                      "line": 20,
+                      "locals": {}
+                    },
+                    {
+                      "code": "events.emit(\"refunded\", {\"invoice_id\": invoice_id, \"cents\": cents})",
+                      "file": "wrong/refunds.py",
+                      "line": 21,
+                      "locals": {}
+                    },
+                    {
+                      "code": "total += cents",
+                      "file": "wrong/refunds.py",
+                      "line": 22,
+                      "locals": {
+                        "total": "1"
+                      }
+                    },
+                    {
+                      "code": "count += 1",
+                      "file": "wrong/refunds.py",
+                      "line": 23,
+                      "locals": {
+                        "count": "1"
+                      }
+                    },
+                    {
+                      "code": "for item in items:",
+                      "file": "wrong/refunds.py",
+                      "line": 10,
+                      "locals": {
+                        "item": "{'invoice_id': 'a', 'cents': 0}"
+                      }
+                    },
+                    {
+                      "code": "cents = item[\"cents\"]",
+                      "file": "wrong/refunds.py",
+                      "line": 11,
+                      "locals": {
+                        "cents": "0"
+                      }
+                    },
+                    {
+                      "code": "invoice_id = item[\"invoice_id\"]",
+                      "file": "wrong/refunds.py",
+                      "line": 12,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if type(cents) is not int or cents <= 0:",
+                      "file": "wrong/refunds.py",
+                      "line": 13,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/refunds.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/refunds.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"INVALID_AMOUNT\")",
+                      "file": "wrong/refunds.py",
+                      "line": 14,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "refund_batch([RefundItem(invoice_id=\"a\", cents=1), RefundItem(invoice_id=\"a\", cents=0)], ledger=Ledger(balances={\"a\": 1}))",
+                  "clause": null,
+                  "code": "V_NOT_TRANSACTIONAL",
+                  "contract": "refunds",
+                  "detail": null,
+                  "file": "contracts/refunds.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": null,
+                  "message": "raised INVALID_AMOUNT after calling sink methods of ledger",
+                  "name": "refund_batch",
+                  "observed": {
+                    "port_calls": [
+                      "ledger.refundable(\"a\")",
+                      "ledger.post(\"a\", 1)",
+                      "events.emit(\"refunded\", RefundItem(invoice_id=\"a\", cents=1))"
+                    ],
+                    "raised": "INVALID_AMOUNT",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if cents > refundable:",
+                      "file": "wrong/refunds.py",
+                      "line": 18,
+                      "locals": {}
+                    },
+                    {
+                      "code": "ledger.post(invoice_id, cents)",
+                      "file": "wrong/refunds.py",
+                      "line": 20,
+                      "locals": {}
+                    },
+                    {
+                      "code": "events.emit(\"refunded\", {\"invoice_id\": invoice_id, \"cents\": cents})",
+                      "file": "wrong/refunds.py",
+                      "line": 21,
+                      "locals": {}
+                    },
+                    {
+                      "code": "total += cents",
+                      "file": "wrong/refunds.py",
+                      "line": 22,
+                      "locals": {
+                        "total": "1"
+                      }
+                    },
+                    {
+                      "code": "count += 1",
+                      "file": "wrong/refunds.py",
+                      "line": 23,
+                      "locals": {
+                        "count": "1"
+                      }
+                    },
+                    {
+                      "code": "for item in items:",
+                      "file": "wrong/refunds.py",
+                      "line": 10,
+                      "locals": {
+                        "item": "{'invoice_id': 'a', 'cents': 0}"
+                      }
+                    },
+                    {
+                      "code": "cents = item[\"cents\"]",
+                      "file": "wrong/refunds.py",
+                      "line": 11,
+                      "locals": {
+                        "cents": "0"
+                      }
+                    },
+                    {
+                      "code": "invoice_id = item[\"invoice_id\"]",
+                      "file": "wrong/refunds.py",
+                      "line": 12,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if type(cents) is not int or cents <= 0:",
+                      "file": "wrong/refunds.py",
+                      "line": 13,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/refunds.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/refunds.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"INVALID_AMOUNT\")",
+                      "file": "wrong/refunds.py",
+                      "line": 14,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/refunds.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "cf1efbfa05154bac1abe567233aec2a7a8c34754cdf380208f4d2246b89ee371",
+        "module": "refunds",
+        "path": "contracts/refunds.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/refunds.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `refunds` is not sealed (writ.lock does not list it)",
+        "module": "refunds"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_NOT_TRANSACTIONAL": 1,
+      "V_ON_RAISE": 1
+    },
+    "contracts": 1,
+    "duration_ms": 1841,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 2,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

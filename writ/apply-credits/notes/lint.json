@@ -1,0 +1,53 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/credits.writ",
+          "line": 40,
+          "message": "contracts/credits.writ:40 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/credits.writ",
+          "line": 41,
+          "message": "contracts/credits.writ:41 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/credits.writ",
+          "line": 42,
+          "message": "contracts/credits.writ:42 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/credits.writ",
+          "line": 43,
+          "message": "contracts/credits.writ:43 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/credits.writ",
+      "lint": {
+        "requires_acceptance": {
+          "apply_credits": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "credits"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

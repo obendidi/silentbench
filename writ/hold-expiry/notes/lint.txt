@@ -1,0 +1,6 @@
+ERROR holds  E_EVAL  contracts/holds.writ:70 failed to evaluate: old(...) is only available after a call
+ERROR holds  E_EVAL  contracts/holds.writ:71 failed to evaluate: old(...) is only available after a call
+ERROR holds  E_EVAL  contracts/holds.writ:54 failed to evaluate: old(...) is only available after a call
+ERROR holds  E_EVAL  contracts/holds.writ:55 failed to evaluate: old(...) is only available after a call
+holds: generated inputs satisfying `requires`: confirm_hold 100%, create_hold 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

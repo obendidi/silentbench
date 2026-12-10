@@ -1,0 +1,4 @@
+WEAK config.deep_copy  a function that memorizes the examples and otherwise returns its argument `value` unchanged satisfies this contract
+  trivial implementation: memorizes the examples and otherwise returns its argument `value` unchanged
+config: generated inputs satisfying `requires`: deep_copy 100%, resolve_config 100%
+writ lint: 1 contract function(s) are satisfied by a trivial implementation; strengthen `ensures` or add examples.

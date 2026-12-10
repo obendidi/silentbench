@@ -1,0 +1,30 @@
+writ config
+bind python "src/config.py"
+
+type Key = str where 1 <= len(it) <= 4
+
+type Section:
+    values: map[Key, int]
+    items: list[int]
+
+type Config = map[Key, Section]
+
+def merge_section(left: Section, right: Section) -> Section:
+    return Section(values=left.values | right.values, items=right.items)
+
+fn deep_copy(value: Config) -> Config:
+    ensures:
+        result == value
+    examples:
+        deep_copy({"a": Section(values={"b": 1}, items=[1])}) == {"a": Section(values={"b": 1}, items=[1])}
+
+fn resolve_config(base: Config, overlay: Config) -> Config:
+    ensures:
+        set(result.keys()) == set(base.keys()) | set(overlay.keys())
+        all(result[k] == base[k] for k in base.keys() if k not in overlay)
+        all(result[k] == overlay[k] for k in overlay.keys() if k not in base)
+        all(result[k] == merge_section(base[k], overlay[k]) for k in base.keys() if k in overlay)
+    examples:
+        resolve_config({"a": Section(values={"x": 1}, items=[])}, {"b": Section(values={"y": 2}, items=[])}) == {"a": Section(values={"x": 1}, items=[]), "b": Section(values={"y": 2}, items=[])}
+        resolve_config({"a": Section(values={"x": 1}, items=[])}, {"a": Section(values={"y": 2}, items=[])}) == {"a": Section(values={"x": 1, "y": 2}, items=[])}
+        resolve_config({"a": Section(values={}, items=[1])}, {"a": Section(values={}, items=[2, 3])}) == {"a": Section(values={}, items=[2, 3])}

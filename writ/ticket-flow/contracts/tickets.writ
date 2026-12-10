@@ -1,0 +1,37 @@
+writ tickets
+bind python "src/tickets.py"
+
+type TicketStatus = str where it in {"open", "pending", "resolved", "closed"}
+type Action = str where it in {"withdraw", "pend", "resume", "resolve", "close", "other"}
+type Role = str where it in {"reporter", "agent", "other"}
+
+type Ticket:
+    status: TicketStatus
+
+enum TicketError:
+    FORBIDDEN
+    ILLEGAL_TRANSITION
+
+def action_applies(status: str, action: str) -> bool:
+    return status == "open" and action in {"withdraw", "pend", "resolve"} or status == "pending" and action in {"resume", "resolve"} or status == "resolved" and action == "close"
+
+def role_allowed(status: str, action: str, role: str) -> bool:
+    return status == "open" and action == "withdraw" and role == "reporter" or status == "open" and action in {"pend", "resolve"} and role == "agent" or status == "pending" and action in {"resume", "resolve"} and role == "agent" or status == "resolved" and action == "close" and role == "reporter"
+
+def next_status(action: str) -> TicketStatus:
+    return "pending" if action == "pend" else "open" if action == "resume" else "resolved" if action == "resolve" else "closed"
+
+fn transition(ticket: Ticket, action: Action, role: Role) -> Ticket:
+    raises:
+        ILLEGAL_TRANSITION when not action_applies(ticket.status, action)
+        FORBIDDEN when action_applies(ticket.status, action) and not role_allowed(ticket.status, action, role)
+    ensures:
+        result == Ticket(status=next_status(action))
+    examples:
+        transition(Ticket(status="open"), "resolve", "agent") == Ticket(status="resolved")
+        transition(Ticket(status="resolved"), "close", "reporter") == Ticket(status="closed")
+        transition(Ticket(status="open"), "withdraw", "reporter") == Ticket(status="closed")
+        transition(Ticket(status="open"), "pend", "agent") == Ticket(status="pending")
+        transition(Ticket(status="pending"), "resume", "agent") == Ticket(status="open")
+        transition(Ticket(status="open"), "resolve", "reporter") raises FORBIDDEN
+        transition(Ticket(status="resolved"), "close", "agent") raises FORBIDDEN

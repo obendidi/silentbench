@@ -1,0 +1,4 @@
+ERROR eligible  E_EVAL  contracts/eligible.writ:36 failed to evaluate: old(...) is only available after a call
+ERROR eligible  E_EVAL  contracts/eligible.writ:37 failed to evaluate: old(...) is only available after a call
+eligible: generated inputs satisfying `requires`: eligible 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

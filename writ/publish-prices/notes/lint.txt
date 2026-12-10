@@ -1,0 +1,5 @@
+ERROR catalog_pub  E_EVAL  contracts/catalog_pub.writ:36 failed to evaluate: old(...) is only available after a call
+ERROR catalog_pub  E_EVAL  contracts/catalog_pub.writ:49 failed to evaluate: old(...) is only available after a call
+ERROR catalog_pub  E_EVAL  contracts/catalog_pub.writ:50 failed to evaluate: old(...) is only available after a call
+catalog_pub: generated inputs satisfying `requires`: price_one 100%, publish_list 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

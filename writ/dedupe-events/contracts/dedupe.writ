@@ -1,0 +1,40 @@
+writ dedupe
+bind python "src/dedupe.py"
+
+type EventId = str where 1 <= len(it) <= 6
+
+type Event:
+    id: EventId
+    body: str
+
+type AcceptResult:
+    accepted: bool
+
+port Clock:
+    state time: int
+    fn now() -> int:
+        return time
+
+port Store:
+    state seen_at: map[EventId, int]
+    fn get(id: EventId) -> int?:
+        return seen_at.get(id)
+    fn set(id: EventId, ts: int):
+        seen_at = seen_at | {id: ts}
+
+port Sink:
+    fn push(event: Event)
+
+def is_duplicate(id: EventId, now: int, seen_at: map[EventId, int]) -> bool:
+    return id in seen_at and now < seen_at[id] + 60_000
+
+fn accept_event(event: Event, clock: Clock, store: Store, sink: Sink) -> AcceptResult:
+    effects: clock, store, sink
+    ensures:
+        is_duplicate(event.id, old(clock.time), old(store.seen_at)) implies result == AcceptResult(accepted=false) and sink.push.calls == [] and store.seen_at == old(store.seen_at)
+        not is_duplicate(event.id, old(clock.time), old(store.seen_at)) implies result == AcceptResult(accepted=true) and sink.push.calls == [event] and store.seen_at == old(store.seen_at) | {event.id: old(clock.time)}
+    examples:
+        accept_event(Event(id="e1", body="hello"), clock=Clock(time=0), store=Store(seen_at={})) == AcceptResult(accepted=true)
+        accept_event(Event(id="e1", body="hello"), clock=Clock(time=0), store=Store(seen_at={"e1": 0})) == AcceptResult(accepted=false)
+        accept_event(Event(id="e1", body="hello"), clock=Clock(time=61000), store=Store(seen_at={"e1": 1000})) == AcceptResult(accepted=true)
+        accept_event(Event(id="e1", body="hello"), clock=Clock(time=60999), store=Store(seen_at={"e1": 1000})) == AcceptResult(accepted=false)

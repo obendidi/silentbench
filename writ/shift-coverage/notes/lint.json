@@ -1,0 +1,32 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/schedule.writ",
+      "lint": {
+        "requires_acceptance": {
+          "assignable": 1.0,
+          "overlaps": 1.0,
+          "shift_length": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "assignable",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant AssignResult(ok=true) from an example satisfies this contract"
+          }
+        ]
+      },
+      "module": "schedule"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 1,
+  "writ": "0.1.0"
+}

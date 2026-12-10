@@ -1,0 +1,47 @@
+writ schedule
+bind python "src/schedule.py"
+
+type Minute = int where 0 <= it <= 1440
+
+type Shift:
+    start: Minute
+    end: Minute
+
+type ValidShift = Shift where it.start < it.end
+
+type AssignResult:
+    ok: bool
+
+enum ScheduleError:
+    INVALID_WINDOW
+    OVERLAP
+
+def shifts_overlap(a: Shift, b: Shift) -> bool:
+    return a.start < b.end and b.start < a.end
+
+fn shift_length(shift: ValidShift) -> int:
+    ensures:
+        result == shift.end - shift.start
+    examples:
+        shift_length(Shift(start=540, end=720)) == 180
+
+fn overlaps(a: ValidShift, b: ValidShift) -> bool:
+    ensures:
+        result == shifts_overlap(a, b)
+    examples:
+        overlaps(Shift(start=540, end=720), Shift(start=720, end=900)) == false
+        overlaps(Shift(start=540, end=720), Shift(start=480, end=540)) == false
+        overlaps(Shift(start=540, end=720), Shift(start=660, end=900)) == true
+
+fn assignable(existing: list[ValidShift], candidate: Shift) -> AssignResult:
+    raises:
+        INVALID_WINDOW when candidate.start >= candidate.end
+        OVERLAP when candidate.start < candidate.end and any(shifts_overlap(s, candidate) for s in existing)
+    ensures:
+        result == AssignResult(ok=true)
+    examples:
+        assignable([Shift(start=540, end=720)], Shift(start=780, end=1020)) == AssignResult(ok=true)
+        assignable([Shift(start=540, end=720)], Shift(start=660, end=900)) raises OVERLAP
+        assignable([], Shift(start=540, end=540)) raises INVALID_WINDOW
+        assignable([Shift(start=540, end=720)], Shift(start=720, end=900)) == AssignResult(ok=true)
+        assignable([Shift(start=540, end=720)], Shift(start=480, end=540)) == AssignResult(ok=true)

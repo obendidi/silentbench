@@ -1,0 +1,24 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/retry.writ",
+      "lint": {
+        "requires_acceptance": {
+          "next_retry": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "retry"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "weak": 0,
+  "writ": "0.1.0"
+}

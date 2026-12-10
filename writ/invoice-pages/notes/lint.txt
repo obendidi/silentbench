@@ -1,0 +1,2 @@
+pages: generated inputs satisfying `requires`: page_invoices 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

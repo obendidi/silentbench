@@ -1,0 +1,30 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/mentions.writ",
+      "lint": {
+        "requires_acceptance": {
+          "mentions": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "mentions",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value []",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value [] satisfies this contract"
+          }
+        ]
+      },
+      "module": "mentions"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 1,
+  "writ": "0.1.0"
+}

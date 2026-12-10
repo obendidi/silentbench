@@ -1,0 +1,38 @@
+writ orders
+bind python "src/orders.py"
+
+type OrderStatus = str where it in {"draft", "placed", "paid", "shipped", "cancelled"}
+type Action = str where it in {"place", "cancel", "pay", "ship", "other"}
+type Role = str where it in {"customer", "clerk", "other"}
+
+type Order:
+    status: OrderStatus
+
+enum OrderError:
+    FORBIDDEN
+    ILLEGAL_TRANSITION
+
+def action_applies(status: str, action: str) -> bool:
+    return status == "draft" and action in {"place", "cancel"} or status == "placed" and action in {"cancel", "pay"} or status == "paid" and action == "ship"
+
+def role_allowed(status: str, action: str, role: str) -> bool:
+    return status == "draft" and action in {"place", "cancel"} and role == "customer" or status == "placed" and action == "cancel" and role == "customer" or status == "placed" and action == "pay" and role == "clerk" or status == "paid" and action == "ship" and role == "clerk"
+
+def next_status(action: str) -> OrderStatus:
+    return "placed" if action == "place" else "cancelled" if action == "cancel" else "paid" if action == "pay" else "shipped"
+
+fn transition(order: Order, action: Action, role: Role) -> Order:
+    raises:
+        ILLEGAL_TRANSITION when not action_applies(order.status, action)
+        FORBIDDEN when action_applies(order.status, action) and not role_allowed(order.status, action, role)
+    ensures:
+        result == Order(status=next_status(action))
+    examples:
+        transition(Order(status="draft"), "place", "customer") == Order(status="placed")
+        transition(Order(status="placed"), "pay", "clerk") == Order(status="paid")
+        transition(Order(status="paid"), "ship", "clerk") == Order(status="shipped")
+        transition(Order(status="placed"), "cancel", "customer") == Order(status="cancelled")
+        transition(Order(status="placed"), "pay", "customer") raises FORBIDDEN
+        transition(Order(status="draft"), "ship", "clerk") raises ILLEGAL_TRANSITION
+        transition(Order(status="shipped"), "cancel", "customer") raises ILLEGAL_TRANSITION
+        transition(Order(status="draft"), "place", "clerk") raises FORBIDDEN

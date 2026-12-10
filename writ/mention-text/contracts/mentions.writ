@@ -1,0 +1,56 @@
+writ mentions
+bind python "src/mentions.py"
+
+type MentionState:
+    in_code: bool
+    escaped: bool
+    prev_name: bool
+    reading: bool
+    cur: str
+    found: list[str]
+
+enum MentionError:
+    BAD_TEXT
+
+def name_chars() -> str:
+    return "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_"
+
+def chars(s: str) -> list[str]:
+    return [s[i] for i in range(len(s))]
+
+def normal_char(in_code: bool, escaped: bool, prev_name: bool, found: list[str], ch: str) -> MentionState:
+    toggle = MentionState(in_code=not in_code, escaped=false, prev_name=false, reading=false, cur="", found=found)
+    esc = MentionState(in_code=in_code, escaped=true, prev_name=false, reading=false, cur="", found=found)
+    skip_at = MentionState(in_code=in_code, escaped=false, prev_name=false, reading=false, cur="", found=found)
+    start_at = MentionState(in_code=in_code, escaped=false, prev_name=false, reading=true, cur="", found=found)
+    plain = MentionState(in_code=in_code, escaped=false, prev_name=ch in name_chars(), reading=false, cur="", found=found)
+    after_esc_at = start_at if ch == "@" and not in_code and not prev_name else plain
+    after_slash = skip_at if ch == "@" and escaped else after_esc_at
+    after_tick = esc if ch == "\\" else after_slash
+    return toggle if ch == "`" else after_tick
+
+def mention_step(st: MentionState, ch: str) -> MentionState:
+    flushed = st.found + [st.cur] if st.cur != "" else st.found
+    cont = MentionState(in_code=st.in_code, escaped=false, prev_name=true, reading=true, cur=st.cur + ch, found=st.found)
+    in_read = cont if ch in name_chars() else normal_char(st.in_code, false, st.cur != "", flushed, ch)
+    return in_read if st.reading else normal_char(st.in_code, st.escaped, st.prev_name, st.found, ch)
+
+def extract_mentions(text: str) -> list[str]:
+    init = MentionState(in_code=false, escaped=false, prev_name=false, reading=false, cur="", found=[])
+    end = fold(mention_step, init, chars(text))
+    return end.found + [end.cur] if end.reading and end.cur != "" else end.found
+
+fn mentions(text: str?) -> list[str]:
+    raises:
+        BAD_TEXT when text == none
+    ensures:
+        result == extract_mentions(text if text != none else "")
+    examples:
+        mentions("hi @ann") == ["ann"]
+        mentions("nothing here") == []
+        mentions("`code @ann` @bob") == ["bob"]
+        mentions("user@host") == []
+        mentions("\\@ann @bob") == ["bob"]
+        mentions("@ann_lee") == ["ann_lee"]
+        mentions("hi @ok `still @no") == ["ok"]
+        mentions(none) raises BAD_TEXT

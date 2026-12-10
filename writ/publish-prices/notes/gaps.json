@@ -1,0 +1,20 @@
+{
+  "command": "gaps",
+  "exit_code": 0,
+  "failures": [],
+  "gaps": [],
+  "notes": [],
+  "ok": true,
+  "skipped": [],
+  "unrecordable": [
+    {
+      "call": "publish_list([PriceUpdate(sku=\"a\", cents=-1)], catalog=Catalog(skus={\"a\", \"b\", \"c\", \"pen\"}))",
+      "file": "contracts/catalog_pub.writ",
+      "fn": "publish_list",
+      "module": "catalog_pub",
+      "reason": "the behaviors differ only in port calls, which an example cannot state",
+      "site": "src/catalog_pub.py:10 lines 12-13 run before lines 10-11"
+    }
+  ],
+  "writ": "0.1.0"
+}

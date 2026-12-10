@@ -1,0 +1,2 @@
+tax: generated inputs satisfying `requires`: estimate_tax 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

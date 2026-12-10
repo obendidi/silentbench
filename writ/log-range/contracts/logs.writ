@@ -1,0 +1,21 @@
+writ logs
+bind python "src/logs.py"
+
+type LogEntry:
+    seq: int
+    msg: str
+
+enum RangeError:
+    INVALID_RANGE
+
+fn slice_logs(entries: list[LogEntry], from_seq: int, to_seq: int) -> list[LogEntry]:
+    raises:
+        INVALID_RANGE when from_seq < 0 or to_seq < 0 or from_seq > to_seq
+    ensures:
+        result == [e for e in entries if from_seq <= e.seq < to_seq]
+    examples:
+        slice_logs([LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b"), LogEntry(seq=10, msg="c")], 1, 6) == [LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b")]
+        slice_logs([LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b"), LogEntry(seq=10, msg="c")], 0, 0) == []
+        slice_logs([LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b"), LogEntry(seq=10, msg="c")], 3, 1) raises INVALID_RANGE
+        slice_logs([LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b"), LogEntry(seq=10, msg="c")], 1, 5) == [LogEntry(seq=1, msg="a")]
+        slice_logs([LogEntry(seq=1, msg="a"), LogEntry(seq=5, msg="b"), LogEntry(seq=10, msg="c")], 5, 5) == []

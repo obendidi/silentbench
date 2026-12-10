@@ -1,0 +1,2 @@
+csvfmt: generated inputs satisfying `requires`: parse_csv_line 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

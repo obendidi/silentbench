@@ -1,0 +1,30 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/orders.writ",
+      "lint": {
+        "requires_acceptance": {
+          "transition": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "transition",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Order(status=\"cancelled\") from an example",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the constant Order(status=\"cancelled\") from an example satisfies this contract"
+          }
+        ]
+      },
+      "module": "orders"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 1,
+  "writ": "0.1.0"
+}

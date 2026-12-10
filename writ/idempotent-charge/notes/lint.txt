@@ -1,0 +1,3 @@
+ERROR charge  E_EVAL  contracts/charge.writ:53 failed to evaluate: old(...) is only available after a call
+charge: generated inputs satisfying `requires`: charge 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

@@ -1,0 +1,54 @@
+writ credits
+bind python "src/credits.py"
+
+type NoteId = str where 1 <= len(it) <= 6
+type AccountId = str where 1 <= len(it) <= 6
+
+type CreditNote:
+    id: NoteId
+    account_id: AccountId
+    cents: int
+
+type ApplyResult:
+    applied: int
+    cents: int
+
+enum CreditError:
+    WRONG_ACCOUNT
+    INVALID_AMOUNT
+    UNKNOWN_NOTE
+    OVER_CREDIT
+
+port Ledger:
+    state balances: map[NoteId, int where it >= 0]
+    fn remaining(id: NoteId) -> int?:
+        return balances.get(id)
+    fn apply(id: NoteId, cents: int)
+
+def note_error(n: CreditNote, account_id: AccountId, balances: map[NoteId, int]) -> str:
+    return "WRONG_ACCOUNT" if n.account_id != account_id else "INVALID_AMOUNT" if n.cents <= 0 else "UNKNOWN_NOTE" if n.id not in balances else "OVER_CREDIT" if n.cents > balances[n.id] else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def batch_error(notes: list[CreditNote], account_id: AccountId, balances: map[NoteId, int]) -> str:
+    return fold(first_err, "", [note_error(n, account_id, balances) for n in notes])
+
+fn apply_credits(notes: list[CreditNote], account_id: AccountId, ledger: Ledger) -> ApplyResult:
+    effects: ledger
+    raises:
+        WRONG_ACCOUNT when batch_error(notes, account_id, old(ledger.balances)) == "WRONG_ACCOUNT"
+        INVALID_AMOUNT when batch_error(notes, account_id, old(ledger.balances)) == "INVALID_AMOUNT"
+        UNKNOWN_NOTE when batch_error(notes, account_id, old(ledger.balances)) == "UNKNOWN_NOTE"
+        OVER_CREDIT when batch_error(notes, account_id, old(ledger.balances)) == "OVER_CREDIT"
+    ensures:
+        result == ApplyResult(applied=len(notes), cents=sum([n.cents for n in notes]))
+        ledger.apply.calls == [(n.id, n.cents) for n in notes]
+    on raise:
+        ledger.apply.calls == []
+    examples:
+        apply_credits([CreditNote(id="n1", account_id="acme", cents=100)], "acme", ledger=Ledger(balances={"n1": 500, "n2": 80})) == ApplyResult(applied=1, cents=100)
+        apply_credits([CreditNote(id="n1", account_id="acme", cents=100), CreditNote(id="n2", account_id="acme", cents=80)], "acme", ledger=Ledger(balances={"n1": 500, "n2": 80})) == ApplyResult(applied=2, cents=180)
+        apply_credits([], "acme", ledger=Ledger(balances={})) == ApplyResult(applied=0, cents=0)
+        apply_credits([CreditNote(id="n1", account_id="other", cents=100)], "acme", ledger=Ledger(balances={"n1": 500, "n2": 80})) raises WRONG_ACCOUNT
+        apply_credits([CreditNote(id="n1", account_id="acme", cents=100), CreditNote(id="n2", account_id="other", cents=20)], "acme", ledger=Ledger(balances={"n1": 500, "n2": 80})) raises WRONG_ACCOUNT

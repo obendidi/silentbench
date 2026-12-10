@@ -1,0 +1,162 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/eligible.writ",
+      "module": "eligible",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/eligible.py:eligible",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 2181,
+              "name": "eligible",
+              "returned": 19,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "eligible(\"a\", Coupon(code=\"\", start=0, end=1, used_by=[]), flags=Flags(enabled_flags={\"coupons\"}))",
+                  "clause": {
+                    "index": 1,
+                    "kind": "ensures",
+                    "line": 40,
+                    "text": "redemptions.calls == []"
+                  },
+                  "code": "V_ENSURES",
+                  "contract": "eligible",
+                  "detail": {
+                    "left": "[Call(method=\"redeem\", args=(\"a\", \"\"))]",
+                    "op": "==",
+                    "right": "[]"
+                  },
+                  "file": "contracts/eligible.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 40,
+                  "message": "postcondition does not hold",
+                  "name": "eligible",
+                  "observed": {
+                    "port_calls": [
+                      "clock.now()",
+                      "flags.enabled(\"coupons\")",
+                      "redemptions.redeem(\"a\", \"\")"
+                    ],
+                    "raised": null,
+                    "result": "EligibleResult(eligible=true)",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if flags.enabled(\"coupons\") is not True:",
+                      "file": "wrong/eligible.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "now = clock.now()",
+                      "file": "wrong/eligible.py",
+                      "line": 10,
+                      "locals": {
+                        "now": "0"
+                      }
+                    },
+                    {
+                      "code": "if now < coupon[\"start\"] or now >= coupon[\"end\"]:",
+                      "file": "wrong/eligible.py",
+                      "line": 11,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if user_id in coupon[\"used_by\"]:",
+                      "file": "wrong/eligible.py",
+                      "line": 13,
+                      "locals": {}
+                    },
+                    {
+                      "code": "redemptions.redeem(user_id, coupon[\"code\"])",
+                      "file": "wrong/eligible.py",
+                      "line": 15,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return {\"eligible\": True}",
+                      "file": "wrong/eligible.py",
+                      "line": 16,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/eligible.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "48fc5767214aec49e3e3099f687274add0284fe210d6e3336ae933f9716ea9ef",
+        "module": "eligible",
+        "path": "contracts/eligible.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/eligible.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `eligible` is not sealed (writ.lock does not list it)",
+        "module": "eligible"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_ENSURES": 1
+    },
+    "contracts": 1,
+    "duration_ms": 2479,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 1,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

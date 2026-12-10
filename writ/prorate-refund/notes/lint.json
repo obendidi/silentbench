@@ -1,0 +1,24 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/prorate.writ",
+      "lint": {
+        "requires_acceptance": {
+          "prorate_refund": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "prorate"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "weak": 0,
+  "writ": "0.1.0"
+}

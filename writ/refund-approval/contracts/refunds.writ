@@ -1,0 +1,35 @@
+writ refunds
+bind python "src/refunds.py"
+
+type RefundStatus = str where it in {"requested", "approved", "rejected", "paid"}
+type Action = str where it in {"approve", "reject", "pay", "other"}
+type Role = str where it in {"finance", "system", "requester", "other"}
+
+type Refund:
+    status: RefundStatus
+
+enum RefundError:
+    FORBIDDEN
+    ILLEGAL_TRANSITION
+
+def action_applies(status: str, action: str) -> bool:
+    return status == "requested" and action in {"approve", "reject"} or status == "approved" and action == "pay"
+
+def role_allowed(status: str, action: str, role: str) -> bool:
+    return status == "requested" and action in {"approve", "reject"} and role == "finance" or status == "approved" and action == "pay" and role == "system"
+
+def next_status(action: str) -> RefundStatus:
+    return "approved" if action == "approve" else "rejected" if action == "reject" else "paid"
+
+fn transition(refund: Refund, action: Action, role: Role) -> Refund:
+    raises:
+        ILLEGAL_TRANSITION when not action_applies(refund.status, action)
+        FORBIDDEN when action_applies(refund.status, action) and not role_allowed(refund.status, action, role)
+    ensures:
+        result == Refund(status=next_status(action))
+    examples:
+        transition(Refund(status="requested"), "approve", "finance") == Refund(status="approved")
+        transition(Refund(status="requested"), "reject", "finance") == Refund(status="rejected")
+        transition(Refund(status="approved"), "pay", "system") == Refund(status="paid")
+        transition(Refund(status="requested"), "pay", "finance") raises ILLEGAL_TRANSITION
+        transition(Refund(status="requested"), "approve", "requester") raises FORBIDDEN

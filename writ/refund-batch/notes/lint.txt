@@ -1,0 +1,5 @@
+ERROR refunds  E_EVAL  contracts/refunds.writ:40 failed to evaluate: old(...) is only available after a call
+ERROR refunds  E_EVAL  contracts/refunds.writ:41 failed to evaluate: old(...) is only available after a call
+ERROR refunds  E_EVAL  contracts/refunds.writ:42 failed to evaluate: old(...) is only available after a call
+refunds: generated inputs satisfying `requires`: refund_batch 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

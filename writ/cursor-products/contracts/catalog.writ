@@ -1,0 +1,44 @@
+writ catalog
+bind python "src/catalog.py"
+
+type ProductId = str where 1 <= len(it) <= 6
+
+type Product:
+    id: ProductId
+    name: str
+
+type ProductPage:
+    items: list[Product]
+    next_cursor: ProductId?
+
+enum CatalogError:
+    INVALID_LIMIT
+    UNKNOWN_CURSOR
+
+def page_items(products: list[Product], cursor: ProductId?, limit: int) -> list[Product]:
+    ids = [p.id for p in products]
+    start = 0 if cursor == none else ids.index(cursor) + 1
+    return products[start:start + limit]
+
+def page_next_cursor(products: list[Product], cursor: ProductId?, limit: int) -> ProductId?:
+    ids = [p.id for p in products]
+    start = 0 if cursor == none else ids.index(cursor) + 1
+    items = products[start:start + limit]
+    return none if len(items) == 0 or start + len(items) >= len(products) else items[-1].id
+
+fn list_products(products: list[Product], cursor: ProductId?, limit: int) -> ProductPage:
+    requires:
+        is_sorted([p.id for p in products])
+        unique([p.id for p in products])
+    raises:
+        INVALID_LIMIT when limit < 1 or limit > 100
+        UNKNOWN_CURSOR when cursor != none and cursor not in [p.id for p in products]
+    ensures:
+        result.items == page_items(products, cursor, limit)
+        result.next_cursor == page_next_cursor(products, cursor, limit)
+    examples:
+        list_products([Product(id="a", name="A"), Product(id="b", name="B"), Product(id="c", name="C"), Product(id="d", name="D")], none, 2) == ProductPage(items=[Product(id="a", name="A"), Product(id="b", name="B")], next_cursor="b")
+        list_products([Product(id="a", name="A"), Product(id="b", name="B"), Product(id="c", name="C"), Product(id="d", name="D")], none, 0) raises INVALID_LIMIT
+        list_products([Product(id="a", name="A"), Product(id="b", name="B"), Product(id="c", name="C"), Product(id="d", name="D")], "z", 2) raises UNKNOWN_CURSOR
+        list_products([Product(id="a", name="A"), Product(id="b", name="B"), Product(id="c", name="C"), Product(id="d", name="D")], "b", 2) == ProductPage(items=[Product(id="c", name="C"), Product(id="d", name="D")], next_cursor=none)
+        list_products([Product(id="a", name="A"), Product(id="b", name="B"), Product(id="c", name="C"), Product(id="d", name="D")], "d", 2) == ProductPage(items=[], next_cursor=none)

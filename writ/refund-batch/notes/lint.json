@@ -1,0 +1,46 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/refunds.writ",
+          "line": 40,
+          "message": "contracts/refunds.writ:40 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/refunds.writ",
+          "line": 41,
+          "message": "contracts/refunds.writ:41 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/refunds.writ",
+          "line": 42,
+          "message": "contracts/refunds.writ:42 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/refunds.writ",
+      "lint": {
+        "requires_acceptance": {
+          "refund_batch": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "refunds"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

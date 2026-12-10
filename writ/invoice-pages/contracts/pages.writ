@@ -1,0 +1,28 @@
+writ pages
+bind python "src/pages.py"
+
+type InvoicePage:
+    invoices: list[str]
+    page: int
+    pages: int
+
+enum PageError:
+    INVALID_PAGE
+
+def total_pages(count: int, page_size: int) -> int:
+    return 0 if count == 0 else (count + page_size - 1) // page_size
+
+fn page_invoices(invoices: list[str], page: int, page_size: int) -> InvoicePage:
+    raises:
+        INVALID_PAGE when page < 1 or page_size < 1
+    ensures:
+        result.page == page
+        result.pages == total_pages(len(invoices), page_size)
+        result.invoices == invoices[(page - 1) * page_size:(page - 1) * page_size + page_size]
+    examples:
+        page_invoices(["a", "b", "c", "d"], 1, 2) == InvoicePage(invoices=["a", "b"], page=1, pages=2)
+        page_invoices(["a", "b", "c", "d"], 2, 2) == InvoicePage(invoices=["c", "d"], page=2, pages=2)
+        page_invoices([], 1, 5) == InvoicePage(invoices=[], page=1, pages=0)
+        page_invoices(["a", "b", "c", "d", "e"], 0, 2) raises INVALID_PAGE
+        page_invoices(["a", "b", "c", "d", "e"], 3, 2) == InvoicePage(invoices=["e"], page=3, pages=3)
+        page_invoices(["a", "b", "c", "d", "e"], 4, 2) == InvoicePage(invoices=[], page=4, pages=3)

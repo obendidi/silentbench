@@ -1,0 +1,87 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/eligible.writ",
+      "module": "eligible",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "src/eligible.py:eligible",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 1724,
+              "name": "eligible",
+              "returned": 19,
+              "status": "pass",
+              "violations": [],
+              "warnings": []
+            }
+          ],
+          "impl": "src/eligible.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": false,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "48fc5767214aec49e3e3099f687274add0284fe210d6e3336ae933f9716ea9ef",
+        "module": "eligible",
+        "path": "contracts/eligible.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/eligible.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `eligible` is not sealed (writ.lock does not list it)",
+        "module": "eligible"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {},
+    "contracts": 1,
+    "duration_ms": 2013,
+    "errors": 0,
+    "failed": 0,
+    "functions": 1,
+    "laws": 0,
+    "passed": 1,
+    "runs": 1,
+    "violations": 0,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

@@ -1,0 +1,2 @@
+convert: generated inputs satisfying `requires`: convert_invoice 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

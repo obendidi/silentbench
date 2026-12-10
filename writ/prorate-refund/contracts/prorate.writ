@@ -1,0 +1,28 @@
+writ prorate
+bind python "src/prorate.py"
+
+enum ProrateError:
+    INVALID_PRORATE
+
+def div_half_away(numer: int, denom: int) -> int:
+    sign = 1 if numer >= 0 else -1
+    mag = abs(numer)
+    q = mag // denom
+    r = mag % denom
+    rounded = q + 1 if r * 2 >= denom else q
+    return sign * rounded
+
+fn prorate_refund(amount_cents: int, total_days: int, used_days: int) -> int:
+    raises:
+        INVALID_PRORATE when amount_cents < 0 or total_days < 1 or used_days < 0 or used_days > total_days
+    ensures:
+        result == div_half_away(amount_cents * (total_days - used_days), total_days)
+        used_days == 0 implies result == amount_cents
+        used_days == total_days implies result == 0
+    examples:
+        prorate_refund(3000, 30, 15) == 1500
+        prorate_refund(3000, 30, 0) == 3000
+        prorate_refund(3000, 30, 30) == 0
+        prorate_refund(3000, 30, 31) raises INVALID_PRORATE
+        prorate_refund(100, 3, 1) == 67
+        prorate_refund(1, 2, 1) == 1

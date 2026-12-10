@@ -1,0 +1,2 @@
+prorate: generated inputs satisfying `requires`: prorate_refund 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

@@ -1,0 +1,30 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/logfmt.writ",
+      "lint": {
+        "requires_acceptance": {
+          "parse_logfmt": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "parse_logfmt",
+            "impl": "memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {}",
+            "message": "a function that memorizes the examples, raises only where `raises:` requires it, and otherwise returns the zero value {} satisfies this contract"
+          }
+        ]
+      },
+      "module": "logfmt"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 1,
+  "writ": "0.1.0"
+}

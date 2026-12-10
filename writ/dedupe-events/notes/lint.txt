@@ -1,0 +1,2 @@
+dedupe: generated inputs satisfying `requires`: accept_event 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

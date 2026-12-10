@@ -1,0 +1,2 @@
+fees: generated inputs satisfying `requires`: platform_fee 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

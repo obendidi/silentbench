@@ -1,0 +1,32 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/preview.writ",
+          "line": 26,
+          "message": "contracts/preview.writ:26 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/preview.writ",
+      "lint": {
+        "requires_acceptance": {
+          "preview": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "preview"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

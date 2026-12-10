@@ -1,0 +1,47 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/catalog_pub.writ",
+          "line": 36,
+          "message": "contracts/catalog_pub.writ:36 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/catalog_pub.writ",
+          "line": 49,
+          "message": "contracts/catalog_pub.writ:49 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/catalog_pub.writ",
+          "line": 50,
+          "message": "contracts/catalog_pub.writ:50 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/catalog_pub.writ",
+      "lint": {
+        "requires_acceptance": {
+          "price_one": 1.0,
+          "publish_list": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "catalog_pub"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

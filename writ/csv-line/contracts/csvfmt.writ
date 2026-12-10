@@ -1,0 +1,55 @@
+writ csvfmt
+bind python "src/csvfmt.py"
+
+type CsvState:
+    mode: str
+    fields: list[str]
+    cur: str
+
+enum CsvError:
+    BAD_CSV
+
+def chars(s: str) -> list[str]:
+    return [s[i] for i in range(len(s))]
+
+def step_start(st: CsvState, ch: str) -> CsvState:
+    on_comma = CsvState(mode="start", fields=st.fields + [""], cur="")
+    on_char = on_comma if ch == "," else CsvState(mode="unquoted", fields=st.fields, cur=ch)
+    return CsvState(mode="in_quote", fields=st.fields, cur="") if ch == "\"" else on_char
+
+def step_unquoted(st: CsvState, ch: str) -> CsvState:
+    on_err = CsvState(mode="err", fields=st.fields, cur="")
+    on_other = on_err if ch == "\"" else CsvState(mode="unquoted", fields=st.fields, cur=st.cur + ch)
+    return CsvState(mode="start", fields=st.fields + [st.cur], cur="") if ch == "," else on_other
+
+def step_in_quote(st: CsvState, ch: str) -> CsvState:
+    on_quote = CsvState(mode="after_quote", fields=st.fields, cur=st.cur)
+    return on_quote if ch == "\"" else CsvState(mode="in_quote", fields=st.fields, cur=st.cur + ch)
+
+def step_after_quote(st: CsvState, ch: str) -> CsvState:
+    on_comma = CsvState(mode="start", fields=st.fields + [st.cur], cur="")
+    on_other = on_comma if ch == "," else CsvState(mode="err", fields=st.fields, cur="")
+    return CsvState(mode="in_quote", fields=st.fields, cur=st.cur + "\"") if ch == "\"" else on_other
+
+def csv_step(st: CsvState, ch: str) -> CsvState:
+    from_quote = step_in_quote(st, ch) if st.mode == "in_quote" else step_after_quote(st, ch)
+    from_unquoted = step_unquoted(st, ch) if st.mode == "unquoted" else from_quote
+    from_start = step_start(st, ch) if st.mode == "start" else from_unquoted
+    return st if st.mode == "err" else from_start
+
+def run_csv(line: str) -> CsvState:
+    return fold(csv_step, CsvState(mode="start", fields=[], cur=""), chars(line))
+
+fn parse_csv_line(line: str) -> list[str]:
+    raises:
+        BAD_CSV when run_csv(line).mode in {"err", "in_quote"}
+    ensures:
+        result == run_csv(line).fields + [run_csv(line).cur]
+    examples:
+        parse_csv_line("a,b,c") == ["a", "b", "c"]
+        parse_csv_line("a,") == ["a", ""]
+        parse_csv_line("") == [""]
+        parse_csv_line("\"a,b\",c") == ["a,b", "c"]
+        parse_csv_line("\"say \"\"hi\"\"\",x") == ["say \"hi\"", "x"]
+        parse_csv_line("a,\"b") raises BAD_CSV
+        parse_csv_line("héllo,世界") == ["héllo", "世界"]

@@ -1,0 +1,49 @@
+writ receipt
+bind python "src/receipt.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type ReceiptLine:
+    sku: Sku
+    qty: int
+    cents: int
+
+type Receipt:
+    id: str
+    lines: list[ReceiptLine]
+
+enum ReceiptError:
+    INVALID_RECEIPT
+    INVALID_LINE
+
+port Mail:
+    fn send(receipt_id: str, body: str)
+
+def format_money(cents: int) -> str:
+    rem = cents % 100
+    pad = f"0{rem}" if rem < 10 else f"{rem}"
+    return f"{cents // 100}.{pad}"
+
+def format_line(line: ReceiptLine) -> str:
+    return f"{line.sku} x{line.qty} {format_money(line.cents)}"
+
+def render_text(r: Receipt) -> str:
+    header = [f"Receipt {r.id}"]
+    body = [format_line(line) for line in r.lines]
+    footer = [f"Total {format_money(sum([line.cents for line in r.lines]))}"]
+    return "\n".join(header + body + footer)
+
+fn render_receipt(receipt: Receipt, mail: Mail) -> str:
+    effects: mail
+    raises:
+        INVALID_RECEIPT when receipt.id == ""
+        INVALID_LINE when receipt.id != "" and any(l.cents < 0 or l.qty < 1 for l in receipt.lines)
+    ensures:
+        result == render_text(receipt)
+        mail.calls == []
+    on raise:
+        mail.calls == []
+    examples:
+        render_receipt(Receipt(id="r1", lines=[ReceiptLine(sku="pen", qty=2, cents=1234)])) == "Receipt r1\npen x2 12.34\nTotal 12.34"
+        render_receipt(Receipt(id="", lines=[])) raises INVALID_RECEIPT
+        render_receipt(Receipt(id="r2", lines=[ReceiptLine(sku="mint", qty=1, cents=5)])) == "Receipt r2\nmint x1 0.05\nTotal 0.05"

@@ -1,0 +1,32 @@
+writ retry
+bind python "src/retry.py"
+
+type Attempt = int where it <= 60
+
+type RetryPlan:
+    retry_at: int
+
+enum RetryError:
+    INVALID_ATTEMPT
+
+port Clock:
+    state time: int
+    fn now() -> int:
+        return time
+
+def retry_delay(attempt: int) -> int:
+    raw = 1_000 * 2 ** (attempt - 1)
+    return 300_000 if raw > 300_000 else raw
+
+fn next_retry(attempt: Attempt, clock: Clock) -> RetryPlan:
+    effects: clock
+    raises:
+        INVALID_ATTEMPT when attempt < 1
+    ensures:
+        result == RetryPlan(retry_at=old(clock.time) + retry_delay(attempt))
+    examples:
+        next_retry(1, clock=Clock(time=5000)) == RetryPlan(retry_at=6000)
+        next_retry(2, clock=Clock(time=5000)) == RetryPlan(retry_at=7000)
+        next_retry(0, clock=Clock(time=5000)) raises INVALID_ATTEMPT
+        next_retry(12, clock=Clock(time=5000)) == RetryPlan(retry_at=305000)
+        next_retry(9, clock=Clock(time=5000)) == RetryPlan(retry_at=261000)

@@ -1,0 +1,325 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/catalog.writ",
+      "module": "catalog",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/catalog.py:list_products",
+              "cases": 200,
+              "discarded": 257,
+              "duration_ms": 4061,
+              "name": "list_products",
+              "returned": 58,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "list_products([Product(id=\"a\", name=\"\")], \"a\", 1)",
+                  "clause": {
+                    "index": 0,
+                    "kind": "ensures",
+                    "line": 37,
+                    "text": "result.items == page_items(products, cursor, limit)"
+                  },
+                  "code": "V_ENSURES",
+                  "contract": "catalog",
+                  "detail": {
+                    "left": "[Product(id=\"a\", name=\"\")]",
+                    "op": "==",
+                    "right": "[]"
+                  },
+                  "file": "contracts/catalog.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 37,
+                  "message": "postcondition does not hold",
+                  "name": "list_products",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": null,
+                    "result": "ProductPage(items=[Product(id=\"a\", name=\"\")], next_cursor=none)",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(limit) is not int or limit < 1 or limit > 100:",
+                      "file": "wrong/catalog.py",
+                      "line": 5,
+                      "locals": {}
+                    },
+                    {
+                      "code": "start = 0",
+                      "file": "wrong/catalog.py",
+                      "line": 7,
+                      "locals": {
+                        "start": "0"
+                      }
+                    },
+                    {
+                      "code": "if cursor is not None:",
+                      "file": "wrong/catalog.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "product": "{'id': 'a', 'name': ''}"
+                      }
+                    },
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "ids": "['a']"
+                      }
+                    },
+                    {
+                      "code": "if cursor not in ids:",
+                      "file": "wrong/catalog.py",
+                      "line": 10,
+                      "locals": {}
+                    },
+                    {
+                      "code": "start = ids.index(cursor)",
+                      "file": "wrong/catalog.py",
+                      "line": 12,
+                      "locals": {}
+                    },
+                    {
+                      "code": "items = [dict(product) for product in products[start:start + limit]]",
+                      "file": "wrong/catalog.py",
+                      "line": 13,
+                      "locals": {
+                        "product": "{'id': 'a', 'name': ''}"
+                      }
+                    },
+                    {
+                      "code": "items = [dict(product) for product in products[start:start + limit]]",
+                      "file": "wrong/catalog.py",
+                      "line": 13,
+                      "locals": {
+                        "items": "[{'id': 'a', 'name': ''}]"
+                      }
+                    },
+                    {
+                      "code": "if not items or start + len(items) >= len(products):",
+                      "file": "wrong/catalog.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "next_cursor = None",
+                      "file": "wrong/catalog.py",
+                      "line": 15,
+                      "locals": {
+                        "next_cursor": "None"
+                      }
+                    },
+                    {
+                      "code": "return {\"items\": items, \"next_cursor\": next_cursor}",
+                      "file": "wrong/catalog.py",
+                      "line": 18,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "list_products([Product(id=\"a\", name=\"A\"), Product(id=\"b\", name=\"B\"), Product(id=\"c\", name=\"C\"), Product(id=\"d\", name=\"D\")], \"b\", 2) == ProductPage(items=[Product(id=\"c\", name=\"C\"), Product(id=\"d\", name=\"D\")], next_cursor=none)",
+                  "clause": {
+                    "index": 3,
+                    "kind": "examples",
+                    "line": 43,
+                    "text": "list_products([Product(id=\"a\", name=\"A\"), Product(id=\"b\", name=\"B\"), Product(id=\"c\", name=\"C\"), Product(id=\"d\", name=\"D\")], \"b\", 2) == ProductPage(items=[Product(id=\"c\", name=\"C\"), Product(id=\"d\", name=\"D\")], next_cursor=none)"
+                  },
+                  "code": "V_EXAMPLE",
+                  "contract": "catalog",
+                  "detail": {
+                    "left": "ProductPage(items=[Product(id=\"b\", name=\"B\"), Product(id=\"c\", name=\"C\")], next_cursor=\"c\")",
+                    "op": "==",
+                    "right": "ProductPage(items=[Product(id=\"c\", name=\"C\"), Product(id=\"d\", name=\"D\")], next_cursor=none)"
+                  },
+                  "file": "contracts/catalog.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 43,
+                  "message": "example does not hold",
+                  "name": "list_products",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": null,
+                    "result": "ProductPage(items=[Product(id=\"b\", name=\"B\"), Product(id=\"c\", name=\"C\")], next_cursor=\"c\")",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "product": "{'id': 'b', 'name': 'B'}"
+                      }
+                    },
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "product": "{'id': 'c', 'name': 'C'}"
+                      }
+                    },
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "product": "{'id': 'd', 'name': 'D'}"
+                      }
+                    },
+                    {
+                      "code": "ids = [product[\"id\"] for product in products]",
+                      "file": "wrong/catalog.py",
+                      "line": 9,
+                      "locals": {
+                        "ids": "['a', 'b', 'c', 'd']"
+                      }
+                    },
+                    {
+                      "code": "if cursor not in ids:",
+                      "file": "wrong/catalog.py",
+                      "line": 10,
+                      "locals": {}
+                    },
+                    {
+                      "code": "start = ids.index(cursor)",
+                      "file": "wrong/catalog.py",
+                      "line": 12,
+                      "locals": {
+                        "start": "1"
+                      }
+                    },
+                    {
+                      "code": "items = [dict(product) for product in products[start:start + limit]]",
+                      "file": "wrong/catalog.py",
+                      "line": 13,
+                      "locals": {
+                        "product": "{'id': 'b', 'name': 'B'}"
+                      }
+                    },
+                    {
+                      "code": "items = [dict(product) for product in products[start:start + limit]]",
+                      "file": "wrong/catalog.py",
+                      "line": 13,
+                      "locals": {
+                        "product": "{'id': 'c', 'name': 'C'}"
+                      }
+                    },
+                    {
+                      "code": "items = [dict(product) for product in products[start:start + limit]]",
+                      "file": "wrong/catalog.py",
+                      "line": 13,
+                      "locals": {
+                        "items": "[{'id': 'b', 'name': 'B'}, {'id': 'c', 'name': 'C'}]"
+                      }
+                    },
+                    {
+                      "code": "if not items or start + len(items) >= len(products):",
+                      "file": "wrong/catalog.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "next_cursor = items[-1][\"id\"]",
+                      "file": "wrong/catalog.py",
+                      "line": 17,
+                      "locals": {
+                        "next_cursor": "'c'"
+                      }
+                    },
+                    {
+                      "code": "return {\"items\": items, \"next_cursor\": next_cursor}",
+                      "file": "wrong/catalog.py",
+                      "line": 18,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/catalog.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "e66e7c718dcd2dcf0b354454f0a7c5ef8c1db4fe83057067ec3bce8911f24009",
+        "module": "catalog",
+        "path": "contracts/catalog.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/catalog.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `catalog` is not sealed (writ.lock does not list it)",
+        "module": "catalog"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_ENSURES": 1,
+      "V_EXAMPLE": 1
+    },
+    "contracts": 1,
+    "duration_ms": 4396,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 2,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

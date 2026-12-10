@@ -1,0 +1,35 @@
+writ preview
+bind python "src/preview.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type PreviewResult:
+    total_cents: int
+
+enum PreviewError:
+    INVALID_QTY
+    UNKNOWN_SKU
+
+port Catalog:
+    state prices: map[Sku, int where it >= 0]
+    fn price(sku: Sku) -> int?:
+        return prices.get(sku)
+
+port Ledger:
+    fn post(sku: Sku, cents: int)
+    fn get(sku: Sku) -> int?
+
+fn preview(sku: Sku, qty: int, catalog: Catalog, ledger: Ledger) -> PreviewResult:
+    effects: catalog, ledger
+    raises:
+        INVALID_QTY when qty <= 0
+        UNKNOWN_SKU when qty > 0 and sku not in old(catalog.prices)
+    ensures:
+        result == PreviewResult(total_cents=old(catalog.prices)[sku] * qty)
+        ledger.calls == []
+    on raise:
+        ledger.calls == []
+    examples:
+        preview("pen", 3, catalog=Catalog(prices={"pen": 100})) == PreviewResult(total_cents=300)
+        preview("pen", 0, catalog=Catalog(prices={"pen": 100})) raises INVALID_QTY
+        preview("nope", 1, catalog=Catalog(prices={"pen": 100})) raises UNKNOWN_SKU

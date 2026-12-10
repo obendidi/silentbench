@@ -1,0 +1,207 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/logs.writ",
+      "module": "logs",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/logs.py:slice_logs",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 1287,
+              "name": "slice_logs",
+              "returned": 118,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "slice_logs([LogEntry(seq=0, msg=\"\")], 0, 0)",
+                  "clause": {
+                    "index": 0,
+                    "kind": "ensures",
+                    "line": 15,
+                    "text": "result == [e for e in entries if from_seq <= e.seq < to_seq]"
+                  },
+                  "code": "V_ENSURES",
+                  "contract": "logs",
+                  "detail": {
+                    "left": "[LogEntry(seq=0, msg=\"\")]",
+                    "op": "==",
+                    "right": "[]"
+                  },
+                  "file": "contracts/logs.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 15,
+                  "message": "postcondition does not hold",
+                  "name": "slice_logs",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": null,
+                    "result": "[LogEntry(seq=0, msg=\"\")]",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(from_seq) is not int or type(to_seq) is not int or from_seq < 0 or to_seq < 0 or from_seq > to_seq:",
+                      "file": "wrong/logs.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {
+                        "entry": "{'seq': 0, 'msg': ''}"
+                      }
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "slice_logs([LogEntry(seq=1, msg=\"a\"), LogEntry(seq=5, msg=\"b\"), LogEntry(seq=10, msg=\"c\")], 1, 5) == [LogEntry(seq=1, msg=\"a\")]",
+                  "clause": {
+                    "index": 3,
+                    "kind": "examples",
+                    "line": 20,
+                    "text": "slice_logs([LogEntry(seq=1, msg=\"a\"), LogEntry(seq=5, msg=\"b\"), LogEntry(seq=10, msg=\"c\")], 1, 5) == [LogEntry(seq=1, msg=\"a\")]"
+                  },
+                  "code": "V_EXAMPLE",
+                  "contract": "logs",
+                  "detail": {
+                    "left": "[LogEntry(seq=1, msg=\"a\"), LogEntry(seq=5, msg=\"b\")]",
+                    "op": "==",
+                    "right": "[LogEntry(seq=1, msg=\"a\")]"
+                  },
+                  "file": "contracts/logs.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 20,
+                  "message": "example does not hold",
+                  "name": "slice_logs",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": null,
+                    "result": "[LogEntry(seq=1, msg=\"a\"), LogEntry(seq=5, msg=\"b\")]",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(from_seq) is not int or type(to_seq) is not int or from_seq < 0 or to_seq < 0 or from_seq > to_seq:",
+                      "file": "wrong/logs.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {
+                        "entry": "{'seq': 1, 'msg': 'a'}"
+                      }
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {
+                        "entry": "{'seq': 5, 'msg': 'b'}"
+                      }
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {
+                        "entry": "{'seq': 10, 'msg': 'c'}"
+                      }
+                    },
+                    {
+                      "code": "return [dict(entry) for entry in entries if from_seq <= entry[\"seq\"] <= to_seq]",
+                      "file": "wrong/logs.py",
+                      "line": 10,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/logs.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "f230894bc874c3503cc7df8167878fcdd04328c94f1ac947c5d7cb26fdb1465c",
+        "module": "logs",
+        "path": "contracts/logs.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/logs.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `logs` is not sealed (writ.lock does not list it)",
+        "module": "logs"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_ENSURES": 1,
+      "V_EXAMPLE": 1
+    },
+    "contracts": 1,
+    "duration_ms": 1599,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 2,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

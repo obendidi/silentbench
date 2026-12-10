@@ -1,0 +1,37 @@
+writ invoices
+bind python "src/invoices.py"
+
+type InvoiceStatus = str where it in {"draft", "issued", "paid", "void"}
+type Action = str where it in {"issue", "pay", "void", "other"}
+type Role = str where it in {"clerk", "system", "other"}
+
+type Invoice:
+    status: InvoiceStatus
+
+enum InvoiceError:
+    FORBIDDEN
+    ILLEGAL_TRANSITION
+
+def action_applies(status: str, action: str) -> bool:
+    return status == "draft" and action in {"issue", "void"} or status == "issued" and action in {"pay", "void"}
+
+def role_allowed(status: str, action: str, role: str) -> bool:
+    return status == "draft" and action in {"issue", "void"} and role == "clerk" or status == "issued" and action == "void" and role == "clerk" or status == "issued" and action == "pay" and role == "system"
+
+def next_status(action: str) -> InvoiceStatus:
+    return "issued" if action == "issue" else "paid" if action == "pay" else "void"
+
+fn transition(invoice: Invoice, action: Action, role: Role) -> Invoice:
+    raises:
+        ILLEGAL_TRANSITION when not action_applies(invoice.status, action)
+        FORBIDDEN when action_applies(invoice.status, action) and not role_allowed(invoice.status, action, role)
+    ensures:
+        result == Invoice(status=next_status(action))
+    examples:
+        transition(Invoice(status="draft"), "issue", "clerk") == Invoice(status="issued")
+        transition(Invoice(status="issued"), "pay", "system") == Invoice(status="paid")
+        transition(Invoice(status="draft"), "void", "clerk") == Invoice(status="void")
+        transition(Invoice(status="issued"), "void", "clerk") == Invoice(status="void")
+        transition(Invoice(status="draft"), "pay", "system") raises ILLEGAL_TRANSITION
+        transition(Invoice(status="paid"), "void", "clerk") raises ILLEGAL_TRANSITION
+        transition(Invoice(status="issued"), "pay", "clerk") raises FORBIDDEN

@@ -1,0 +1,31 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/config.writ",
+      "lint": {
+        "requires_acceptance": {
+          "deep_copy": 1.0,
+          "resolve_config": 1.0
+        },
+        "warnings": [],
+        "weak": [
+          {
+            "fn": "deep_copy",
+            "impl": "memorizes the examples and otherwise returns its argument `value` unchanged",
+            "message": "a function that memorizes the examples and otherwise returns its argument `value` unchanged satisfies this contract"
+          }
+        ]
+      },
+      "module": "config"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 1,
+  "writ": "0.1.0"
+}

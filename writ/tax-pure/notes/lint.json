@@ -1,0 +1,24 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [],
+      "failure": null,
+      "file": "contracts/tax.writ",
+      "lint": {
+        "requires_acceptance": {
+          "estimate_tax": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "tax"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 0,
+  "notes": [],
+  "ok": true,
+  "weak": 0,
+  "writ": "0.1.0"
+}

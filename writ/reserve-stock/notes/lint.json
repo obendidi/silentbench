@@ -1,0 +1,61 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/orders.writ",
+          "line": 37,
+          "message": "contracts/orders.writ:37 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/orders.writ",
+          "line": 38,
+          "message": "contracts/orders.writ:38 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/orders.writ",
+          "line": 51,
+          "message": "contracts/orders.writ:51 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/orders.writ",
+          "line": 52,
+          "message": "contracts/orders.writ:52 failed to evaluate: old(...) is only available after a call"
+        },
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/orders.writ",
+          "line": 53,
+          "message": "contracts/orders.writ:53 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/orders.writ",
+      "lint": {
+        "requires_acceptance": {
+          "reserve_one": 1.0,
+          "reserve_order": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "orders"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}

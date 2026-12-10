@@ -1,0 +1,5 @@
+ERROR invites  E_EVAL  contracts/invites.writ:42 failed to evaluate: old(...) is only available after a call
+ERROR invites  E_EVAL  contracts/invites.writ:43 failed to evaluate: old(...) is only available after a call
+ERROR invites  E_EVAL  contracts/invites.writ:44 failed to evaluate: old(...) is only available after a call
+invites: generated inputs satisfying `requires`: invite_many 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

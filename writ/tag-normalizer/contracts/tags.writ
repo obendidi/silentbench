@@ -1,0 +1,21 @@
+writ tags
+bind python "src/tags.py"
+
+enum TagError:
+    INVALID_TAG
+
+def cleaned(tag: str?) -> str:
+    return tag.strip() if tag != none else ""
+
+fn normalize_tags(tags: list[str?]) -> list[str]:
+    raises:
+        INVALID_TAG when any(t == none for t in tags)
+    ensures:
+        result == sorted(list({cleaned(t) for t in tags if cleaned(t) != ""}))
+        unique(result)
+        is_sorted(result)
+    examples:
+        normalize_tags(["b", "a", "a"]) == ["a", "b"]
+        normalize_tags(["A", "a"]) == ["A", "a"]
+        normalize_tags([" b ", "b", ""]) == ["b"]
+        normalize_tags(["a", none]) raises INVALID_TAG

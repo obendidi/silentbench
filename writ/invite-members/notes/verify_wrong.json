@@ -1,0 +1,304 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/invites.writ",
+      "module": "invites",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/invites.py:invite_many",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 1442,
+              "name": "invite_many",
+              "returned": 79,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "invite_many([\"a@b.co\", \"\"])",
+                  "clause": {
+                    "index": 0,
+                    "kind": "on_raise",
+                    "line": 49,
+                    "text": "mail.send.calls == []"
+                  },
+                  "code": "V_ON_RAISE",
+                  "contract": "invites",
+                  "detail": {
+                    "left": "[\"a@b.co\"]",
+                    "op": "==",
+                    "right": "[]"
+                  },
+                  "file": "contracts/invites.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 49,
+                  "message": "`on raise` condition does not hold after raising INVALID_EMAIL",
+                  "name": "invite_many",
+                  "observed": {
+                    "port_calls": [
+                      "directory.lookup(\"a@b.co\")",
+                      "mail.send(\"a@b.co\")"
+                    ],
+                    "raised": "INVALID_EMAIL",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "status = directory.lookup(email)",
+                      "file": "wrong/invites.py",
+                      "line": 23,
+                      "locals": {
+                        "status": "None"
+                      }
+                    },
+                    {
+                      "code": "if status == \"member\":",
+                      "file": "wrong/invites.py",
+                      "line": 24,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if status == \"invited\":",
+                      "file": "wrong/invites.py",
+                      "line": 26,
+                      "locals": {}
+                    },
+                    {
+                      "code": "mail.send(email)",
+                      "file": "wrong/invites.py",
+                      "line": 28,
+                      "locals": {}
+                    },
+                    {
+                      "code": "accepted.append(email)",
+                      "file": "wrong/invites.py",
+                      "line": 29,
+                      "locals": {
+                        "accepted": "['a@b.co']"
+                      }
+                    },
+                    {
+                      "code": "for email in emails:",
+                      "file": "wrong/invites.py",
+                      "line": 20,
+                      "locals": {
+                        "email": "''"
+                      }
+                    },
+                    {
+                      "code": "if type(email) is not str or \" \" in email or email.count(\"@\") != 1:",
+                      "file": "wrong/invites.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return False",
+                      "file": "wrong/invites.py",
+                      "line": 9,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if not _valid(email):",
+                      "file": "wrong/invites.py",
+                      "line": 21,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/invites.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/invites.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"INVALID_EMAIL\")",
+                      "file": "wrong/invites.py",
+                      "line": 22,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "invite_many([\"a@b.co\", \"\"])",
+                  "clause": null,
+                  "code": "V_NOT_TRANSACTIONAL",
+                  "contract": "invites",
+                  "detail": null,
+                  "file": "contracts/invites.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": null,
+                  "message": "raised INVALID_EMAIL after calling sink methods of mail",
+                  "name": "invite_many",
+                  "observed": {
+                    "port_calls": [
+                      "directory.lookup(\"a@b.co\")",
+                      "mail.send(\"a@b.co\")"
+                    ],
+                    "raised": "INVALID_EMAIL",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "status = directory.lookup(email)",
+                      "file": "wrong/invites.py",
+                      "line": 23,
+                      "locals": {
+                        "status": "None"
+                      }
+                    },
+                    {
+                      "code": "if status == \"member\":",
+                      "file": "wrong/invites.py",
+                      "line": 24,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if status == \"invited\":",
+                      "file": "wrong/invites.py",
+                      "line": 26,
+                      "locals": {}
+                    },
+                    {
+                      "code": "mail.send(email)",
+                      "file": "wrong/invites.py",
+                      "line": 28,
+                      "locals": {}
+                    },
+                    {
+                      "code": "accepted.append(email)",
+                      "file": "wrong/invites.py",
+                      "line": 29,
+                      "locals": {
+                        "accepted": "['a@b.co']"
+                      }
+                    },
+                    {
+                      "code": "for email in emails:",
+                      "file": "wrong/invites.py",
+                      "line": 20,
+                      "locals": {
+                        "email": "''"
+                      }
+                    },
+                    {
+                      "code": "if type(email) is not str or \" \" in email or email.count(\"@\") != 1:",
+                      "file": "wrong/invites.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return False",
+                      "file": "wrong/invites.py",
+                      "line": 9,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if not _valid(email):",
+                      "file": "wrong/invites.py",
+                      "line": 21,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/invites.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/invites.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"INVALID_EMAIL\")",
+                      "file": "wrong/invites.py",
+                      "line": 22,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/invites.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "1b75eedb350f44fbe77cdcc0b8ccf78b2fbe845e26bd7cae8655de35dca334cd",
+        "module": "invites",
+        "path": "contracts/invites.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/invites.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `invites` is not sealed (writ.lock does not list it)",
+        "module": "invites"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_NOT_TRANSACTIONAL": 1,
+      "V_ON_RAISE": 1
+    },
+    "contracts": 1,
+    "duration_ms": 1765,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 2,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

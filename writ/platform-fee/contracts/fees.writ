@@ -1,0 +1,31 @@
+writ fees
+bind python "src/fees.py"
+
+enum FeeError:
+    INVALID_FEE
+
+def div_half_away(numer: int, denom: int) -> int:
+    sign = 1 if numer >= 0 else -1
+    mag = abs(numer)
+    q = mag // denom
+    r = mag % denom
+    rounded = q + 1 if r * 2 >= denom else q
+    return sign * rounded
+
+def expected_fee(amount_cents: int, rate_bps: int, fixed_cents: int, min_cents: int) -> int:
+    raw = fixed_cents + div_half_away(amount_cents * rate_bps, 10_000)
+    floored = raw if raw >= min_cents else min_cents
+    return amount_cents if floored > amount_cents else floored
+
+fn platform_fee(amount_cents: int, rate_bps: int, fixed_cents: int, min_cents: int) -> int:
+    raises:
+        INVALID_FEE when amount_cents < 0 or rate_bps < 0 or fixed_cents < 0 or min_cents < 0
+    ensures:
+        result == expected_fee(amount_cents, rate_bps, fixed_cents, min_cents)
+        0 <= result <= amount_cents
+    examples:
+        platform_fee(10000, 250, 30, 0) == 280
+        platform_fee(10000, 0, 50, 100) == 100
+        platform_fee(-1, 0, 0, 0) raises INVALID_FEE
+        platform_fee(10, 0, 0, 15) == 10
+        platform_fee(1, 5000, 0, 0) == 1

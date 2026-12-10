@@ -1,0 +1,67 @@
+writ duration
+bind python "src/duration.py"
+
+type DurState:
+    mode: str
+    num: int
+    last_rank: int
+    total: int
+
+enum DurationError:
+    INVALID_DURATION
+
+def ascii_digits() -> str:
+    return "0123456789"
+
+def digit_val(ch: str) -> int:
+    return ascii_digits().find(ch)
+
+def chars(s: str) -> list[str]:
+    return [s[i] for i in range(len(s))]
+
+def err_state(st: DurState) -> DurState:
+    return DurState(mode="err", num=0, last_rank=st.last_rank, total=st.total)
+
+def apply_unit(st: DurState, rank: int, factor: int) -> DurState:
+    ok = DurState(mode="after_unit", num=0, last_rank=rank, total=st.total + st.num * factor)
+    return err_state(st) if rank <= st.last_rank else ok
+
+def step_saw_m(st: DurState, ch: str) -> DurState:
+    after_min = DurState(mode="num", num=digit_val(ch), last_rank=2, total=st.total + st.num * 60_000)
+    on_digit = after_min if ch in ascii_digits() and st.last_rank < 2 else err_state(st)
+    return apply_unit(st, 4, 1) if ch == "s" else on_digit
+
+def step_num(st: DurState, ch: str) -> DurState:
+    more = DurState(mode="num", num=st.num * 10 + digit_val(ch), last_rank=st.last_rank, total=st.total)
+    on_m = DurState(mode="saw_m", num=st.num, last_rank=st.last_rank, total=st.total) if ch == "m" else err_state(st)
+    on_s = apply_unit(st, 3, 1_000) if ch == "s" else on_m
+    on_unit = apply_unit(st, 1, 3_600_000) if ch == "h" else on_s
+    return more if ch in ascii_digits() else on_unit
+
+def dur_step(st: DurState, ch: str) -> DurState:
+    fresh = DurState(mode="num", num=digit_val(ch), last_rank=st.last_rank, total=st.total)
+    from_init = fresh if ch in ascii_digits() else err_state(st)
+    from_m = step_saw_m(st, ch) if st.mode == "saw_m" else step_num(st, ch)
+    active = from_init if st.mode in {"init", "after_unit"} else from_m
+    return st if st.mode == "err" else active
+
+def finish_dur(st: DurState) -> DurState:
+    return apply_unit(st, 2, 60_000) if st.mode == "saw_m" else st
+
+def run_dur(text: str) -> DurState:
+    return finish_dur(fold(dur_step, DurState(mode="init", num=0, last_rank=0, total=0), chars(text)))
+
+fn parse_duration(text: str) -> int:
+    raises:
+        INVALID_DURATION when run_dur(text).mode != "after_unit"
+    ensures:
+        result == run_dur(text).total
+    examples:
+        parse_duration("1h") == 3600000
+        parse_duration("30s") == 30000
+        parse_duration("") raises INVALID_DURATION
+        parse_duration("1x") raises INVALID_DURATION
+        parse_duration("1h30s") == 3630000
+        parse_duration("2ms") == 2
+        parse_duration("1m1h") raises INVALID_DURATION
+        parse_duration("1h1h") raises INVALID_DURATION

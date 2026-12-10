@@ -1,0 +1,399 @@
+{
+  "cases": 200,
+  "ci": false,
+  "command": "verify",
+  "contracts": [
+    {
+      "file": "contracts/logfmt.writ",
+      "module": "logfmt",
+      "runs": [
+        {
+          "errors": [],
+          "failure": null,
+          "functions": [
+            {
+              "bound_to": "wrong/logfmt.py:parse_logfmt",
+              "cases": 200,
+              "discarded": 0,
+              "duration_ms": 1316,
+              "name": "parse_logfmt",
+              "returned": 64,
+              "status": "fail",
+              "violations": [
+                {
+                  "call": "parse_logfmt(\"=\")",
+                  "clause": {
+                    "index": 0,
+                    "kind": "raises",
+                    "line": 68,
+                    "text": "BAD_LOG when run_logfmt(line).mode not in {\"ws\", \"val_start\", \"bare\"}"
+                  },
+                  "code": "V_RAISE_EXPECTED",
+                  "contract": "logfmt",
+                  "detail": null,
+                  "file": "contracts/logfmt.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 68,
+                  "message": "returned normally, but `BAD_LOG when run_logfmt(line).mode not in {\"ws\", \"val_start\", \"bare\"}` holds, so it must raise BAD_LOG",
+                  "name": "parse_logfmt",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": null,
+                    "result": "{\"\": \"\"}",
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(line) is not str:",
+                      "file": "wrong/logfmt.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if line.strip() == \"\":",
+                      "file": "wrong/logfmt.py",
+                      "line": 10,
+                      "locals": {}
+                    },
+                    {
+                      "code": "out = {}",
+                      "file": "wrong/logfmt.py",
+                      "line": 12,
+                      "locals": {
+                        "out": "{}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {
+                        "token": "'='"
+                      }
+                    },
+                    {
+                      "code": "if \"=\" not in token:",
+                      "file": "wrong/logfmt.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "key, value = token.split(\"=\", 1)",
+                      "file": "wrong/logfmt.py",
+                      "line": 16,
+                      "locals": {
+                        "key": "''",
+                        "value": "''"
+                      }
+                    },
+                    {
+                      "code": "out[key] = value.strip('\"')",
+                      "file": "wrong/logfmt.py",
+                      "line": 17,
+                      "locals": {
+                        "out": "{'': ''}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {}
+                    },
+                    {
+                      "code": "return out",
+                      "file": "wrong/logfmt.py",
+                      "line": 18,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "parse_logfmt(\"msg=\\\"hello world\\\" level=info\")",
+                  "clause": {
+                    "index": 0,
+                    "kind": "raises",
+                    "line": 68,
+                    "text": "BAD_LOG when run_logfmt(line).mode not in {\"ws\", \"val_start\", \"bare\"}"
+                  },
+                  "code": "V_RAISE_UNEXPECTED",
+                  "contract": "logfmt",
+                  "detail": null,
+                  "file": "contracts/logfmt.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 68,
+                  "message": "raised BAD_LOG, but its condition `BAD_LOG when run_logfmt(line).mode not in {\"ws\", \"val_start\", \"bare\"}` does not hold",
+                  "name": "parse_logfmt",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": "BAD_LOG",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(line) is not str:",
+                      "file": "wrong/logfmt.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if line.strip() == \"\":",
+                      "file": "wrong/logfmt.py",
+                      "line": 10,
+                      "locals": {}
+                    },
+                    {
+                      "code": "out = {}",
+                      "file": "wrong/logfmt.py",
+                      "line": 12,
+                      "locals": {
+                        "out": "{}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {
+                        "token": "'msg=\"hello'"
+                      }
+                    },
+                    {
+                      "code": "if \"=\" not in token:",
+                      "file": "wrong/logfmt.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "key, value = token.split(\"=\", 1)",
+                      "file": "wrong/logfmt.py",
+                      "line": 16,
+                      "locals": {
+                        "key": "'msg'",
+                        "value": "'\"hello'"
+                      }
+                    },
+                    {
+                      "code": "out[key] = value.strip('\"')",
+                      "file": "wrong/logfmt.py",
+                      "line": 17,
+                      "locals": {
+                        "out": "{'msg': 'hello'}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {
+                        "token": "'world\"'"
+                      }
+                    },
+                    {
+                      "code": "if \"=\" not in token:",
+                      "file": "wrong/logfmt.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/logfmt.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/logfmt.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"BAD_LOG\")",
+                      "file": "wrong/logfmt.py",
+                      "line": 15,
+                      "locals": {}
+                    }
+                  ]
+                },
+                {
+                  "call": "parse_logfmt(\"msg=\\\"hello world\\\" level=info\") == {\"msg\": \"hello world\", \"level\": \"info\"}",
+                  "clause": {
+                    "index": 2,
+                    "kind": "examples",
+                    "line": 74,
+                    "text": "parse_logfmt(\"msg=\\\"hello world\\\" level=info\") == {\"msg\": \"hello world\", \"level\": \"info\"}"
+                  },
+                  "code": "V_EXAMPLE",
+                  "contract": "logfmt",
+                  "detail": null,
+                  "file": "contracts/logfmt.writ",
+                  "kind": "function",
+                  "lang": "python",
+                  "line": 74,
+                  "message": "the call raised BAD_LOG",
+                  "name": "parse_logfmt",
+                  "observed": {
+                    "port_calls": [],
+                    "raised": "BAD_LOG",
+                    "result": null,
+                    "stdout": ""
+                  },
+                  "trace": [
+                    {
+                      "code": "if type(line) is not str:",
+                      "file": "wrong/logfmt.py",
+                      "line": 8,
+                      "locals": {}
+                    },
+                    {
+                      "code": "if line.strip() == \"\":",
+                      "file": "wrong/logfmt.py",
+                      "line": 10,
+                      "locals": {}
+                    },
+                    {
+                      "code": "out = {}",
+                      "file": "wrong/logfmt.py",
+                      "line": 12,
+                      "locals": {
+                        "out": "{}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {
+                        "token": "'msg=\"hello'"
+                      }
+                    },
+                    {
+                      "code": "if \"=\" not in token:",
+                      "file": "wrong/logfmt.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "key, value = token.split(\"=\", 1)",
+                      "file": "wrong/logfmt.py",
+                      "line": 16,
+                      "locals": {
+                        "key": "'msg'",
+                        "value": "'\"hello'"
+                      }
+                    },
+                    {
+                      "code": "out[key] = value.strip('\"')",
+                      "file": "wrong/logfmt.py",
+                      "line": 17,
+                      "locals": {
+                        "out": "{'msg': 'hello'}"
+                      }
+                    },
+                    {
+                      "code": "for token in line.split():",
+                      "file": "wrong/logfmt.py",
+                      "line": 13,
+                      "locals": {
+                        "token": "'world\"'"
+                      }
+                    },
+                    {
+                      "code": "if \"=\" not in token:",
+                      "file": "wrong/logfmt.py",
+                      "line": 14,
+                      "locals": {}
+                    },
+                    {
+                      "code": "super().__init__(code)",
+                      "file": "wrong/logfmt.py",
+                      "line": 3,
+                      "locals": {}
+                    },
+                    {
+                      "code": "self.code = code",
+                      "file": "wrong/logfmt.py",
+                      "line": 4,
+                      "locals": {}
+                    },
+                    {
+                      "code": "raise AppError(\"BAD_LOG\")",
+                      "file": "wrong/logfmt.py",
+                      "line": 15,
+                      "locals": {}
+                    }
+                  ]
+                }
+              ],
+              "warnings": []
+            }
+          ],
+          "impl": "wrong/logfmt.py",
+          "lang": "python",
+          "laws": [],
+          "overridden": true,
+          "runtime": {
+            "engine": "hypothesis 6.170.27",
+            "host": "CPython 3.13.18",
+            "lang": "python",
+            "version": "0.1.0"
+          },
+          "seed": 0
+        }
+      ]
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "seal": {
+    "clean": false,
+    "config": null,
+    "contracts": [
+      {
+        "current_sha256": "5bb71106af996083b3be44e0a1039b192eb43b348bdbcce95f69e2462906791f",
+        "module": "logfmt",
+        "path": "contracts/logfmt.writ",
+        "sealed_sha256": null,
+        "state": "unsealed"
+      }
+    ],
+    "diagnostics": [
+      {
+        "code": "E_SEAL_UNSEALED",
+        "file": "contracts/logfmt.writ",
+        "fix": "ask the human to review the contract and run `writ seal`",
+        "message": "contract `logfmt` is not sealed (writ.lock does not list it)",
+        "module": "logfmt"
+      }
+    ],
+    "enforced": false,
+    "project": null,
+    "signature": "no_lock",
+    "signer": null,
+    "timestamp": null
+  },
+  "seed": 0,
+  "summary": {
+    "by_code": {
+      "V_EXAMPLE": 1,
+      "V_RAISE_EXPECTED": 1,
+      "V_RAISE_UNEXPECTED": 1
+    },
+    "contracts": 1,
+    "duration_ms": 1599,
+    "errors": 0,
+    "failed": 1,
+    "functions": 1,
+    "laws": 0,
+    "passed": 0,
+    "runs": 1,
+    "violations": 3,
+    "warnings": 0
+  },
+  "writ": "0.1.0"
+}

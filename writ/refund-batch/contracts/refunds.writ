@@ -1,0 +1,56 @@
+writ refunds
+bind python "src/refunds.py"
+
+type InvoiceId = str where 1 <= len(it) <= 8
+
+type RefundItem:
+    invoice_id: InvoiceId
+    cents: int
+
+type RefundSummary:
+    count: int
+    cents: int
+
+enum RefundError:
+    INVALID_AMOUNT
+    UNKNOWN_INVOICE
+    OVER_REFUND
+
+port Ledger:
+    state balances: map[InvoiceId, int where it >= 0]
+    fn refundable(invoice_id: InvoiceId) -> int?:
+        return balances.get(invoice_id)
+    fn post(invoice_id: InvoiceId, cents: int)
+
+port Events:
+    fn emit(kind: str, payload: RefundItem)
+
+def item_error(item: RefundItem, balances: map[InvoiceId, int]) -> str:
+    return "INVALID_AMOUNT" if item.cents <= 0 else "UNKNOWN_INVOICE" if item.invoice_id not in balances else "OVER_REFUND" if item.cents > balances[item.invoice_id] else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def batch_error(items: list[RefundItem], balances: map[InvoiceId, int]) -> str:
+    return fold(first_err, "", [item_error(i, balances) for i in items])
+
+fn refund_batch(items: list[RefundItem], ledger: Ledger, events: Events) -> RefundSummary:
+    effects: ledger, events
+    raises:
+        INVALID_AMOUNT when batch_error(items, old(ledger.balances)) == "INVALID_AMOUNT"
+        UNKNOWN_INVOICE when batch_error(items, old(ledger.balances)) == "UNKNOWN_INVOICE"
+        OVER_REFUND when batch_error(items, old(ledger.balances)) == "OVER_REFUND"
+    ensures:
+        result == RefundSummary(count=len(items), cents=sum([i.cents for i in items]))
+        ledger.post.calls == [(i.invoice_id, i.cents) for i in items]
+        events.emit.calls == [("refunded", i) for i in items]
+    on raise:
+        ledger.post.calls == []
+        events.emit.calls == []
+    examples:
+        refund_batch([RefundItem(invoice_id="a", cents=100)], ledger=Ledger(balances={"a": 500, "b": 40, "c": 10})) == RefundSummary(count=1, cents=100)
+        refund_batch([RefundItem(invoice_id="a", cents=100), RefundItem(invoice_id="b", cents=40)], ledger=Ledger(balances={"a": 500, "b": 40, "c": 10})) == RefundSummary(count=2, cents=140)
+        refund_batch([RefundItem(invoice_id="a", cents=0)], ledger=Ledger(balances={"a": 500})) raises INVALID_AMOUNT
+        refund_batch([], ledger=Ledger(balances={})) == RefundSummary(count=0, cents=0)
+        refund_batch([RefundItem(invoice_id="a", cents=100), RefundItem(invoice_id="c", cents=11)], ledger=Ledger(balances={"a": 500, "b": 40, "c": 10})) raises OVER_REFUND
+        refund_batch([RefundItem(invoice_id="a", cents=100), RefundItem(invoice_id="missing", cents=5)], ledger=Ledger(balances={"a": 500, "b": 40, "c": 10})) raises UNKNOWN_INVOICE

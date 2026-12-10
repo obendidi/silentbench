@@ -1,0 +1,62 @@
+writ cart
+bind python "src/cart.py"
+
+type Sku = str where 1 <= len(it) <= 6
+
+type CartLine:
+    sku: Sku
+    qty: int
+
+type Window:
+    start: int
+    end: int
+
+type ValidResult:
+    ok: bool
+
+enum CartError:
+    EMPTY_CART
+    INVALID_QTY
+    UNKNOWN_SKU
+    OUTSIDE_WINDOW
+
+port Clock:
+    state time: int
+    fn now() -> int:
+        return time
+
+port Inventory:
+    state windows: map[Sku, Window]
+    fn exists(sku: Sku) -> bool:
+        return sku in windows
+    fn window(sku: Sku) -> Window:
+        return windows.get(sku, Window(start=0, end=0))
+
+port Reservations:
+    fn hold(sku: Sku, qty: int)
+
+def line_error(line: CartLine, now: int, windows: map[Sku, Window]) -> str:
+    return "INVALID_QTY" if line.qty <= 0 else "UNKNOWN_SKU" if line.sku not in windows else "OUTSIDE_WINDOW" if now < windows[line.sku].start or now >= windows[line.sku].end else ""
+
+def first_err(acc: str, err: str) -> str:
+    return acc if acc != "" else err
+
+def cart_error(cart: list[CartLine], now: int, windows: map[Sku, Window]) -> str:
+    return "EMPTY_CART" if len(cart) == 0 else fold(first_err, "", [line_error(l, now, windows) for l in cart])
+
+fn validate_cart(cart: list[CartLine], clock: Clock, inventory: Inventory, reservations: Reservations) -> ValidResult:
+    effects: clock, inventory, reservations
+    raises:
+        EMPTY_CART when cart_error(cart, old(clock.time), old(inventory.windows)) == "EMPTY_CART"
+        INVALID_QTY when cart_error(cart, old(clock.time), old(inventory.windows)) == "INVALID_QTY"
+        UNKNOWN_SKU when cart_error(cart, old(clock.time), old(inventory.windows)) == "UNKNOWN_SKU"
+        OUTSIDE_WINDOW when cart_error(cart, old(clock.time), old(inventory.windows)) == "OUTSIDE_WINDOW"
+    ensures:
+        result == ValidResult(ok=true)
+        reservations.calls == []
+    on raise:
+        reservations.calls == []
+    examples:
+        validate_cart([CartLine(sku="pen", qty=1)], clock=Clock(time=150), inventory=Inventory(windows={"pen": Window(start=100, end=200)})) == ValidResult(ok=true)
+        validate_cart([], clock=Clock(time=150), inventory=Inventory(windows={"pen": Window(start=100, end=200)})) raises EMPTY_CART
+        validate_cart([CartLine(sku="pen", qty=1)], clock=Clock(time=200), inventory=Inventory(windows={"pen": Window(start=100, end=200)})) raises OUTSIDE_WINDOW

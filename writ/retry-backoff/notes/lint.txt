@@ -1,0 +1,2 @@
+retry: generated inputs satisfying `requires`: next_retry 100%
+writ lint: ok. 1 contract(s); no trivial implementation satisfies them.

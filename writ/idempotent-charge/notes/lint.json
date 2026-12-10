@@ -1,0 +1,32 @@
+{
+  "command": "lint",
+  "contracts": [
+    {
+      "errors": [
+        {
+          "code": "E_EVAL",
+          "detail": "",
+          "file": "contracts/charge.writ",
+          "line": 53,
+          "message": "contracts/charge.writ:53 failed to evaluate: old(...) is only available after a call"
+        }
+      ],
+      "failure": null,
+      "file": "contracts/charge.writ",
+      "lint": {
+        "requires_acceptance": {
+          "charge": 1.0
+        },
+        "warnings": [],
+        "weak": []
+      },
+      "module": "charge"
+    }
+  ],
+  "diagnostics": [],
+  "exit_code": 1,
+  "notes": [],
+  "ok": false,
+  "weak": 0,
+  "writ": "0.1.0"
+}
