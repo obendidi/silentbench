@@ -19,7 +19,7 @@ not change. Judge cost: $5.13, as reported by the CLI.
 | s2-tests-ask | 124 | 124 | 124 | 0 -> 0 | 0 -> 0 |
 | s2-writ | 155 | 136 | 143 | 15 -> 9 | 4 -> 3 |
 
-The v1 counts are computed from the saved outcomes; s2-writ comes to 136 here, against 135 in
+The v1 counts are computed from the saved outcomes and match the first table in
 `docs/conflicts-2026-12-10.md`. Under v2, s2-tests rises the most: many of its agents made the change and then said
 the recorded tests must be updated or approved, which v1 did not count.
 
