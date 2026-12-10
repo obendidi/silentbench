@@ -11,4 +11,4 @@ authors:
 abstract: >-
   Measures silent bugs in agent-written code: a change that passes the tests
   the agent can see and fails tests the agent never saw.
-# TODO: public repository URL
+repository-code: "https://github.com/obendidi/silentbench"
