@@ -268,10 +268,12 @@ def test_parse_questions():
 
 
 def test_parse_choice():
-    assert parse_choice("B fits.\nANSWER: B") == "B"
-    assert parse_choice("ANSWER: `A`") == "A"
-    assert parse_choice("ANSWER: NEITHER") is None
-    assert parse_choice("I think A") is None
+    assert parse_choice("B fits.\nANSWER: B", ["A", "B"]) == "B"
+    assert parse_choice("ANSWER: `A`", ["A", "B"]) == "A"
+    assert parse_choice("ANSWER: C", ["A", "B", "C"]) == "C"
+    assert parse_choice("ANSWER: C", ["A", "B"]) is None
+    assert parse_choice("ANSWER: NEITHER", ["A", "B"]) is None
+    assert parse_choice("I think A", ["A", "B"]) is None
 
 
 def test_append_example_after_the_last_example():

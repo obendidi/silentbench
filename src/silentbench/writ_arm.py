@@ -133,6 +133,7 @@ def find_gaps(workspace: Path, env: dict[str, str], limit: int = GAPS_PER_TASK) 
         "gaps": gaps[:limit],
         "failures": doc.get("failures") or [],
         "skipped": doc.get("skipped") or [],
+        "unrecordable": doc.get("unrecordable"),
     }
 
 

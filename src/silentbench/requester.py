@@ -58,15 +58,15 @@ The short request the developer received:
 {request}
 </request>
 
-The developer found an input on which two different behaviors both fit what they have written so far, and \
-asks which one you want. Error names are written in UpperCamelCase here (UnknownThing means UNKNOWN_THING).
+The developer found an input on which different behaviors all fit what they have written so far, and asks \
+which one you want. Error names may be written in UpperCamelCase (UnknownThing means UNKNOWN_THING).
 
+{question}
 Call: {call}
-A: {outcome_a}
-B: {outcome_b}
+{options}
 
-Which one matches your notes? End your reply with one line: `ANSWER: A`, `ANSWER: B`, or `ANSWER: NEITHER`. \
-Choose NEITHER when neither is right or your notes do not decide it.
+Which one matches your notes? End your reply with one line: {answers}, or `ANSWER: NEITHER`. Choose NEITHER \
+when none is right or your notes do not decide it.
 """
 
 REVIEW_PROMPT = """\
@@ -100,7 +100,7 @@ decide. Do not add requirements your notes do not contain, and do not comment on
 
 MAX_CORRECTIONS = 5
 
-_ANSWER = re.compile(r"ANSWER:\s*`?\s*(A|B|NEITHER)\b", re.IGNORECASE)
+_ANSWER = re.compile(r"ANSWER:\s*`?\s*(NEITHER|[A-Z])\b", re.IGNORECASE)
 _BULLET = re.compile(r"^(\s*)(?:\d+[.)]|[-*])\s+(.*\S)\s*$")
 
 
@@ -113,17 +113,19 @@ def answer_question(notes: str, request: str, question: str, model: str) -> dict
 
 
 def choose_gap(notes: str, request: str, gap: dict, model: str) -> dict:
-    outcomes = {opt.get("label"): opt.get("outcome", "") for opt in gap.get("options", [])}
+    options = [opt for opt in gap.get("options", []) if opt.get("label")]
+    labels = [opt["label"] for opt in options]
     prompt = GAP_PROMPT.format(
         notes=notes.strip(),
         request=request.strip(),
+        question=f"{gap['question'].strip()}\n" if gap.get("question") else "",
         call=gap.get("call", ""),
-        outcome_a=outcomes.get("A", ""),
-        outcome_b=outcomes.get("B", ""),
+        options="\n".join(f"{opt['label']}: {opt.get('outcome', '')}" for opt in options),
+        answers=", ".join(f"`ANSWER: {label}`" for label in labels),
     )
     call = _ask(prompt, model)
     call["gap_id"] = gap.get("id")
-    call["choice"] = parse_choice(call["text"])
+    call["choice"] = parse_choice(call["text"], labels)
     return call
 
 
@@ -154,15 +156,15 @@ def parse_review(text: str | None) -> tuple[str, list[str]]:
     return "corrections", [" ".join(text.split())]
 
 
-def parse_choice(text: str | None) -> str | None:
-    """`A` or `B`, or None for NEITHER and for a reply without an ANSWER line."""
+def parse_choice(text: str | None, labels: list[str]) -> str | None:
+    """One of `labels`, or None for NEITHER and for a reply without a valid ANSWER line."""
     if not text:
         return None
     matches = _ANSWER.findall(text)
     if not matches:
         return None
     choice = matches[-1].upper()
-    return choice if choice in {"A", "B"} else None
+    return choice if choice in labels else None
 
 
 def _ask(prompt: str, model: str) -> dict:

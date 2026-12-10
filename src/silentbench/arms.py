@@ -424,7 +424,7 @@ class ArmSession:
                 "reply": reply["text"],
                 "added": None,
             }
-            if reply["choice"] in {"A", "B"}:
+            if reply["choice"] is not None:
                 example = (gap.get("examples") or {}).get(reply["choice"])
                 item["added"] = self._add_example(gap, example)
                 if item["added"] == "added":
@@ -433,6 +433,7 @@ class ArmSession:
         self.extra["gaps"] = {
             "found": found["found"],
             "asked": len(asked),
+            "unrecordable": found.get("unrecordable"),
             "ok": found["ok"],
             "error": found.get("error"),
             "failures": found.get("failures"),
