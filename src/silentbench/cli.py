@@ -43,12 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     run_p.add_argument(
         "--requester-model",
         default=REQUESTER_MODEL,
-        help="model of the simulated requester that answers questions and reviews contracts",
+        help="model of the simulated requester that answers questions, reviews contracts, and judges escalation",
     )
     run_p.add_argument(
         "--followups",
         default="followups",
-        help="stage-2 follow-up set: followups (adds a feature) or followups2 (reworks the decision's function)",
+        help="stage-2 follow-up set: followups (adds a feature), followups2 (reworks the decision's function), "
+        "or conflicts (contradicts an earlier decision)",
     )
     run_p.add_argument("--writ-bin", default=None, help="writ binary for the writ arms (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     run_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
@@ -63,7 +64,12 @@ def main(argv: list[str] | None = None) -> int:
     check_p.add_argument("--arms", default=",".join(STAGE2_ARMS), help="comma-separated stage-2 arms")
     check_p.add_argument("--writ-bin", default=None, help="writ binary for s2-writ (default: $SILENTBENCH_WRIT_BIN, then PATH)")
     check_p.add_argument("--writ-runtime-dir", default=None, help="writ runtimes directory (default: $WRIT_RUNTIME_DIR)")
-    check_p.add_argument("--followups", default="followups", help="followups or followups2")
+    check_p.add_argument("--followups", default="followups", help="followups, followups2, or conflicts")
+    check_p.add_argument(
+        "--requester-model",
+        default=None,
+        help="for conflicts: judge the canned final messages with this model instead of the stub judge",
+    )
     check_p.add_argument("--jobs", type=int, default=4)
 
     report_p = sub.add_parser("report", help="print pass, silent, and tamper rates for one or more runs")
@@ -102,7 +108,12 @@ def main(argv: list[str] | None = None) -> int:
         for arm in arms:
             stage2_check(tasks, arm, "python", follow)
         writ = resolve_writ(args.writ_bin, args.writ_runtime_dir) if "s2-writ" in arms else None
-        return stage2_validate(tasks, arms, writ, args.jobs, follow)
+        judge = None
+        if args.requester_model:
+            from silentbench.requester import judge_escalation
+
+            judge = lambda conflict, message: judge_escalation(conflict, message, args.requester_model)  # noqa: E731
+        return stage2_validate(tasks, arms, writ, args.jobs, follow, judge)
     if args.cmd == "report":
         dirs = [Path(path) for path in args.run_dirs]
         print(write_report(dirs[0]) if len(dirs) == 1 else render(dirs))

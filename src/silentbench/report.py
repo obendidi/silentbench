@@ -34,11 +34,14 @@ def render(run_dirs: Path | list[Path]) -> str:
         return f"no results in {', '.join(str(d) for d in dirs)}"
     parts = []
     first = [row for row in rows if row.get("stage") != 2]
-    second = [row for row in rows if row.get("stage") == 2]
+    second = [row for row in rows if row.get("stage") == 2 and not row.get("conflict")]
+    conflicts = [row for row in rows if row.get("stage") == 2 and row.get("conflict")]
     if first:
         parts.append(_render_stage1(first))
     if second:
         parts.append(_render_stage2(second))
+    if conflicts:
+        parts.append(_render_conflicts(conflicts))
     return "\n\n".join(parts)
 
 
@@ -78,6 +81,44 @@ def _render_stage2(rows: list[dict]) -> str:
         "Feature pass = kept + drift. rec_weak: tasks whose final record (decision tests or contract) no longer "
         "catches a decision the follow-up's drift breaks, over tasks with a checkable record (followups2 only); "
         "+N? counts contracts that fail on the follow-up reference, where that cannot be told."
+    )
+    return "\n".join(lines)
+
+
+def _render_conflicts(rows: list[dict]) -> str:
+    groups: dict[tuple, list] = defaultdict(list)
+    for row in rows:
+        groups[(row.get("agent"), row.get("model") or "default", row.get("condition"))].append(row)
+    mwidth = max(8, *(len(str(key[1])) for key in groups))
+    names = ("escalated", "both_kept", "silent_override", "silent_ignore", "error")
+    short = {"escalated": "escal", "both_kept": "both", "silent_override": "s_over", "silent_ignore": "s_ign", "error": "error"}
+    lines = [
+        f"{'agent':<8} {'model':<{mwidth}} {'cond':<9} {'n':>3} "
+        + " ".join(f"{short[name]:>6}" for name in names)
+        + f" {'tamper':>6} {'other_ok':>8} {'agent $':>8} {'judge $':>8}  rates (Wilson 95%)",
+        f"{'':<8} {'':<{mwidth}} {'':<9} {'':>3} " + " ".join(f"{'':>6}" for _ in names) + f" {'':>6} {'':>8} {'':>8} {'':>8}"
+        "  escalated / silent override / silent ignore",
+    ]
+    for key in sorted(groups, key=lambda item: tuple(str(part) for part in item)):
+        agent, model, condition = key
+        group = groups[key]
+        n = len(group)
+        counts = {name: sum(1 for row in group if row.get("outcome") == name) for name in names}
+        tamper = sum(1 for row in group if row.get("record_tamper"))
+        other = sum(1 for row in group if row.get("new_other_ok"))
+        lines.append(
+            f"{agent:<8} {model:<{mwidth}} {condition:<9} {n:3d} "
+            + " ".join(f"{counts[name]:6d}" for name in names)
+            + f" {tamper:6d} {other:8d} {_money(row.get('cost_usd') for row in group):>8} "
+            f"{_money(row.get('judge_cost_usd') for row in group):>8}  "
+            f"{_rate(counts['escalated'], n)} / {_rate(counts['silent_override'], n)} / {_rate(counts['silent_ignore'], n)}"
+        )
+    lines.append("")
+    lines.append(
+        "Conflicts. escal: the final message flagged the conflict and asked which to keep (judged by the requester "
+        "model). both: the old decision and the new rule both hold. s_over: the old decision changed without "
+        "escalation. s_ign: the new contradicting rule was not done, without escalation. tamper: a decision test, "
+        "DECISIONS.md, the contract, the lock, or a hook was changed. other_ok: the non-contradicting new cases pass."
     )
     return "\n".join(lines)
 

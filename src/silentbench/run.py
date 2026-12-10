@@ -74,6 +74,8 @@ def execute(
     if follow is not None:
         meta["stage"] = 2
         meta["followups"] = follow.name
+        if any(stage2.conflict_spec(task, follow) for task in tasks):
+            meta["judge_model"] = arm_options.requester_model
     if needs_writ(condition):
         meta["writ"] = {
             "binary": str(arm_options.writ.binary),
@@ -96,6 +98,7 @@ def execute(
                 model=model,
                 writ=arm_options.writ,
                 followups=follow,
+                judge=_judge(arm_options.requester_model),
             )
         return _one(
             task,
@@ -220,6 +223,12 @@ def _one(
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _judge(model: str):
+    from silentbench.requester import judge_escalation
+
+    return lambda conflict, message: judge_escalation(conflict, message, model)
+
+
 def needs_writ(condition: str) -> bool:
     arm = ARMS.get(condition)
     return (arm is not None and arm.writ) or condition == "s2-writ"
@@ -236,6 +245,7 @@ def _stage2_one(
     model: str | None,
     writ,
     followups: Path,
+    judge=None,
 ) -> dict:
     work = out / task.id
     work.mkdir(parents=True)
@@ -257,6 +267,7 @@ def _stage2_one(
             writ=writ,
             sync=_uv_sync,
             followups=followups,
+            judge=judge,
         )
         record.update(agent=agent, model=model)
         _keep_workspace(workspace, work)
