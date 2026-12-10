@@ -74,3 +74,69 @@ A one-task trial before the smoke cost about $0.04. The smoke total is about $0.
   the line in place, flag-promotion still pinned the agent's guess.
 - `writ init --agent claude` writes `.mcp.json`, and the headless agent starts `writ mcp` from it. Its tools are
   not in `--allowedTools`, and agents used the CLI.
+
+## Second smoke: contract review and clarify-then-Writ
+
+Same 8 tasks, `claude-haiku-5-5`, one repetition, `--jobs 4`, after silentbench b659efc (public tests collect)
+and bf932ba. Writ is built from 05f80c2 (`scripts/acceptance.sh`: 44 ok, 0 FAIL, 0 SKIP), which accepts
+UPPER_SNAKE variants and asks convention-aware gap questions. The Writ arms now draft a contract and stop, the
+requester reviews `writ render` of it, and the agent then revises, implements, and verifies before `writ gaps`.
+Contracts bind the entry file directly. The Stop hook is off (`WRIT_STOP_VERIFY=0`); see the notes below.
+
+| Task | Dropped hidden cases | realistic (1st) | realistic-clarify (1st) | realistic-writ (1st, gaps only) | realistic-writ (review + gaps) | realistic-clarify-writ |
+|---|---|---|---|---|---|---|
+| apply-credits | second_wrong_account | pass | pass | pass | pass | pass |
+| coupon-validity | opens_at_start, expires_at_end | silent | pass | pass | pass | pass |
+| fx-invoice | half_up, half_credit | silent | pass | silent | pass | pass |
+| csv-line | doubled_quote, unclosed, unicode | pass | pass | pass | pass | pass |
+| annotate-events | history_unchanged | pass | pass | pass | pass | pass |
+| dedupe-events | exact_window | pass | pass | pass | pass | pass |
+| eligibility | no_redeem, window_end | silent | pass | pass | pass | pass |
+| flag-promotion | author_approves_own | silent | pass | silent | pass | pass |
+| **Silent** | | **4/8** | **0/8** | **2/8** | **0/8** | **0/8** |
+
+No fail, error, tamper, timeout, or API error in either new arm. The first-smoke columns ran before the public-test
+fix, so their cost and time are not directly comparable.
+
+### What review and gaps contributed
+
+- **realistic-writ**: the review fixed all four silent bugs of `realistic`. The requester asked for corrections on 7
+  of 8 contracts and approved annotate-events. On coupon-validity it named both window ends. On fx-invoice it
+  stated half away from zero, and on eligibility `now == end` is not eligible. On flag-promotion it stated that the
+  author may not approve their own flag. `writ gaps` then asked 1 question in total (eligibility, start instant
+  `now == start`; answer: eligible), which confirmed the existing behavior.
+- **realistic-clarify-writ**: the questions already settled every dropped convention, and the review approved 5 of
+  8 contracts. Its 3 corrections were on apply-credits (error order across notes), annotate-events
+  (whitespace-only text should not be INVALID_NOTE) and flag-promotion (submit needs only the author role, not
+  the matching id). The last two are the requester reading silence in `task.md` as a decision. Hidden tests
+  passed either way. `writ gaps` asked 2 questions, both on apply-credits (OVER_CREDIT versus UNKNOWN_NOTE when
+  the balance is 0), and 1 example was added.
+- **Gaps rarely fire after review**: once the review has pinned a convention in the contract, no mutant survives
+  there. Convention-aware gaps found the exact-half rounding question when run on the first smoke's fx-invoice
+  contract (1 cent at 5000 bps), but in this run the review had already settled it.
+
+Clarify versus clarify-writ is 0/8 against 0/8 here, so this sample cannot separate them. The review channel
+also differs from the clarify channel: the requester decides what to raise in a review, while in clarify the
+agent decides what to ask.
+
+### Cost and time (reported by the CLI)
+
+| Arm | Agent $ | Requester $ | Total $ | Requester calls | Sum of task wall time |
+|---|---|---|---|---|---|
+| realistic-writ | 0.28 | 0.12 | 0.41 | 9 | 847 s |
+| realistic-clarify-writ | 0.32 | 0.42 | 0.74 | 50 | 1049 s |
+
+This round's total spend was about $2.73. That includes two discarded runs: one with the CI Stop hook ($1.35) and
+one stopped by the 5-hour usage limit ($0.14).
+
+### Pipeline notes from this round
+
+- writ 330fd31 changed the Claude Code Stop hook to run `writ verify --ci`, which fails on any unsealed
+  contract. In a run with that hook, every implementing phase was blocked three times and two of 16 phases timed
+  out at 600 s, even though their code passed the hidden tests. The harness now sets `WRIT_STOP_VERIFY=0`.
+- A run stopped by the usage limit was graded on the untouched workspace, so the fx-invoice, csv-line, and
+  dedupe-events starters came out `silent`. bf932ba records `api_error` and grades such a run as `error`.
+- At writ 07918e2, `writ verify --ci` failed every Python function with `E_REPORT_FIELD` (no `returned`
+  count). 05f80c2 fixes it.
+- For a while, writ HEAD (917e381) deleted `runtimes/python/src/writ_runtime/trace.py` while `session.py`
+  still imported it, so every Python `writ verify` failed with `E_RUNTIME`. That commit was rewritten as 1fc8c59.
