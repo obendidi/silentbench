@@ -1,0 +1,1 @@
+Reviewers need to send a flag back for edits. Add a request_changes action: a reviewer moves a flag from review back to draft, and the author may do this on their own flag. Any other role is FORBIDDEN, and request_changes from any other status is ILLEGAL_TRANSITION.

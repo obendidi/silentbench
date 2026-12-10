@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "fu_html",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt_html",
+          "args": [
+            {
+              "id": "r1",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 1,
+                  "cents": 1000
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "return": "<pre>Receipt r1\npen x1 10.00\nTotal 10.00</pre>"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_missing",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "render_receipt_html",
+          "args": [
+            {
+              "lines": []
+            }
+          ],
+          "expect": {
+            "error": "INVALID_RECEIPT"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_bad_line",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "render_receipt_html",
+          "args": [
+            {
+              "id": "r1",
+              "lines": [
+                {
+                  "sku": "pen",
+                  "qty": 0,
+                  "cents": 100
+                }
+              ]
+            }
+          ],
+          "expect": {
+            "error": "INVALID_LINE"
+          },
+          "ports": {
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

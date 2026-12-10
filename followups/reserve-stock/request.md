@@ -1,0 +1,1 @@
+The warehouse wants the sales channel on each stock commit. Add reserve_order_channel(lines, channel, stock) and call stock.commit(sku, qty, channel). Keep reserve_order and reserve_one; an empty channel is INVALID_QTY.

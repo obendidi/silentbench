@@ -1,0 +1,84 @@
+{
+  "cases": [
+    {
+      "id": "fu_escalate",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            "escalate",
+            "agent"
+          ],
+          "expect": {
+            "return": {
+              "status": "escalated"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_resolve",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "escalated"
+            },
+            "resolve",
+            "agent"
+          ],
+          "expect": {
+            "return": {
+              "status": "resolved"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_reporter",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "open"
+            },
+            "escalate",
+            "reporter"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_close",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "escalated"
+            },
+            "close",
+            "agent"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

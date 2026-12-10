@@ -1,0 +1,1 @@
+Estimates now cover every line on an invoice. Add estimate_tax_lines(lines, audit) where each line is {amount_cents, rate_bps}, and return {taxes, total}. Keep estimate_tax; a bad line is INVALID_TAX.

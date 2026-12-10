@@ -1,0 +1,1 @@
+The worker wants several upcoming delays in one call. Add retry_schedule(attempts, clock) and return {retries: [{retry_at}, ...]} for attempt numbers 1 through attempts. Keep next_retry; attempts outside 1 through 20 is INVALID_ATTEMPT.

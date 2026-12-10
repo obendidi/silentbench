@@ -1,0 +1,1 @@
+Refund events should carry a reason for the audit log. Add refund_batch_reason(items, reason, ledger, events) and put reason on the emitted object next to invoice_id and cents. Keep refund_batch; an empty reason is INVALID_AMOUNT.

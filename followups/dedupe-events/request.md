@@ -1,0 +1,1 @@
+The ingest worker now receives a batch of events. Add accept_events(events, clock, store, sink) and return {results: [{accepted}, ...]} in order, one entry per event. Keep accept_event; an empty list returns an empty results list.

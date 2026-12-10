@@ -1,0 +1,1 @@
+The log viewer needs a level filter on the same window. Add slice_logs_by_level(entries, from_seq, to_seq, level) and keep lines whose level equals that value. Keep slice_logs; a line with no level does not match.

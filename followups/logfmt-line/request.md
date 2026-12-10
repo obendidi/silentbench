@@ -1,0 +1,1 @@
+A few producers prefix a line with a bare timestamp that has no equals sign, such as 2020-01-01T00:00:00Z level=info. Extend parse_logfmt to skip one such leading token, and leave lines that already start with a key unchanged. A second bare token is still BAD_LOG.

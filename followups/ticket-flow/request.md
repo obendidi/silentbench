@@ -1,0 +1,1 @@
+Agents need to escalate an open ticket. Add an escalate action that moves open to escalated for an agent, and let an agent resolve an escalated ticket. A reporter who escalates is FORBIDDEN, and nobody can close an escalated ticket.

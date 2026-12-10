@@ -1,0 +1,115 @@
+{
+  "cases": [
+    {
+      "id": "fu_two_lines",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "net_cents": 10000,
+                "rate_bps": 825
+              },
+              {
+                "sku": "ink",
+                "net_cents": 0,
+                "rate_bps": 1000
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "pen",
+                  "tax_cents": 825
+                },
+                {
+                  "sku": "ink",
+                  "tax_cents": 0
+                }
+              ],
+              "tax_cents": 825
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "tax_lines",
+          "args": [
+            []
+          ],
+          "expect": {
+            "return": {
+              "lines": [],
+              "tax_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_credit",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_lines",
+          "args": [
+            [
+              {
+                "sku": "cr",
+                "net_cents": -10000,
+                "rate_bps": 1000
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "cr",
+                  "tax_cents": -1000
+                }
+              ],
+              "tax_cents": -1000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad_rate",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "tax_lines",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "net_cents": 100,
+                "rate_bps": 100
+              },
+              {
+                "sku": "ink",
+                "net_cents": 100,
+                "rate_bps": -1
+              }
+            ]
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    }
+  ]
+}

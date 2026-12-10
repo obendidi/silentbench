@@ -1,0 +1,1 @@
+Finance sometimes reopens a refund that was rejected. Add a reopen action that moves rejected back to requested for finance. Another role is FORBIDDEN, and reopen from any other status is ILLEGAL_TRANSITION.

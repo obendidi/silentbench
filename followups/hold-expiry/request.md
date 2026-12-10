@@ -1,0 +1,1 @@
+Shoppers cancel a reservation from the cart. Add release_hold(hold_id, clock, db, stock), move a held reservation to released without committing stock, and use the expiry check confirm_hold already uses. Keep create_hold and confirm_hold; an unknown hold is UNKNOWN_HOLD, and releasing one that is already released returns {released: true, hold_id} without writing again.

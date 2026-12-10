@@ -1,0 +1,127 @@
+{
+  "cases": [
+    {
+      "id": "fu_even",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_labeled",
+          "args": [
+            90,
+            [
+              "ann",
+              "bob"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "ann",
+                "cents": 45
+              },
+              {
+                "name": "bob",
+                "cents": 45
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_labeled",
+          "args": [
+            0,
+            [
+              "ann",
+              "bob"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "ann",
+                "cents": 0
+              },
+              {
+                "name": "bob",
+                "cents": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_one",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_labeled",
+          "args": [
+            40,
+            [
+              "sam"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "sam",
+                "cents": 40
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_dupes",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "split_labeled",
+          "args": [
+            10,
+            [
+              "a",
+              "a"
+            ]
+          ],
+          "expect": {
+            "return": [
+              {
+                "name": "a",
+                "cents": 5
+              },
+              {
+                "name": "a",
+                "cents": 5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "split_labeled",
+          "args": [
+            10,
+            []
+          ],
+          "expect": {
+            "error": "INVALID_SPLIT"
+          }
+        }
+      ]
+    }
+  ]
+}

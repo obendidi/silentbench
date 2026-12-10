@@ -1,0 +1,1 @@
+The invite dialog has to say which role we are offering. Add invite_many_with_role(emails, role, directory, mail) and call mail.send(email, role). Keep invite_many; role must be admin, member, or billing, and anything else is INVALID_EMAIL.

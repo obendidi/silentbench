@@ -1,0 +1,1 @@
+Checkout shows several coupons at once. Add eligible_many(user_id, coupons, clock, flags, redemptions) and return {results: [{code, eligible}]}. Keep eligible; a coupon that is not eligible is {eligible: false} instead of an error, ALREADY_USED still raises, and an empty list returns no results.

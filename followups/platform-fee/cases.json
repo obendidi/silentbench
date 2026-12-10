@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "fee_schedule",
+          "args": [
+            [
+              10000,
+              20000
+            ],
+            1000,
+            25,
+            0
+          ],
+          "expect": {
+            "return": [
+              1025,
+              2025
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "fee_schedule",
+          "args": [
+            [],
+            1000,
+            25,
+            0
+          ],
+          "expect": {
+            "return": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_min",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "fee_schedule",
+          "args": [
+            [
+              1000
+            ],
+            0,
+            0,
+            50
+          ],
+          "expect": {
+            "return": [
+              50
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_negative",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "fee_schedule",
+          "args": [
+            [
+              10000,
+              -1
+            ],
+            1000,
+            0,
+            0
+          ],
+          "expect": {
+            "error": "INVALID_FEE"
+          }
+        }
+      ]
+    }
+  ]
+}

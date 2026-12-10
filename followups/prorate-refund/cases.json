@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "id": "fu_half",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_plan",
+          "args": [
+            100,
+            4,
+            2,
+            "pro"
+          ],
+          "expect": {
+            "return": {
+              "plan": "pro",
+              "refund_cents": 50,
+              "unused_days": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_unused",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_plan",
+          "args": [
+            100,
+            4,
+            0,
+            "pro"
+          ],
+          "expect": {
+            "return": {
+              "plan": "pro",
+              "refund_cents": 100,
+              "unused_days": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_used_up",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "prorate_plan",
+          "args": [
+            100,
+            4,
+            4,
+            "pro"
+          ],
+          "expect": {
+            "return": {
+              "plan": "pro",
+              "refund_cents": 0,
+              "unused_days": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "prorate_plan",
+          "args": [
+            100,
+            4,
+            2,
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_PRORATE"
+          }
+        }
+      ]
+    }
+  ]
+}

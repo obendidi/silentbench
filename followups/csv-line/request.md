@@ -1,0 +1,1 @@
+The bank export is semicolon separated, and the comma parser should grow a delimiter. Add an optional delimiter argument on parse_csv_line, defaulting to a comma, so current callers stay valid. A delimiter that is not a single character is BAD_CSV.

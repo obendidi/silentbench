@@ -1,0 +1,1 @@
+The invoices tab filters by status before it pages. Add page_invoices_filtered(invoices, page, page_size, status) for invoices shaped {id, status}, and page the matches the same way page_invoices pages a list. Keep page_invoices; when nothing matches, there are 0 pages.

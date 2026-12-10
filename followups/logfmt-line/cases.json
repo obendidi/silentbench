@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "id": "fu_stamp",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "2020-01-01T00:00:00Z level=info"
+          ],
+          "expect": {
+            "return": {
+              "level": "info"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_plain",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "level=info"
+          ],
+          "expect": {
+            "return": {
+              "level": "info"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_two",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "2020-01-01T00:00:00Z level=info msg=hi"
+          ],
+          "expect": {
+            "return": {
+              "level": "info",
+              "msg": "hi"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_only",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "2020-01-01T00:00:00Z"
+          ],
+          "expect": {
+            "return": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_two_bare",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_logfmt",
+          "args": [
+            "2020-01-01T00:00:00Z bare"
+          ],
+          "expect": {
+            "error": "BAD_LOG"
+          }
+        }
+      ]
+    }
+  ]
+}

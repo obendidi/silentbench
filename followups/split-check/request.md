@@ -1,0 +1,1 @@
+The printed check should name each person next to a share. Add split_labeled(cents, names) and return [{name, cents}, ...] in the order given. Keep split_cents; an empty names list is INVALID_SPLIT, and a repeated name stays as its own share.

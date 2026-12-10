@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "id": "fu_gap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable_role",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 780,
+              "end": 900
+            },
+            "nurse"
+          ],
+          "expect": {
+            "return": {
+              "ok": true,
+              "role": "nurse"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_overlap",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "assignable_role",
+          "args": [
+            [
+              {
+                "start": 540,
+                "end": 720
+              }
+            ],
+            {
+              "start": 700,
+              "end": 800
+            },
+            "nurse"
+          ],
+          "expect": {
+            "error": "OVERLAP"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "assignable_role",
+          "args": [
+            [],
+            {
+              "start": 780,
+              "end": 900
+            },
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_WINDOW"
+          }
+        }
+      ]
+    }
+  ]
+}

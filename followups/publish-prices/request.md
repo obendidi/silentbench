@@ -1,0 +1,1 @@
+Price pushes need a campaign tag in the catalog. Add publish_list_tagged(updates, tag, catalog) and call catalog.set_price(sku, cents, tag). Keep publish_list and price_one; an empty tag is INVALID_PRICE.

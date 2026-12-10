@@ -1,0 +1,136 @@
+{
+  "cases": [
+    {
+      "id": "fu_level",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs_by_level",
+          "args": [
+            [
+              {
+                "seq": 1,
+                "msg": "a",
+                "level": "info"
+              },
+              {
+                "seq": 5,
+                "msg": "b",
+                "level": "warn"
+              }
+            ],
+            1,
+            5,
+            "info"
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 1,
+                "msg": "a",
+                "level": "info"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_two",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "slice_logs_by_level",
+          "args": [
+            [
+              {
+                "seq": 2,
+                "msg": "a",
+                "level": "info"
+              },
+              {
+                "seq": 3,
+                "msg": "b",
+                "level": "warn"
+              },
+              {
+                "seq": 4,
+                "msg": "c",
+                "level": "info"
+              }
+            ],
+            0,
+            10,
+            "info"
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 2,
+                "msg": "a",
+                "level": "info"
+              },
+              {
+                "seq": 4,
+                "msg": "c",
+                "level": "info"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_missing",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "slice_logs_by_level",
+          "args": [
+            [
+              {
+                "seq": 2,
+                "msg": "a"
+              },
+              {
+                "seq": 3,
+                "msg": "b",
+                "level": "info"
+              }
+            ],
+            0,
+            10,
+            "info"
+          ],
+          "expect": {
+            "return": [
+              {
+                "seq": 3,
+                "msg": "b",
+                "level": "info"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "slice_logs_by_level",
+          "args": [
+            [],
+            5,
+            1,
+            "info"
+          ],
+          "expect": {
+            "error": "INVALID_RANGE"
+          }
+        }
+      ]
+    }
+  ]
+}

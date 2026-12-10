@@ -1,0 +1,1 @@
+Some skus cannot exceed a quantity cap after a merge. Add merge_carts_capped(left, right, cap), merge the carts, and raise INVALID_QTY if any resulting quantity is above cap. Keep merge_carts; cap below 1 is INVALID_QTY.

@@ -1,0 +1,1 @@
+A product page can only show so many tags. Add normalize_tags_limit(tags, limit), normalize the tags, and raise TOO_MANY_TAGS when more than limit remain. Keep normalize_tags; limit below 1 is INVALID_TAG.

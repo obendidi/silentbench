@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "allow_cost",
+          "args": [
+            "ip",
+            5,
+            1000,
+            2
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 3
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1500
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        },
+        {
+          "fn": "allow_cost",
+          "args": [
+            "ip",
+            5,
+            1000,
+            2
+          ],
+          "expect": {
+            "return": {
+              "allowed": true,
+              "remaining": 1
+            }
+          },
+          "port_updates": {
+            "clock": {
+              "now": {
+                "returns": 1600
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_deny",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "allow_cost",
+          "args": [
+            "ip",
+            2,
+            1000,
+            3
+          ],
+          "expect": {
+            "return": {
+              "allowed": false,
+              "remaining": 2
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1500
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "allow_cost",
+          "args": [
+            "ip",
+            2,
+            1000,
+            0
+          ],
+          "expect": {
+            "error": "INVALID_LIMIT"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1500
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            }
+          },
+          "port_args": [
+            "clock",
+            "store"
+          ]
+        }
+      ]
+    }
+  ]
+}

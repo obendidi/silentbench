@@ -1,0 +1,1 @@
+Corporate cards need a markup on top of the converted invoice. Add convert_invoice_marked(lines, rate_bps, mark_bps), convert each line, then add mark_bps of the converted cents, and return {lines, cents, markup_cents}. Keep convert_invoice; mark_bps of 0 adds nothing, and mark_bps outside 0 to 10000 is INVALID_RATE.

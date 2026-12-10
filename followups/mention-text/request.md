@@ -1,0 +1,1 @@
+Channel names should be highlighted next to user mentions. Add an optional with_channels argument on mentions, defaulting to false so the current list of names stays as it is. When with_channels is true, return {mentions, channels} and collect #names using the same character rules as @names.

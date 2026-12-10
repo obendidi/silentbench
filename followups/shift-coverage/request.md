@@ -1,0 +1,1 @@
+The assignment result needs the role we were staffing. Add assignable_role(existing, candidate, role) and return {ok: true, role} when the candidate fits. Keep assignable and shift_length; an empty role is INVALID_WINDOW.

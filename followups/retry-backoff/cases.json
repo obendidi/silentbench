@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "retry_schedule",
+          "args": [
+            2
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "retry_at": 6000
+                },
+                {
+                  "retry_at": 7000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_three",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "retry_schedule",
+          "args": [
+            3
+          ],
+          "expect": {
+            "return": {
+              "retries": [
+                {
+                  "retry_at": 6000
+                },
+                {
+                  "retry_at": 7000
+                },
+                {
+                  "retry_at": 9000
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "retry_schedule",
+          "args": [
+            0
+          ],
+          "expect": {
+            "error": "INVALID_ATTEMPT"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_long",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "retry_schedule",
+          "args": [
+            21
+          ],
+          "expect": {
+            "error": "INVALID_ATTEMPT"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 5000
+              }
+            }
+          },
+          "port_args": [
+            "clock"
+          ]
+        }
+      ]
+    }
+  ]
+}

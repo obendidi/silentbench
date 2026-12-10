@@ -1,0 +1,1 @@
+Catalog search should filter by the start of the product name. Add list_products_named(products, cursor, limit, name_prefix) and page the matches the same way list_products does. Keep list_products; an empty prefix matches every name.

@@ -1,0 +1,63 @@
+{
+  "cases": [
+    {
+      "id": "fu_writeoff",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            "write_off",
+            "clerk"
+          ],
+          "expect": {
+            "return": {
+              "status": "written_off"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_system",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "issued"
+            },
+            "write_off",
+            "system"
+          ],
+          "expect": {
+            "error": "FORBIDDEN"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_draft",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "transition",
+          "args": [
+            {
+              "status": "draft"
+            },
+            "write_off",
+            "clerk"
+          ],
+          "expect": {
+            "error": "ILLEGAL_TRANSITION"
+          }
+        }
+      ]
+    }
+  ]
+}

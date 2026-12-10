@@ -1,0 +1,1 @@
+Coupons are now limited to a sales region. Add check_coupon_for(code, now, region, catalog), where catalog.get returns {start, end, regions}, and a region that is not listed is not active. Keep check_coupon; a missing coupon is still UNKNOWN_COUPON.

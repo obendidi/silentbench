@@ -1,0 +1,150 @@
+{
+  "cases": [
+    {
+      "id": "fu_dup",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "accept_events",
+          "args": [
+            [
+              {
+                "id": "e1",
+                "body": "a"
+              },
+              {
+                "id": "e1",
+                "body": "b"
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "accepted": true
+                },
+                {
+                  "accepted": false
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "sink": {
+              "push": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "sink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "accept_events",
+          "args": [
+            []
+          ],
+          "expect": {
+            "return": {
+              "results": []
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "sink": {
+              "push": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "sink"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_two",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "accept_events",
+          "args": [
+            [
+              {
+                "id": "e1",
+                "body": "a"
+              },
+              {
+                "id": "e2",
+                "body": "b"
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "accepted": true
+                },
+                {
+                  "accepted": true
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 1000
+              }
+            },
+            "store": {
+              "kind": "kv",
+              "state": {}
+            },
+            "sink": {
+              "push": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "store",
+            "sink"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Clerks mark a shipped order as delivered. Add a deliver action that moves shipped to delivered for a clerk. Another role is FORBIDDEN, deliver from any other status is ILLEGAL_TRANSITION, and nothing else moves a delivered order.

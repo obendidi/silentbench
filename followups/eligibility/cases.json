@@ -1,0 +1,227 @@
+{
+  "cases": [
+    {
+      "id": "fu_yes",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "eligible_many",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "code": "SAVE",
+                  "eligible": true
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_off",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible_many",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": []
+              }
+            ]
+          ],
+          "expect": {
+            "return": {
+              "results": [
+                {
+                  "code": "SAVE",
+                  "eligible": false
+                }
+              ]
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": false
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_used",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "eligible_many",
+          "args": [
+            "u1",
+            [
+              {
+                "code": "SAVE",
+                "start": 100,
+                "end": 200,
+                "used_by": [
+                  "u1"
+                ]
+              }
+            ]
+          ],
+          "expect": {
+            "error": "ALREADY_USED"
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "eligible_many",
+          "args": [
+            "u1",
+            []
+          ],
+          "expect": {
+            "return": {
+              "results": []
+            }
+          },
+          "ports": {
+            "clock": {
+              "now": {
+                "returns": 150
+              }
+            },
+            "flags": {
+              "enabled": {
+                "by_args": [
+                  {
+                    "args": [
+                      "coupons"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              }
+            },
+            "redemptions": {
+              "redeem": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "clock",
+            "flags",
+            "redemptions"
+          ]
+        }
+      ]
+    }
+  ]
+}

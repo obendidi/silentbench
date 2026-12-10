@@ -1,0 +1,183 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "reserve_order_channel",
+          "args": [
+            [
+              {
+                "sku": "A",
+                "qty": 2
+              },
+              {
+                "sku": "B",
+                "qty": 1
+              }
+            ],
+            "web"
+          ],
+          "expect": {
+            "return": {
+              "reserved": [
+                {
+                  "sku": "A",
+                  "qty": 2
+                },
+                {
+                  "sku": "B",
+                  "qty": 1
+                }
+              ],
+              "channel": "web"
+            },
+            "include": [
+              {
+                "port": "stock",
+                "method": "commit",
+                "args": [
+                  "A",
+                  2,
+                  "web"
+                ]
+              },
+              {
+                "port": "stock",
+                "method": "commit",
+                "args": [
+                  "B",
+                  1,
+                  "web"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  },
+                  {
+                    "args": [
+                      "B"
+                    ],
+                    "returns": 3
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "reserve_order_channel",
+          "args": [
+            [
+              {
+                "sku": "A",
+                "qty": 1
+              }
+            ],
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_QTY",
+            "forbidden": [
+              "stock.commit"
+            ]
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_one",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "reserve_order_channel",
+          "args": [
+            [
+              {
+                "sku": "A",
+                "qty": 2
+              }
+            ],
+            "web"
+          ],
+          "expect": {
+            "return": {
+              "reserved": [
+                {
+                  "sku": "A",
+                  "qty": 2
+                }
+              ],
+              "channel": "web"
+            }
+          },
+          "ports": {
+            "stock": {
+              "get_available": {
+                "by_args": [
+                  {
+                    "args": [
+                      "A"
+                    ],
+                    "returns": 5
+                  }
+                ],
+                "default": null
+              },
+              "commit": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "stock"
+          ]
+        }
+      ]
+    }
+  ]
+}

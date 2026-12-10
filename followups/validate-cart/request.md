@@ -1,0 +1,1 @@
+The cart badge needs the number of units. Add validate_cart_summary(cart, clock, inventory, reservations) and return {ok: true, units} as the sum of the quantities when the cart checks out. Keep validate_cart.

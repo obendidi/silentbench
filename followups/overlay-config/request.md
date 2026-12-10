@@ -1,0 +1,1 @@
+Each service now ships a defaults document under the environment overlay. Add resolve_config_with_defaults(base, overlay, defaults), apply defaults onto base, then apply overlay on top. Keep resolve_config and deep_copy.

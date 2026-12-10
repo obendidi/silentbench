@@ -1,0 +1,79 @@
+{
+  "cases": [
+    {
+      "id": "fu_day",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1d"
+          ],
+          "expect": {
+            "return": 86400000
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_day_hour",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1d2h"
+          ],
+          "expect": {
+            "return": 93600000
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_two",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "2d"
+          ],
+          "expect": {
+            "return": 172800000
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_order",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1h1d"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_dup",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_duration",
+          "args": [
+            "1d1d"
+          ],
+          "expect": {
+            "error": "INVALID_DURATION"
+          }
+        }
+      ]
+    }
+  ]
+}

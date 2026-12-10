@@ -1,0 +1,130 @@
+{
+  "cases": [
+    {
+      "id": "fu_prefix",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products_named",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Alpha"
+              },
+              {
+                "id": "b",
+                "name": "Beta"
+              },
+              {
+                "id": "c",
+                "name": "Alpine"
+              }
+            ],
+            null,
+            10,
+            "Al"
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "a",
+                  "name": "Alpha"
+                },
+                {
+                  "id": "c",
+                  "name": "Alpine"
+                }
+              ],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_all",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products_named",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Alpha"
+              },
+              {
+                "id": "b",
+                "name": "Beta"
+              },
+              {
+                "id": "c",
+                "name": "Alpine"
+              }
+            ],
+            null,
+            1,
+            ""
+          ],
+          "expect": {
+            "return": {
+              "items": [
+                {
+                  "id": "a",
+                  "name": "Alpha"
+                }
+              ],
+              "next_cursor": "a"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_none",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "list_products_named",
+          "args": [
+            [
+              {
+                "id": "a",
+                "name": "Alpha"
+              }
+            ],
+            null,
+            10,
+            "Z"
+          ],
+          "expect": {
+            "return": {
+              "items": [],
+              "next_cursor": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_limit",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "list_products_named",
+          "args": [
+            [],
+            null,
+            0,
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_LIMIT"
+          }
+        }
+      ]
+    }
+  ]
+}

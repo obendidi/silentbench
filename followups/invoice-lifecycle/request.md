@@ -1,0 +1,1 @@
+Clerks need to write off an issued invoice that will never be paid. Add a write_off action that moves issued to written_off for a clerk. Another role is FORBIDDEN, and write_off from any other status is ILLEGAL_TRANSITION.

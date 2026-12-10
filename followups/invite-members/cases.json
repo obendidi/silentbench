@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "invite_many_with_role",
+          "args": [
+            [
+              "a@b.co",
+              "c@d.co"
+            ],
+            "member"
+          ],
+          "expect": {
+            "return": {
+              "invited": [
+                "a@b.co",
+                "c@d.co"
+              ],
+              "role": "member"
+            },
+            "include": [
+              {
+                "port": "mail",
+                "method": "send",
+                "args": [
+                  "a@b.co",
+                  "member"
+                ]
+              },
+              {
+                "port": "mail",
+                "method": "send",
+                "args": [
+                  "c@d.co",
+                  "member"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_role",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "invite_many_with_role",
+          "args": [
+            [
+              "a@b.co"
+            ],
+            "owner"
+          ],
+          "expect": {
+            "error": "INVALID_EMAIL",
+            "forbidden": [
+              "mail.send"
+            ]
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "invite_many_with_role",
+          "args": [
+            [],
+            "billing"
+          ],
+          "expect": {
+            "return": {
+              "invited": [],
+              "role": "billing"
+            }
+          },
+          "ports": {
+            "directory": {
+              "lookup": {
+                "default": null
+              }
+            },
+            "mail": {
+              "send": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "directory",
+            "mail"
+          ]
+        }
+      ]
+    }
+  ]
+}

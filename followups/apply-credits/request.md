@@ -1,0 +1,1 @@
+Accounting wants a memo on each credit application. Add apply_credits_with_memo(notes, account_id, memo, ledger), pass memo to ledger.apply as a third argument, and return {applied, cents, memo}. Keep apply_credits; an empty memo is INVALID_AMOUNT.

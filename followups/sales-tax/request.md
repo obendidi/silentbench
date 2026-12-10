@@ -1,0 +1,1 @@
+Invoices are going out with several lines, and each line has its own rate. Add tax_lines(lines) where a line is {sku, net_cents, rate_bps} and return {lines: [{sku, tax_cents}], tax_cents} as the sum. Keep tax_cents on that same path; an empty list has no lines and tax 0, and a bad rate is INVALID_RATE.

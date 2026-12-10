@@ -1,0 +1,1 @@
+Statements need a fee for every charge, not just one. Add fee_schedule(charges, rate_bps, fixed_cents, min_cents) and return those fees in order. Keep platform_fee; an empty list returns an empty list, and a negative charge is INVALID_FEE.

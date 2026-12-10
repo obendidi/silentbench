@@ -1,0 +1,98 @@
+{
+  "cases": [
+    {
+      "id": "fu_semi",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a;b;c",
+            ";"
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_comma_text",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a,b",
+            ";"
+          ],
+          "expect": {
+            "return": [
+              "a,b"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_trailing",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a;b;",
+            ";"
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "b",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_empty_field",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a;;b",
+            ";"
+          ],
+          "expect": {
+            "return": [
+              "a",
+              "",
+              "b"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "parse_csv_line",
+          "args": [
+            "a;b",
+            "##"
+          ],
+          "expect": {
+            "error": "BAD_CSV"
+          }
+        }
+      ]
+    }
+  ]
+}

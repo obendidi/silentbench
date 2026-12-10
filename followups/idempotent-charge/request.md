@@ -1,0 +1,1 @@
+Charges on the statement need a note. Add charge_with_note(key, account, cents, note, clock, store, ledger), call ledger.post(account, cents, note), and store the note on the result. Keep charge; an empty note is INVALID_REQUEST.

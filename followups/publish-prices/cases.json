@@ -1,0 +1,169 @@
+{
+  "cases": [
+    {
+      "id": "fu_two",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "publish_list_tagged",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              },
+              {
+                "sku": "ink",
+                "cents": 90
+              }
+            ],
+            "spring"
+          ],
+          "expect": {
+            "return": {
+              "updated": 2,
+              "tag": "spring"
+            },
+            "include": [
+              {
+                "port": "catalog",
+                "method": "set_price",
+                "args": [
+                  "pen",
+                  250,
+                  "spring"
+                ]
+              },
+              {
+                "port": "catalog",
+                "method": "set_price",
+                "args": [
+                  "ink",
+                  90,
+                  "spring"
+                ]
+              }
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  },
+                  {
+                    "args": [
+                      "ink"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_blank",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "publish_list_tagged",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              }
+            ],
+            ""
+          ],
+          "expect": {
+            "error": "INVALID_PRICE",
+            "forbidden": [
+              "catalog.set_price"
+            ]
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_one",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "publish_list_tagged",
+          "args": [
+            [
+              {
+                "sku": "pen",
+                "cents": 250
+              }
+            ],
+            "spring"
+          ],
+          "expect": {
+            "return": {
+              "updated": 1,
+              "tag": "spring"
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get_sku": {
+                "by_args": [
+                  {
+                    "args": [
+                      "pen"
+                    ],
+                    "returns": true
+                  }
+                ],
+                "default": null
+              },
+              "set_price": {
+                "returns": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+{
+  "cases": [
+    {
+      "id": "fu_region",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "check_coupon_for",
+          "args": [
+            "SAVE10",
+            150,
+            "us"
+          ],
+          "expect": {
+            "return": {
+              "active": true
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200,
+                      "regions": [
+                        "us",
+                        "ca"
+                      ]
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_other",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "check_coupon_for",
+          "args": [
+            "SAVE10",
+            150,
+            "mx"
+          ],
+          "expect": {
+            "return": {
+              "active": false
+            }
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "by_args": [
+                  {
+                    "args": [
+                      "SAVE10"
+                    ],
+                    "returns": {
+                      "start": 100,
+                      "end": 200,
+                      "regions": [
+                        "us"
+                      ]
+                    }
+                  }
+                ],
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fu_missing",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "check_coupon_for",
+          "args": [
+            "NOPE",
+            150,
+            "us"
+          ],
+          "expect": {
+            "error": "UNKNOWN_COUPON"
+          },
+          "ports": {
+            "catalog": {
+              "get": {
+                "default": null
+              }
+            }
+          },
+          "port_args": [
+            "catalog"
+          ]
+        }
+      ]
+    }
+  ]
+}

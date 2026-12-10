@@ -1,0 +1,1 @@
+The refund screen should show which plan the credit came from. Add prorate_plan(amount_cents, total_days, used_days, plan_name) and return {plan, refund_cents, unused_days}. Keep prorate_refund; an empty plan name is INVALID_PRORATE.

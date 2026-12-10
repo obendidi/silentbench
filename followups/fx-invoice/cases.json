@@ -1,0 +1,104 @@
+{
+  "cases": [
+    {
+      "id": "fu_mark",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice_marked",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 10000
+              }
+            ],
+            20000,
+            1000
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 22000
+                }
+              ],
+              "cents": 22000,
+              "markup_cents": 2000
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_zero_mark",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice_marked",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "cents": 10000
+              }
+            ],
+            20000,
+            0
+          ],
+          "expect": {
+            "return": {
+              "lines": [
+                {
+                  "sku": "a",
+                  "cents": 20000
+                }
+              ],
+              "cents": 20000,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_empty",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "convert_invoice_marked",
+          "args": [
+            [],
+            10000,
+            0
+          ],
+          "expect": {
+            "return": {
+              "lines": [],
+              "cents": 0,
+              "markup_cents": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_bad_mark",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "convert_invoice_marked",
+          "args": [
+            [],
+            10000,
+            10001
+          ],
+          "expect": {
+            "error": "INVALID_RATE"
+          }
+        }
+      ]
+    }
+  ]
+}

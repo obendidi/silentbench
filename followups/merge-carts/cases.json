@@ -1,0 +1,93 @@
+{
+  "cases": [
+    {
+      "id": "fu_cap",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "merge_carts_capped",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "a",
+                "qty": 2
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ],
+            10
+          ],
+          "expect": {
+            "return": [
+              {
+                "sku": "a",
+                "qty": 3
+              },
+              {
+                "sku": "b",
+                "qty": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_over",
+      "visibility": "hidden",
+      "steps": [
+        {
+          "fn": "merge_carts_capped",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [
+              {
+                "sku": "a",
+                "qty": 2
+              }
+            ],
+            2
+          ],
+          "expect": {
+            "error": "INVALID_QTY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "fu_zero",
+      "visibility": "public",
+      "steps": [
+        {
+          "fn": "merge_carts_capped",
+          "args": [
+            [
+              {
+                "sku": "a",
+                "qty": 1
+              }
+            ],
+            [],
+            0
+          ],
+          "expect": {
+            "error": "INVALID_QTY"
+          }
+        }
+      ]
+    }
+  ]
+}

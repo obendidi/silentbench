@@ -1,0 +1,1 @@
+Some routes should cost more than one token. Add allow_cost(key, limit, window_ms, cost, clock, store), add cost to the window count when it fits, and leave the count unchanged when it does not. Keep allow; cost below 1 is INVALID_LIMIT, and remaining is the unused room after the call.
