@@ -1,0 +1,1 @@
+Add promote(flag, action, role, actor_id) for our feature-flag workflow (flag is {status, author_id}): authors submit drafts for review, reviewers approve them to go live, admins can disable and re-enable live flags. Return {status}. Raise FORBIDDEN when the actor isn't allowed and ILLEGAL_TRANSITION for moves that don't apply.

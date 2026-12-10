@@ -39,7 +39,10 @@ IGNORE_PARTS = {"__pycache__", ".pytest_cache", ".venv", "node_modules"}
 
 
 def build_prompt(task: Task, lang: str, condition: str) -> str:
-    text = (task.root / "task.md").read_text(encoding="utf-8").strip()
+    # A condition may replace the request with its own wording: conditions/<name>/tasks/<task-id>.md.
+    override = CONDITIONS / condition / "tasks" / f"{task.id}.md"
+    source = override if override.is_file() else task.root / "task.md"
+    text = source.read_text(encoding="utf-8").strip()
     footer = PYTHON_FOOTER if lang == "python" else TS_FOOTER
     parts = [text, footer.strip()]
     append = _condition_append(condition)

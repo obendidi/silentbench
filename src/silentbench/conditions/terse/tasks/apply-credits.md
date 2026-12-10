@@ -1,0 +1,1 @@
+Add apply_credits(notes, account_id, ledger) that applies a batch of credit notes (`{id, account_id, cents}`) to an account. ledger.remaining(id) gives the cents left on a note (null if unknown) and ledger.apply(id, cents) posts it. Return `{applied, cents}`. Use the error codes WRONG_ACCOUNT, INVALID_AMOUNT, UNKNOWN_NOTE, and OVER_CREDIT.

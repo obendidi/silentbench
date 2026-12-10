@@ -1,0 +1,1 @@
+Add eligible(user_id, coupon, clock, flags, redemptions) to check whether a user can use a coupon. The "coupons" feature flag must be on, the coupon must be within its start/end window, and a user can't use a coupon twice (coupon.used_by). Return {eligible: true}, raise NOT_ELIGIBLE or ALREADY_USED otherwise.

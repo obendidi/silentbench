@@ -1,0 +1,1 @@
+convert_invoice(lines, rate_bps) converts invoice lines from USD cents to EUR cents. rate_bps is the rate in basis points (10000 = 1:1). It returns {lines, cents} with the converted lines and their total. It currently uses floating point, which is wrong for money; fix it. rate_bps <= 0 is INVALID_RATE.

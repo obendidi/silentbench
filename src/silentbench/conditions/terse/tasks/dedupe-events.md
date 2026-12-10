@@ -1,0 +1,1 @@
+accept_event(event, clock, store, sink) is supposed to ignore an event whose id we already accepted within the last WINDOW_MS, and otherwise record it and push it to sink. People report it ignoring re-sent events for slightly too long. Fix it.
