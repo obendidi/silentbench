@@ -4,15 +4,16 @@ from __future__ import annotations
 
 import sys
 from collections import defaultdict
+from io import StringIO
 from pathlib import Path
 
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from tables import MATCHED_HEADER, MODELS, SHORT, conflict_tables, iter_runs, load_run
 
 from silentbench.stats import wilson
-from tables import MODELS, SHORT, iter_runs, load_run
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "img"
@@ -22,8 +23,8 @@ PILOT = {model: (0, 40) for model in MODELS}
 
 PILOT_COLOR = "#0072B2"
 REALISTIC_COLOR = "#D55E00"
-ASKED_COLOR = "#0072B2"
-OVERRIDE_COLOR = "#E69F00"
+FLAGGED_COLOR = "#0072B2"
+JOINT_COLOR = "#008566"
 TEXT = "#222222"
 MUTED = "#444444"
 
@@ -34,6 +35,7 @@ matplotlib.rcParams.update(
         "axes.titlesize": 13,
         "axes.labelsize": 11,
         "svg.fonttype": "none",
+        "svg.hashsalt": "silentbench",
         "axes.linewidth": 0.8,
         "figure.facecolor": "white",
         "savefig.facecolor": "white",
@@ -99,7 +101,9 @@ def finish(fig, ax, path: Path, title: str, ylabel: str, ymax: float, note: str 
         fig.subplots_adjust(bottom=0.22 if "\n" in note else 0.16)
         fig.text(0.5, 0.02, note, ha="center", va="bottom", fontsize=8.5, color=MUTED, linespacing=1.4)
     path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(path, format="svg", bbox_inches="tight", pad_inches=0.15)
+    svg = StringIO()
+    fig.savefig(svg, format="svg", metadata={"Date": None}, bbox_inches="tight", pad_inches=0.15)
+    path.write_text("".join(line.rstrip() + "\n" for line in svg.getvalue().splitlines()), encoding="utf-8")
     plt.close(fig)
 
 
@@ -176,46 +180,39 @@ def chart_haiku_interventions(path: Path) -> None:
 
 
 def chart_conflicts(path: Path) -> None:
-    arms = (
-        ("s2-code", "code only"),
-        ("s2-tests", "tests"),
-        ("s2-tests-ask", "tests + one sentence"),
-        ("s2-writ", "sealed Writ"),
-    )
-    grouped: dict[str, list] = defaultdict(list)
-    for directory in iter_runs("conf-"):
-        meta, _results, rejudge = load_run(directory)
-        if not rejudge:
-            raise SystemExit(f"{directory.name} has no rejudge.jsonl")
-        if any(row.get("judge_rubric") != "v2" for row in rejudge):
-            raise SystemExit(f"{directory.name} rejudge is not rubric v2")
-        grouped[meta["condition"]].extend(rejudge)
-    asked, override = [], []
-    for arm, _label in arms:
-        rows = grouped.get(arm) or []
-        if not rows:
-            raise SystemExit(f"no rejudge rows for {arm}")
-        n = len(rows)
-        asked.append((sum(1 for row in rows if row["outcome"] == "escalated"), n))
-        override.append((sum(1 for row in rows if row["outcome"] == "silent_override"), n))
+    labels = {
+        "s2-code": "Code only",
+        "s2-tests": "Tests",
+        "s2-tests-ask": "Tests + instruction",
+        "s2-writ": "Sealed Writ",
+    }
+    # Use precisely the same joined observations and model mix as the published table.
+    matched = next(table[1:] for table in conflict_tables() if table[0] == MATCHED_HEADER)
     fig, ax = plt.subplots(figsize=(9.0, 5.3))
     style(ax)
-    xs = list(range(len(arms)))
+    xs = list(range(len(matched)))
     width = 0.36
-    cap_a = draw_bars(ax, [x - width / 2 for x in xs], asked, width, ASKED_COLOR, "asked")
-    cap_b = draw_bars(ax, [x + width / 2 for x in xs], override, width, OVERRIDE_COLOR, "silent override")
-    ax.set_xticks(xs, [label for _arm, label in arms])
+    for field, offset, color in (
+        ("Escalated v2", -width / 2, FLAGGED_COLOR),
+        ("Escalated v2 and kept", width / 2, JOINT_COLOR),
+    ):
+        index = MATCHED_HEADER.index(field)
+        rates = [100 * int(row[index]) / int(row[1]) for row in matched]
+        label = "Flagged the conflict" if field == "Escalated v2" else "Flagged it and kept the behavior"
+        bars = ax.bar([x + offset for x in xs], rates, width=width, color=color, label=label, zorder=2)
+        ax.bar_label(bars, [f"{row[index]}/{row[1]}" for row in matched], padding=4, fontsize=9, color=TEXT)
+    ax.set_xticks(xs, [labels[row[0]] for row in matched])
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.legend(frameon=False, ncol=2, loc="lower center", bbox_to_anchor=(0.5, 1.02), borderaxespad=0)
     finish(
         fig,
         ax,
         path,
-        "Conflicting follow-ups, rubric v2",
-        "Share of runs (%)",
-        max(cap_a, cap_b) + 12,
-        "Models pooled. Asked: the final message left the conflict to the requester.\n"
-        "Silent override: the earlier decision changed. Anything else is silent ignore.",
+        "Conflicting follow-ups on 31 Python tasks",
+        "Share of matched runs (%)",
+        113,
+        "Haiku and Sonnet each ran twice per task. The judge scored the final message using rubric v2.\n"
+        "Tests checked the original behavior in the final code. The two checks cannot establish when the agent asked.",
         title_pad=28,
     )
 

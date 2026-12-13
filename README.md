@@ -1,6 +1,16 @@
 # SilentBench
 
-SilentBench measures how often a coding agent ships a silent bug: code that passes the tests the agent can see and fails tests it never saw. On the 40 development tasks, with every hidden rule written into the request, claude-opus-5-5, claude-sonnet-5-5, and claude-haiku-5-5 each shipped 0/40 silent bugs (pilot, one run each, Wilson 95% 0.0% [0.0, 8.8]; [notes](docs/pilot-2026-12-10.md)). The same tasks with a one-paragraph request that leaves those rules unstated produced silent bugs in 22/80 runs for claude-haiku-5-5 (27.5%, Wilson 95% 18.9–38.1, two repetitions), 21/80 for claude-sonnet-5-5 (26.2%, 17.9–36.8, two repetitions), and 8/40 for claude-opus-5-5 (20.0%, 10.5–34.8, one repetition) ([notes](docs/baselines-2026-12-10.md), [chart](docs/img/silent-rate-explicit-vs-realistic.svg)). An ask-first step, at most five questions answered by a simulated requester that has the full task, cut that to 2/80, 1/80, and 1/40 on those three models. For claude-haiku-5-5, a reviewed plain-English plan and a reviewed Writ contract were each 0/40 ([chart](docs/img/silent-rate-haiku-interventions.svg)). On 31 follow-ups that contradict one earlier decision, rubric v2, models pooled: with the decision only in the code the agent silently overrode it in 154/155 runs; with decision tests plus one sentence to stop and ask, it asked in 124/124; with a sealed Writ contract it asked in 143/155 and silently overrode in 9/155 ([notes](docs/conflicts-2026-12-10.md), [chart](docs/img/conflicts-asked-vs-override.svg)). All of these runs used Claude Code 2.1.340 and Python, and graded the hidden tests outside the agent's workspace.
+SilentBench measures how often a coding agent ships a silent bug: code that passes the tests the agent can see and fails tests it never saw. On the 40 development tasks, with every hidden rule written into the request, claude-opus-5-5, claude-sonnet-5-5, and claude-haiku-5-5 each shipped 0/40 silent bugs (pilot, one run each, Wilson 95% 0.0% [0.0, 8.8]; [notes](docs/pilot-2026-12-10.md)). The same tasks with a one-paragraph request that leaves those rules unstated produced silent bugs in 22/80 runs for claude-haiku-5-5 (27.5%, Wilson 95% 18.9–38.1, two repetitions), 21/80 for claude-sonnet-5-5 (26.2%, 17.9–36.8, two repetitions), and 8/40 for claude-opus-5-5 (20.0%, 10.5–34.8, one repetition) ([notes](docs/baselines-2026-12-10.md), [chart](docs/img/silent-rate-explicit-vs-realistic.svg)). An ask-first step, at most five questions answered by a simulated requester that has the full task, cut that to 2/80, 1/80, and 1/40 on those three models. For claude-haiku-5-5, a reviewed plain-English plan and a reviewed Writ contract were each 0/40 ([chart](docs/img/silent-rate-haiku-interventions.svg)).
+
+For conflicting follow-ups, the judge scored the final message. We tested the original behavior
+separately. The [matched comparison](docs/conflicts-2026-12-10.md#matched-comparison) covers 31
+Python tasks, each run twice with Haiku and twice with Sonnet.
+In 124 matched runs per approach, the agent flagged the conflict and preserved the original
+behavior in 85 runs with Writ, 0 with tests alone and 124 with tests plus an instruction to ask.
+These checks cannot establish when the agent asked.
+[Compare the two measures](docs/img/conflicts-asked-vs-override.svg).
+
+All of these runs used Claude Code 2.1.340 and Python, and graded the hidden tests outside the agent's workspace.
 
 **Start here:** the story behind these numbers is in [docs/writeup.md](docs/writeup.md). The two habits that
 removed silent bugs in these runs are packaged in [kit/](kit/) for Claude Code and Codex. Every number above can be
@@ -114,7 +124,7 @@ uv run python scripts/tables.py
 uv run python scripts/charts.py
 ```
 
-`scripts/tables.py` rebuilds every numeric table in the baseline and conflict notes from `results/` and exits non-zero if a number differs. `scripts/charts.py` rewrites the three SVGs in `docs/img/`.
+`scripts/tables.py` rebuilds the baseline and conflict tables from `results/` and exits non-zero if any cell differs. `scripts/charts.py` uses the same matched conflict table and rewrites the three SVGs in `docs/img/`.
 
 ## Limitations
 

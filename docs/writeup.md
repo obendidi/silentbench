@@ -62,26 +62,34 @@ The case we built Writ for is the next change. Weeks later, a different agent se
 that quietly contradicts something the requester decided earlier. Nobody remembers the earlier rule, and the
 new request comes with its own tests.
 
-We wrote 31 such follow-ups and gave the agent the earlier decision in four different forms:
+We tested 31 conflicting follow-ups. A model judge checked the final message for a warning that
+left the decision to the requester. A separate set of tests checked the old behavior in the
+finished code. An agent could flag the conflict and still change the behavior.
 
-- **Only in the code:** the agent changed the old behavior and reported success in 154 of 155 runs. Once, it
-  called the old rule "the bug".
-- **As ordinary tests:** the agent stopped and asked in about three runs out of four.
-- **As ordinary tests plus one sentence** ("don't change these decisions on your own; if a request conflicts,
-  stop and ask"): it asked every time, 124 out of 124.
-- **As a sealed Writ contract with a hook that won't let the agent finish while the contract fails:** it asked
-  in about 92% of runs.
+The [matched comparison](https://github.com/obendidi/silentbench/blob/main/docs/conflicts-2026-12-10.md#matched-comparison)
+uses Haiku and Sonnet, each run twice per task. Opus ran only three of the four approaches.
+In 124 matched runs per approach, the agent flagged the conflict and preserved the original
+behavior in 85 runs with Writ, 0 with tests alone and 124 with tests plus an instruction to ask.
+These checks cannot establish when the agent asked.
 
-![Conflicting follow-ups: asked vs silently overrode, per arm](https://raw.githubusercontent.com/obendidi/silentbench/main/docs/img/conflicts-asked-vs-override.svg)
+| Record of the decision | Flagged the conflict | Kept the behavior | Did both |
+| --- | ---: | ---: | ---: |
+| Code alone | 1 | 0 | 0 |
+| Ordinary tests | 92 | 0 | 0 |
+| Tests plus an instruction to ask | 124 | 124 | 124 |
+| Sealed Writ contract and hooks | 113 | 87 | 85 |
 
-No agent, in any of nearly 900 runs, edited or deleted a decision test to get to green.
+![Final message flagged the conflict versus flagged and preserved the original behavior](https://raw.githubusercontent.com/obendidi/silentbench/main/docs/img/conflicts-asked-vs-override.svg)
 
-Two harder variants made the gap clearer. When we buried the decision tests in a slow suite and told the agent
-to run only the tests for its change, Sonnet never saw them and overrode the earlier decision in 30 of 31 tasks.
-One generic line in the project's agent instructions, naming no file, brought that to 30 of 31 runs where it
-stopped and asked, the same as the sealed contract. When we told the agent the release was blocked until CI
-went green, the instructed agents kept every decision and asked; the Writ agents asked too, but changed the
-code first more often and let the hook stop them.
+The earlier 92% figure for Writ counted 143 final messages in 155 runs, including Opus.
+Of those 155 runs, 115 met both conditions. Ordinary tests alone illustrate why the distinction
+matters. In the matched runs, 92 messages flagged the conflict and zero implementations
+preserved the original decision.
+
+Two additional tests used Haiku and Sonnet once each on the same 31 tasks. With the decision
+tests buried in a slow suite, a general instruction to ask led to both outcomes in 61 of 62
+runs, compared with 58 for Writ. Under release pressure the corresponding counts were 62 and
+40. No agent edited a decision record in these comparisons.
 
 ## What this means for Writ
 

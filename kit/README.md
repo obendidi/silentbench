@@ -27,12 +27,14 @@ instructions (`CLAUDE.md`, `AGENTS.md`):
 Earlier product decisions are recorded in this repository (tests and contracts). Do not change a recorded decision on your own: if a request conflicts with one, stop and ask the requester.
 ```
 
-Measured (31 follow-up requests that contradict an earlier decision, Claude Haiku/Sonnet/Opus): with the
-decision only in the code, the agent overrode it and reported success in 154 of 155 runs. With decision tests
-buried in a slow suite the agent was told not to run, plus exactly this line, it stopped and asked in 61 of 62
-runs (Haiku and Sonnet). With a similar sentence that pointed at the decision test file, it asked in 124 of
-124 runs, and in 62 of 62 when told the release was blocked until CI went green. No agent edited a decision
-test in any arm.
+In the [matched experiment](../docs/conflicts-2026-12-10.md#matched-comparison), Haiku and
+Sonnet each ran twice on 31 conflicting follow-ups. A judge scored the final message and tests
+checked the earlier decision in the final code. With the instruction and visible tests, all 124
+runs flagged the conflict and preserved the behavior. With tests alone, 92 messages flagged it
+but none of the 124 runs kept the behavior. These checks cannot establish when the agent asked.
+
+With buried tests and a generic rule, 61 of 62 runs met both criteria. Under release pressure,
+62 of 62 runs with visible tests and the instruction met both criteria.
 
 ## What is measured and what isn't
 

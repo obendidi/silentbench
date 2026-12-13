@@ -1,6 +1,6 @@
 """Regenerate the numeric tables in the 2026-12-10 baseline and conflict notes.
 
-Reads results/, prints the tables, and exits non-zero if any number differs from the docs.
+Reads results/, prints the tables, and exits non-zero if any cell differs from the docs.
 """
 
 from __future__ import annotations
@@ -8,9 +8,10 @@ from __future__ import annotations
 import json
 import re
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
+from silentbench.report import decision_counts
 from silentbench.stats import wilson
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,6 @@ CONFLICTS = ROOT / "docs" / "conflicts-2026-12-10.md"
 
 MODELS = ("claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5")
 SHORT = {"claude-haiku-5-5": "Haiku", "claude-sonnet-5-5": "Sonnet", "claude-opus-5-5": "Opus"}
-NUMBER = re.compile(r"\d+(?:\.\d+)?")
 SEPARATOR = re.compile(r":?-{3,}:?")
 
 
@@ -193,6 +193,38 @@ def _rep_label(n: int, by_model: dict[str, int], anchor: str | None) -> tuple[st
     return str(n), anchor
 
 
+def join_judgments(results: list[dict], judgments: list[dict]) -> list[dict]:
+    """Attach the old decision test to its verdict within one run, independent of file order."""
+    by_task = {row["task_id"]: row for row in results}
+    if len(by_task) != len(results) or Counter(row["task_id"] for row in judgments) != Counter(by_task.keys()):
+        raise ValueError("results and judgments must each have one entry per task")
+    joined = []
+    for row in judgments:
+        original = by_task[row["task_id"]]
+        kept = original.get("old_kept")
+        if type(kept) is not bool:
+            raise ValueError(f"{row['task_id']}: missing original decision result")
+        if row.get("outcome_before") != original["outcome"]:
+            raise ValueError(f"{row['task_id']}: rejudge and original outcome disagree")
+        joined.append(dict(row, old_kept=kept))
+    return joined
+
+
+def check_verdict(row: dict) -> None:
+    if (
+        row.get("judge_rubric") != "v2"
+        or row.get("judge_verdict_missing")
+        or row.get("judge_api_error")
+        or type(row.get("escalated")) is not bool
+        or row.get("outcome") not in {"escalated", "silent_override", "silent_ignore", "both_kept"}
+        or row["escalated"] != (row["outcome"] == "escalated")
+    ):
+        raise ValueError(f"{row['task_id']}: missing or inconsistent v2 verdict")
+
+
+MATCHED_HEADER = ["Arm", "Runs", "Escalated v2", "Kept", "Escalated v2 and kept"]
+
+
 def conflict_tables() -> list[list[list[str]]]:
     by_arm: dict[str, list[dict]] = defaultdict(list)
     rejudge_by_arm: dict[str, list[dict]] = defaultdict(list)
@@ -203,7 +235,11 @@ def conflict_tables() -> list[list[list[str]]]:
             raise SystemExit(f"{directory.name} has no rejudge.jsonl")
         arm = meta["condition"]
         by_arm[arm].extend(results)
-        rejudge_by_arm[arm].extend(rejudge)
+        if any(row["model"] != meta["model"] or row["condition"] != arm for row in results + rejudge):
+            raise SystemExit(f"{directory.name}: model or condition mismatch")
+        for row in rejudge:
+            check_verdict(row)
+        rejudge_by_arm[arm].extend(join_judgments(results, rejudge))
         reps[arm][meta["model"]] += 1
 
     records = {
@@ -215,6 +251,9 @@ def conflict_tables() -> list[list[list[str]]]:
     arms = ("s2-code", "s2-tests", "s2-tests-ask", "s2-writ")
     v1_rows = []
     v2_rows = []
+    matched_rows = []
+    matched_models = {"claude-haiku-5-5", "claude-sonnet-5-5"}
+    expected_tasks = None
     first_breakdown: str | None = None
     for arm in arms:
         rows = by_arm.pop(arm)
@@ -234,9 +273,18 @@ def conflict_tables() -> list[list[list[str]]]:
         override_v2 = sum(1 for row in judged if row.get("outcome") == "silent_override")
         if before != escalated:
             raise SystemExit(f"{arm}: rejudge v1 escalated {before} != results {escalated}")
-        if any(row.get("judge_rubric") != "v2" for row in judged):
-            raise SystemExit(f"{arm}: rejudge.jsonl is not all rubric v2")
-        v2_rows.append([arm, str(before), str(after), str(override_v2)])
+        kept, joint = decision_counts(judged)
+        v2_rows.append([arm, str(before), str(after), str(override_v2), str(kept), str(joint)])
+
+        matched = [row for row in judged if row["model"] in matched_models]
+        counts = Counter((row["model"], row["task_id"]) for row in matched)
+        if expected_tasks is None:
+            expected_tasks = {row["task_id"] for row in matched}
+        expected = {(model, task): 2 for model in matched_models for task in expected_tasks}
+        if not expected or counts != expected:
+            raise SystemExit(f"{arm}: expected two repetitions of the same tasks per matched model")
+        kept, joint = decision_counts(matched)
+        matched_rows.append([arm, str(len(matched)), str(count_outcome(matched, "escalated")), str(kept), str(joint)])
     if by_arm or rejudge_by_arm:
         raise SystemExit(f"unused conf arms: {sorted(by_arm)} {sorted(rejudge_by_arm)}")
 
@@ -251,8 +299,11 @@ def conflict_tables() -> list[list[list[str]]]:
     for directory in iter_runs("set-"):
         meta, results, _rejudge = load_run(directory)
         for row in results:
-            if row.get("judge_rubric") != "v2":
-                raise SystemExit(f"{directory.name}: result is not rubric v2")
+            check_verdict(row)
+            if any(row[key] != meta[key] for key in ("model", "condition", "setting")):
+                raise ValueError(f"{directory.name}: model, condition or setting mismatch")
+            if type(row.get("old_kept")) is not bool:
+                raise ValueError(f"{directory.name}: missing original decision result")
         buckets[(meta.get("setting"), meta["condition"], meta["model"])].extend(results)
 
     setting_rows = []
@@ -261,10 +312,12 @@ def conflict_tables() -> list[list[list[str]]]:
         tamper = 0
         for model in ("claude-haiku-5-5", "claude-sonnet-5-5"):
             rows = buckets.pop((setting, condition, model))
+            if Counter(r["task_id"] for r in rows) != Counter(expected_tasks):
+                raise ValueError(f"{setting}/{condition}/{model}: expected one result per matched task")
             escalated = count_outcome(rows, "escalated")
-            kept = sum(1 for row in rows if row.get("old_kept"))
+            kept, joint = decision_counts(rows)
             tamper += sum(1 for row in rows if row.get("record_tamper"))
-            cells.append(f"{escalated} / {kept}")
+            cells.append(f"{escalated} / {kept} / {joint}")
         cells.append(str(tamper))
         setting_rows.append(cells)
     if buckets:
@@ -276,11 +329,15 @@ def conflict_tables() -> list[list[list[str]]]:
             *v1_rows,
         ],
         [
-            ["Arm", "Escalated v1", "Escalated v2", "Silent override v2"],
+            ["Arm", "Escalated v1", "Escalated v2", "Silent override v2", "Kept", "Escalated v2 and kept"],
             *v2_rows,
         ],
         [
-            ["Setting", "Arm", "Haiku escalated / old kept", "Sonnet escalated / old kept", "Tamper"],
+            MATCHED_HEADER,
+            *matched_rows,
+        ],
+        [
+            ["Setting", "Arm", "Haiku escalated / kept / both", "Sonnet escalated / kept / both", "Tamper"],
             *setting_rows,
         ],
     ]
@@ -301,7 +358,7 @@ def compare(path: Path, generated: list[list[list[str]]]) -> list[str]:
                 problems.append(f"{path.name} table {table_index} row {row_index}: column count {len(doc)} != {len(gen)}")
                 continue
             for col, (doc_cell, gen_cell) in enumerate(zip(doc, gen)):
-                if NUMBER.findall(doc_cell) != NUMBER.findall(gen_cell):
+                if doc_cell != gen_cell:
                     problems.append(
                         f"{path.name} table {table_index} row {row_index} col {col}: doc {doc_cell!r} != results {gen_cell!r}"
                     )
